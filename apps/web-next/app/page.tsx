@@ -3,66 +3,74 @@ import { SmartSearchBar } from './components/SmartSearchBar';
 
 const TRAVEL_MODES = [
   {
+    href: '/trip-planner',
+    cls: 'etn-mode-card--live',
+    badge: 'Plan & Book',
+    badgeCls: 'etn-pill--live',
+    title: 'Smart Trip Planner',
+    desc: 'Build day-by-day itineraries with transport, stays, and official partner booking links in one place.',
+    cta: 'Start Planning →',
+  },
+  {
+    href: '/trip-planner?tab=hotels',
+    cls: 'etn-mode-card--flight',
+    badge: 'Partner Booking',
+    badgeCls: 'etn-pill--live',
+    title: 'Hotels & Stays',
+    desc: 'Compare global hotels, resorts, and flexible stays across verified booking partners with zero markup.',
+    cta: 'Browse Hotels →',
+  },
+  {
+    href: '/trip-planner?tab=vacations',
+    cls: 'etn-mode-card--bus',
+    badge: 'Partner Booking',
+    badgeCls: 'etn-pill--live',
+    title: 'Vacation Packages',
+    desc: 'Explore curated flight + hotel holiday packages, weekend getaways, and guided local experiences.',
+    cta: 'Explore Vacations →',
+  },
+  {
     href: '/metro',
     cls: 'etn-mode-card--metro',
-    badge: 'Available Now',
+    badge: 'Routes & Tickets',
     badgeCls: 'etn-pill--live',
     title: 'City Metro',
-    desc: 'Find fastest routes, station stops, and interchange connections with clear map views.',
+    desc: 'Plan fastest metro routes, station stops, and interchanges, plus jump to official QR ticket portals.',
     cta: 'Plan Metro Trip →',
   },
   {
     href: '/rail',
     cls: 'etn-mode-card--rail',
-    badge: 'Search & Schedules',
+    badge: 'Schedules & Booking',
     badgeCls: 'etn-pill--demo',
-    title: 'Railways',
-    desc: 'Search trains by number or route, inspect stop-by-stop timelines, and check running status.',
+    title: 'Railways & Trains',
+    desc: 'Search trains by number or route, inspect stop timelines, and book via authorised IRCTC partners.',
     cta: 'Search Trains →',
   },
   {
-    href: '/live',
-    cls: 'etn-mode-card--live',
-    badge: 'Interactive Radar',
-    badgeCls: 'etn-pill--demo',
-    title: 'Live Tracking Map',
-    desc: 'Watch real-time vehicle movement on a clean corridor radar with instant freshness badges.',
-    cta: 'Open Live Map →',
-  },
-  {
-    href: '/status',
-    cls: 'etn-mode-card--flight',
-    badge: 'Expanding Soon',
-    badgeCls: 'etn-pill--gated',
-    title: 'Global Flights',
-    desc: 'Real-time departure boards, arrival status, and flight tracking across global routes.',
-    cta: 'View Rollout Status →',
-  },
-  {
-    href: '/status',
-    cls: 'etn-mode-card--bus',
-    badge: 'Expanding Soon',
-    badgeCls: 'etn-pill--gated',
-    title: 'City & Intercity Buses',
-    desc: 'Live city bus locations and stop ETAs designed for daily commuters.',
-    cta: 'View Rollout Status →',
-  },
-  {
-    href: '/status',
+    href: '/trip-planner?tab=flights',
     cls: 'etn-mode-card--logistics',
-    badge: 'Business & Fleet',
-    badgeCls: 'etn-pill--gated',
-    title: 'Cargo & Fleet Tracking',
-    desc: 'Verified GPS tracking for commercial shipments and enterprise logistics partners.',
-    cta: 'Explore Fleet Status →',
+    badge: 'Flights & Buses',
+    badgeCls: 'etn-pill--demo',
+    title: 'Flights, Buses & Live Map',
+    desc: 'Compare airfares and intercity buses via official partners, and follow live arrivals on our corridor radar.',
+    cta: 'Compare & Track →',
   },
 ] as const;
 
 const POPULAR_JOURNEYS = [
   {
+    title: 'Delhi → Goa · 4-Day Getaway',
+    mode: 'Flights · Hotels · Vacation Plan',
+    meta: 'Trip checklist + verified booking partners',
+    badge: 'Trip Planner',
+    badgeCls: 'etn-trust-badge--official',
+    href: '/trip-planner?from=Delhi&to=Goa&tab=flights',
+  },
+  {
     title: 'Aluva → M. G. Road',
     mode: 'Kochi Metro · Line 1',
-    meta: '14 stops · Direct corridor',
+    meta: '14 stops · Direct corridor + QR ticket info',
     badge: 'Timetable Verified',
     badgeCls: 'etn-trust-badge--scheduled',
     href: '/metro/kochi/route?from=aluva&to=mg-road',
@@ -70,18 +78,10 @@ const POPULAR_JOURNEYS = [
   {
     title: 'Mumbai Central → New Delhi',
     mode: '12951 Mumbai Rajdhani Express',
-    meta: '1,384 km · Major corridor',
+    meta: '1,384 km · Stop timeline & official booking',
     badge: 'Schedule Ready',
-    badgeCls: 'etn-trust-badge--official',
-    href: '/rail?train=12951',
-  },
-  {
-    title: 'Live Corridor Radar Demo',
-    mode: 'Multi-Mode Live Tracking',
-    meta: 'GPS · Official Feed · Freshness Decay',
-    badge: '● Live Demo',
     badgeCls: 'etn-trust-badge--gps',
-    href: '/live',
+    href: '/rail?train=12951',
   },
 ] as const;
 
@@ -91,31 +91,33 @@ export default function HomePage() {
       <section className="etn-hero etn-hero--consumer">
         <div className="etn-hero-top">
           <p className="etn-eyebrow">ANYTIME · ANYWHERE</p>
-          <span className="etn-hero-status">● Verified Live Accuracy</span>
+          <span className="etn-hero-status">● Plan · Book · Track</span>
         </div>
-        <h1>Track Anything. Anytime. Anywhere.</h1>
+        <h1>Plan, Book &amp; Track. Anytime. Anywhere.</h1>
         <p className="etn-hero-sub">
-          Plan your journey and track Metro, Trains, Flights, Buses, and Shipments in one calm,
-          fast app — with honest live status on every arrival.
+          Your all-in-one travel companion for Flights, Trains, Buses, Metro, Hotels, and
+          Vacations — with verified partner booking and honest live tracking.
         </p>
 
         <SmartSearchBar />
 
         <div className="etn-trust-strip">
+          <span>✓ Verified partner booking with zero hidden fees</span>
           <span>✓ Real live GPS vs. timetable clearly marked</span>
-          <span>✓ Zero pop-up ads or fake urgency</span>
-          <span>✓ No account needed to search</span>
+          <span>✓ Save trips privately without creating an account</span>
         </div>
       </section>
 
       <section className="etn-section">
         <div className="etn-section-head">
           <div>
-            <h2 className="etn-section-title">Popular Routes &amp; Live Tracking</h2>
-            <p className="etn-section-sub">Jump straight into active corridors and live tracking views.</p>
+            <h2 className="etn-section-title">Popular Trips &amp; Active Corridors</h2>
+            <p className="etn-section-sub">
+              Start a multi-day trip plan or jump directly into live metro and rail routes.
+            </p>
           </div>
-          <Link href="/live" className="etn-section-link">
-            Open Live Map →
+          <Link href="/trip-planner" className="etn-section-link">
+            Open Trip Planner →
           </Link>
         </div>
 
@@ -137,9 +139,9 @@ export default function HomePage() {
       <section className="etn-section">
         <div className="etn-section-head">
           <div>
-            <h2 className="etn-section-title">Explore All Transport Modes</h2>
+            <h2 className="etn-section-title">Everything You Need for Every Journey</h2>
             <p className="etn-section-sub">
-              One unified platform for daily city commutes, intercity travel, and live shipments.
+              From daily city metro rides to international vacations — plan, book, and track in one app.
             </p>
           </div>
         </div>
@@ -159,30 +161,30 @@ export default function HomePage() {
       <section className="etn-section">
         <h2 className="etn-section-title">Why Travelers Choose EasyTrackNow</h2>
         <p className="etn-section-sub">
-          Built for clarity, speed, and complete honesty — never clutter or guesswork.
+          Designed like the world&apos;s best travel apps — fast, transparent, and built for real travelers.
         </p>
         <div className="etn-benefits-grid">
           <div className="etn-benefit-card">
+            <span className="etn-benefit-icon" aria-hidden="true">✈</span>
+            <h3>Verified Partner Booking</h3>
+            <p>
+              Book Flights, Trains, Buses, Metro, Hotels, and Vacations directly through trusted
+              official portals — with direct in-app UPI checkout rolling out next.
+            </p>
+            <Link href="/trip-planner" className="etn-benefit-link">
+              Open booking hub →
+            </Link>
+          </div>
+
+          <div className="etn-benefit-card">
             <span className="etn-benefit-icon" aria-hidden="true">●</span>
-            <h3>Honest Live Status</h3>
+            <h3>Honest Live Tracking</h3>
             <p>
               We clearly label whether an arrival is Live GPS, Official Feed, or Timetable — and
               hide outdated positions instead of guessing.
             </p>
             <Link href="/live" className="etn-benefit-link">
-              See how accuracy works →
-            </Link>
-          </div>
-
-          <div className="etn-benefit-card">
-            <span className="etn-benefit-icon" aria-hidden="true">✓</span>
-            <h3>Zero Dark Patterns</h3>
-            <p>
-              No annoying pop-ups, no fake countdown timers, and no pre-ticked add-ons. Just fast
-              routes and transparent information.
-            </p>
-            <Link href="/status" className="etn-benefit-link">
-              View platform status →
+              Open live radar →
             </Link>
           </div>
 
@@ -190,8 +192,8 @@ export default function HomePage() {
             <span className="etn-benefit-icon" aria-hidden="true">◎</span>
             <h3>Privacy Built In</h3>
             <p>
-              Search routes without signing up. Your location is never tracked in the background,
-              and saved trips stay private on your device.
+              Plan trips and search routes without signing up. Your location is never tracked in
+              the background, and saved itineraries stay private on your device.
             </p>
             <Link href="/account" className="etn-benefit-link">
               Manage your preferences →

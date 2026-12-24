@@ -4,16 +4,45 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-type TravelMode = 'metro' | 'rail' | 'flight' | 'bus' | 'logistics';
+type TravelVertical =
+  | 'flights'
+  | 'trains'
+  | 'buses'
+  | 'metro'
+  | 'hotels'
+  | 'vacations'
+  | 'trip-planner';
 
-const MODE_OPTIONS: Array<{
-  id: TravelMode;
+const VERTICAL_OPTIONS: Array<{
+  id: TravelVertical;
   label: string;
   tag?: string;
   fromPlaceholder: string;
   toPlaceholder: string;
   trackPlaceholder: string;
+  isStay?: boolean;
 }> = [
+  {
+    id: 'flights',
+    label: 'Flights',
+    fromPlaceholder: 'From city or airport (e.g. Delhi)',
+    toPlaceholder: 'To destination (e.g. Goa)',
+    trackPlaceholder: 'Enter Flight # (e.g. AI 101)...',
+  },
+  {
+    id: 'trains',
+    label: 'Trains',
+    fromPlaceholder: 'From station (e.g. MMCT)',
+    toPlaceholder: 'To station (e.g. NDLS)',
+    trackPlaceholder: 'Enter 5-digit Train # (e.g. 12951)...',
+  },
+  {
+    id: 'buses',
+    label: 'Buses',
+    fromPlaceholder: 'From city (e.g. Delhi)',
+    toPlaceholder: 'To city (e.g. Jaipur)',
+    trackPlaceholder: 'Search city or intercity bus route...',
+  },
   {
     id: 'metro',
     label: 'Metro',
@@ -22,40 +51,57 @@ const MODE_OPTIONS: Array<{
     trackPlaceholder: 'Search metro station or corridor...',
   },
   {
-    id: 'rail',
-    label: 'Railways',
-    fromPlaceholder: 'From station (e.g. MMCT)',
-    toPlaceholder: 'To station (e.g. NDLS)',
-    trackPlaceholder: 'Enter 5-digit Train # or name (e.g. 12951)...',
+    id: 'hotels',
+    label: 'Hotels',
+    tag: 'Book',
+    fromPlaceholder: 'City or hotel area',
+    toPlaceholder: 'Where are you staying? (e.g. Goa, Kochi)',
+    trackPlaceholder: 'Search city for hotels...',
+    isStay: true,
   },
   {
-    id: 'flight',
-    label: 'Flights',
-    tag: 'Soon',
-    fromPlaceholder: 'From airport (e.g. DEL)',
-    toPlaceholder: 'To airport (e.g. BOM)',
-    trackPlaceholder: 'Enter Flight # (e.g. AI 101)...',
+    id: 'vacations',
+    label: 'Vacations',
+    tag: 'New',
+    fromPlaceholder: 'Starting city',
+    toPlaceholder: 'Dream destination (e.g. Kerala, Dubai)',
+    trackPlaceholder: 'Search holiday destination...',
+    isStay: true,
   },
   {
-    id: 'bus',
-    label: 'Buses',
-    tag: 'Soon',
-    fromPlaceholder: 'From city or stop',
-    toPlaceholder: 'To destination',
-    trackPlaceholder: 'Search city bus route number...',
-  },
-  {
-    id: 'logistics',
-    label: 'Cargo',
-    tag: 'Fleet',
-    fromPlaceholder: 'Origin hub',
-    toPlaceholder: 'Destination hub',
-    trackPlaceholder: 'Enter fleet or shipment ID...',
+    id: 'trip-planner',
+    label: 'Trip Planner',
+    tag: 'Plan',
+    fromPlaceholder: 'Starting city (e.g. Delhi)',
+    toPlaceholder: 'Destination (e.g. Kochi)',
+    trackPlaceholder: 'Enter destination to plan your trip...',
   },
 ];
 
-function ModeIcon({ id }: { id: TravelMode }) {
+function VerticalIcon({ id }: { id: TravelVertical }) {
   switch (id) {
+    case 'flights':
+      return (
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path d="M17.5 10.5l-5.5-1.2-4.5-6.3-1.5.5 2.5 5.8-4.5-.8-1.5-2-1 .4 1.2 3.6-1.2 3.6 1 .4 1.5-2 4.5-.8-2.5 5.8 1.5.5 4.5-6.3 5.5-1.2z" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'trains':
+      return (
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <rect x="4" y="2.5" width="12" height="12.5" rx="2.5" />
+          <path d="M4 8.5h12M7 15l-2 3M13 15l2 3M6.5 17h7" strokeLinecap="round" />
+        </svg>
+      );
+    case 'buses':
+      return (
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <rect x="3" y="4" width="14" height="11" rx="2" />
+          <path d="M3 10h14M6 15v2M14 15v2" strokeLinecap="round" />
+          <circle cx="6.5" cy="12.5" r="0.8" fill="currentColor" />
+          <circle cx="13.5" cy="12.5" r="0.8" fill="currentColor" />
+        </svg>
+      );
     case 'metro':
       return (
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -65,34 +111,25 @@ function ModeIcon({ id }: { id: TravelMode }) {
           <circle cx="12.5" cy="12.5" r="0.8" fill="currentColor" />
         </svg>
       );
-    case 'rail':
+    case 'hotels':
       return (
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <rect x="4" y="2.5" width="12" height="12.5" rx="2.5" />
-          <path d="M4 8.5h12M7 15l-2 3M13 15l2 3M6.5 17h7" strokeLinecap="round" />
+          <path d="M3 16V6a1 1 0 011-1h5v11M9 9h7a1 1 0 011 1v6M2 16h16" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M5.5 8h1M5.5 11h1M12 12h2" strokeLinecap="round" />
         </svg>
       );
-    case 'flight':
+    case 'vacations':
       return (
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M17.5 10.5l-5.5-1.2-4.5-6.3-1.5.5 2.5 5.8-4.5-.8-1.5-2-1 .4 1.2 3.6-1.2 3.6 1 .4 1.5-2 4.5-.8-2.5 5.8 1.5.5 4.5-6.3 5.5-1.2z" strokeLinejoin="round" />
+          <circle cx="10" cy="10" r="3" />
+          <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" strokeLinecap="round" />
         </svg>
       );
-    case 'bus':
+    case 'trip-planner':
       return (
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <rect x="3" y="4" width="14" height="11" rx="2" />
-          <path d="M3 10h14M6 15v2M14 15v2" strokeLinecap="round" />
-          <circle cx="6.5" cy="12.5" r="0.8" fill="currentColor" />
-          <circle cx="13.5" cy="12.5" r="0.8" fill="currentColor" />
-        </svg>
-      );
-    case 'logistics':
-      return (
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M2 5h10v9H2zM12 8h4l2 3v3h-6z" strokeLinejoin="round" />
-          <circle cx="5.5" cy="15.5" r="1.5" />
-          <circle cx="14.5" cy="15.5" r="1.5" />
+          <path d="M3 5l4.5-1.5L12.5 5 17 3.5v11.5l-4.5 1.5-5-1.5L3 16.5V5z" strokeLinejoin="round" />
+          <path d="M7.5 3.5V15M12.5 5v11.5" strokeLinecap="round" />
         </svg>
       );
   }
@@ -100,13 +137,16 @@ function ModeIcon({ id }: { id: TravelMode }) {
 
 export function SmartSearchBar() {
   const router = useRouter();
-  const [mode, setMode] = useState<TravelMode>('metro');
-  const [intent, setIntent] = useState<'route' | 'track'>('route');
+  const [mode, setMode] = useState<TravelVertical>('trip-planner');
+  const [intent, setIntent] = useState<'book' | 'track'>('book');
   const [fromVal, setFromVal] = useState('');
   const [toVal, setToVal] = useState('');
+  const [dateVal, setDateVal] = useState('');
+  const [guestsVal, setGuestsVal] = useState('2');
   const [trackVal, setTrackVal] = useState('');
 
-  const activeMode = MODE_OPTIONS.find((m) => m.id === mode) ?? MODE_OPTIONS[0];
+  const activeMode = VERTICAL_OPTIONS.find((m) => m.id === mode) ?? VERTICAL_OPTIONS[0];
+  const isStayMode = Boolean(activeMode.isStay);
 
   function handleSwap() {
     setFromVal(toVal);
@@ -115,8 +155,22 @@ export function SmartSearchBar() {
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (intent === 'track') {
+      if (mode === 'trains') {
+        router.push(trackVal.trim() ? `/rail?q=${encodeURIComponent(trackVal.trim())}` : '/rail');
+        return;
+      }
+      if (mode === 'metro') {
+        router.push('/metro');
+        return;
+      }
+      router.push('/live');
+      return;
+    }
+
     if (mode === 'metro') {
-      if (intent === 'route' && fromVal.trim() && toVal.trim()) {
+      if (fromVal.trim() && toVal.trim()) {
         router.push(
           `/metro/kochi/route?from=${encodeURIComponent(fromVal.trim().toLowerCase())}&to=${encodeURIComponent(toVal.trim().toLowerCase())}`,
         );
@@ -126,25 +180,29 @@ export function SmartSearchBar() {
       return;
     }
 
-    if (mode === 'rail') {
-      if (intent === 'route' && fromVal.trim() && toVal.trim()) {
+    if (mode === 'trains') {
+      if (fromVal.trim() && toVal.trim()) {
         router.push(`/rail?from=${encodeURIComponent(fromVal.trim())}&to=${encodeURIComponent(toVal.trim())}`);
-      } else if (trackVal.trim()) {
-        router.push(`/rail?q=${encodeURIComponent(trackVal.trim())}`);
       } else {
         router.push('/rail');
       }
       return;
     }
 
-    router.push('/live');
+    const params = new URLSearchParams();
+    params.set('tab', mode === 'trip-planner' ? 'flights' : mode);
+    if (fromVal.trim()) params.set('from', fromVal.trim());
+    if (toVal.trim()) params.set('to', toVal.trim());
+    if (dateVal.trim()) params.set('date', dateVal.trim());
+    if (guestsVal.trim()) params.set('guests', guestsVal.trim());
+    router.push(`/trip-planner?${params.toString()}`);
   }
 
   return (
     <div className="etn-csearch-card">
       <div className="etn-csearch-top">
-        <div className="etn-cmode-tabs" role="tablist" aria-label="Choose transport mode">
-          {MODE_OPTIONS.map((item) => {
+        <div className="etn-cmode-tabs" role="tablist" aria-label="Choose travel service">
+          {VERTICAL_OPTIONS.map((item) => {
             const isActive = item.id === mode;
             return (
               <button
@@ -153,9 +211,12 @@ export function SmartSearchBar() {
                 role="tab"
                 aria-selected={isActive}
                 className={`etn-cmode-tab ${isActive ? 'etn-cmode-tab--active' : ''}`}
-                onClick={() => setMode(item.id)}
+                onClick={() => {
+                  setMode(item.id);
+                  if (item.isStay) setIntent('book');
+                }}
               >
-                <ModeIcon id={item.id} />
+                <VerticalIcon id={item.id} />
                 <span>{item.label}</span>
                 {item.tag && <span className="etn-cmode-soon">{item.tag}</span>}
               </button>
@@ -163,67 +224,112 @@ export function SmartSearchBar() {
           })}
         </div>
 
-        <div className="etn-intent-toggle" role="group" aria-label="Search type">
+        <div className="etn-intent-toggle" role="group" aria-label="Action type">
           <button
             type="button"
-            className={`etn-intent-btn ${intent === 'route' ? 'etn-intent-btn--active' : ''}`}
-            onClick={() => setIntent('route')}
+            className={`etn-intent-btn ${intent === 'book' ? 'etn-intent-btn--active' : ''}`}
+            onClick={() => setIntent('book')}
           >
-            Route (From → To)
+            Plan &amp; Book
           </button>
           <button
             type="button"
             className={`etn-intent-btn ${intent === 'track' ? 'etn-intent-btn--active' : ''}`}
             onClick={() => setIntent('track')}
           >
-            Track by Number
+            Track Live
           </button>
         </div>
       </div>
 
       <form className="etn-csearch-form" role="search" onSubmit={handleSubmit}>
-        {intent === 'route' ? (
-          <div className="etn-route-inputs">
-            <div className="etn-input-box">
-              <span className="etn-input-label">From</span>
-              <input
-                type="text"
-                value={fromVal}
-                onChange={(e) => setFromVal(e.target.value)}
-                placeholder={activeMode.fromPlaceholder}
-                aria-label="Origin"
-              />
+        {intent === 'book' ? (
+          isStayMode ? (
+            <div className="etn-stay-inputs">
+              <div className="etn-input-box etn-input-box--wide">
+                <span className="etn-input-label">Destination</span>
+                <input
+                  type="text"
+                  value={toVal}
+                  onChange={(e) => setToVal(e.target.value)}
+                  placeholder={activeMode.toPlaceholder}
+                  aria-label="Destination city"
+                />
+              </div>
+
+              <div className="etn-input-box">
+                <span className="etn-input-label">Check-in</span>
+                <input
+                  type="date"
+                  value={dateVal}
+                  onChange={(e) => setDateVal(e.target.value)}
+                  aria-label="Check-in date"
+                />
+              </div>
+
+              <div className="etn-input-box etn-input-box--narrow">
+                <span className="etn-input-label">Travelers</span>
+                <select
+                  value={guestsVal}
+                  onChange={(e) => setGuestsVal(e.target.value)}
+                  aria-label="Number of travelers"
+                  className="etn-inline-select"
+                >
+                  <option value="1">1 Guest</option>
+                  <option value="2">2 Guests</option>
+                  <option value="3">3 Guests</option>
+                  <option value="4">4 Guests</option>
+                  <option value="6">6 Guests</option>
+                </select>
+              </div>
+
+              <button type="submit" className="etn-csearch-cta">
+                Search &amp; Book
+              </button>
             </div>
+          ) : (
+            <div className="etn-route-inputs">
+              <div className="etn-input-box">
+                <span className="etn-input-label">From</span>
+                <input
+                  type="text"
+                  value={fromVal}
+                  onChange={(e) => setFromVal(e.target.value)}
+                  placeholder={activeMode.fromPlaceholder}
+                  aria-label="Origin"
+                />
+              </div>
 
-            <button
-              type="button"
-              className="etn-swap-btn"
-              onClick={handleSwap}
-              aria-label="Swap origin and destination"
-              title="Swap"
-            >
-              ⇄
-            </button>
+              <button
+                type="button"
+                className="etn-swap-btn"
+                onClick={handleSwap}
+                aria-label="Swap origin and destination"
+                title="Swap"
+              >
+                ⇄
+              </button>
 
-            <div className="etn-input-box">
-              <span className="etn-input-label">To</span>
-              <input
-                type="text"
-                value={toVal}
-                onChange={(e) => setToVal(e.target.value)}
-                placeholder={activeMode.toPlaceholder}
-                aria-label="Destination"
-              />
+              <div className="etn-input-box">
+                <span className="etn-input-label">To</span>
+                <input
+                  type="text"
+                  value={toVal}
+                  onChange={(e) => setToVal(e.target.value)}
+                  placeholder={activeMode.toPlaceholder}
+                  aria-label="Destination"
+                />
+              </div>
+
+              <button type="submit" className="etn-csearch-cta">
+                {mode === 'trip-planner' ? 'Build Trip Plan' : 'Search & Book'}
+              </button>
             </div>
-
-            <button type="submit" className="etn-csearch-cta">
-              Search &amp; Track
-            </button>
-          </div>
+          )
         ) : (
           <div className="etn-track-inputs">
             <div className="etn-input-box etn-input-box--wide">
-              <span className="etn-input-label">Train, Flight, Bus or Shipment</span>
+              <span className="etn-input-label">Train, Flight, Bus or Metro Corridor</span>
               <input
                 type="search"
                 value={trackVal}
@@ -240,15 +346,18 @@ export function SmartSearchBar() {
       </form>
 
       <div className="etn-popular-row">
-        <span className="etn-popular-lbl">Popular:</span>
+        <span className="etn-popular-lbl">Quick Start:</span>
+        <Link href="/trip-planner?from=Delhi&to=Goa&tab=flights" className="etn-popular-chip">
+          Delhi → Goa Trip &amp; Hotels
+        </Link>
         <Link href="/metro/kochi/route?from=aluva&to=mg-road" className="etn-popular-chip">
           Aluva → M. G. Road (Metro)
         </Link>
         <Link href="/rail?train=12951" className="etn-popular-chip">
           12951 Mumbai Rajdhani
         </Link>
-        <Link href="/live" className="etn-popular-chip">
-          Live Corridor Map
+        <Link href="/trip-planner?to=Dubai&tab=vacations" className="etn-popular-chip">
+          Dubai Vacations
         </Link>
       </div>
     </div>

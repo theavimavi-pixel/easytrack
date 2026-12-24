@@ -3,9 +3,9 @@ import Link from 'next/link';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'EasyTrackNow — Track Anything. Anytime. Anywhere.',
+  title: 'EasyTrackNow — Plan, Book & Track. Anytime. Anywhere.',
   description:
-    'Plan routes and track Metro, Railways, Flights, Buses, and Cargo in real time — with honest live accuracy badges and zero dark patterns.',
+    'Plan multi-day trips, book Flights, Trains, Buses, Metro, Hotels, and Vacations via verified partners, and track live journeys with honest accuracy badges.',
   icons: {
     icon: '/favicon.svg',
   },
@@ -28,8 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav className="etn-topnav" aria-label="Main">
               <Link href="/">Explore</Link>
+              <Link href="/trip-planner">Trip Planner</Link>
               <Link href="/metro">Metro</Link>
-              <Link href="/rail">Railways</Link>
+              <Link href="/rail">Trains</Link>
               <Link href="/live">Live Map</Link>
               <Link href="/status">Status</Link>
             </nav>
@@ -52,25 +53,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 className="etn-footer-logo"
               />
               <p className="etn-footer-copy">
-                Track journeys across Metro, Railways, Flights, Buses, and Cargo — anytime,
-                anywhere, with honest live accuracy and transparent pricing.
+                Plan trips, book across Flights, Trains, Buses, Metro, Hotels, and Vacations, and
+                track live arrivals — anytime, anywhere, with complete transparency.
               </p>
             </div>
             <div className="etn-footer-col">
-              <h3 className="etn-footer-heading">Explore</h3>
+              <h3 className="etn-footer-heading">Plan &amp; Book</h3>
+              <ul className="etn-footer-links">
+                <li><Link href="/trip-planner">Trip Planner &amp; Booking Hub</Link></li>
+                <li><Link href="/trip-planner?tab=hotels">Hotels &amp; Stays</Link></li>
+                <li><Link href="/trip-planner?tab=vacations">Vacation Packages</Link></li>
+                <li><Link href="/trip-planner?tab=flights">Flights &amp; Buses</Link></li>
+              </ul>
+            </div>
+            <div className="etn-footer-col">
+              <h3 className="etn-footer-heading">Live Tracking &amp; Trust</h3>
               <ul className="etn-footer-links">
                 <li><Link href="/metro">Metro Planner</Link></li>
                 <li><Link href="/rail">Railways &amp; Trains</Link></li>
                 <li><Link href="/live">Live Corridor Map</Link></li>
-                <li><Link href="/account">Saved Trips &amp; Alerts</Link></li>
-              </ul>
-            </div>
-            <div className="etn-footer-col">
-              <h3 className="etn-footer-heading">Trust &amp; Privacy</h3>
-              <ul className="etn-footer-links">
-                <li><Link href="/live">How Live Accuracy Works</Link></li>
-                <li><Link href="/status">System &amp; Network Status</Link></li>
-                <li><Link href="/account">Privacy &amp; Data Controls</Link></li>
+                <li><Link href="/account">Saved Trips &amp; Privacy</Link></li>
               </ul>
             </div>
           </div>

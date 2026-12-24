@@ -1792,10 +1792,378 @@
 
 @media (max-width: 860px) {
   .etn-route-inputs,
-  .etn-track-inputs {
+  .etn-track-inputs,
+  .etn-stay-inputs {
     grid-template-columns: 1fr;
   }
   .etn-swap-btn {
     justify-self: center;
+  }
+}
+
+/* =====================================================================
+   Track 1 Step 1 — Super-App Stay Inputs & Trip Planner / Booking Hub
+   ===================================================================== */
+
+.etn-stay-inputs {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.85fr auto;
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+.etn-inline-select {
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #0f172a;
+  width: 100%;
+  cursor: pointer;
+}
+
+.etn-planner-hero {
+  background: linear-gradient(135deg, #0b162c 0%, #0f2544 55%, #0d4b52 100%);
+  color: #ffffff;
+  border-radius: 22px;
+  padding: 2rem 2.2rem;
+  box-shadow: 0 18px 40px rgba(11, 22, 44, 0.22);
+}
+
+.etn-planner-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.etn-planner-hero h1 {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  letter-spacing: -0.02em;
+}
+
+.etn-planner-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.15rem;
+}
+
+.etn-planner-presets .etn-popular-lbl {
+  color: #cbd5e1;
+}
+
+.etn-preset-chip {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.etn-preset-chip:hover {
+  background: rgba(45, 212, 191, 0.24);
+  border-color: #2dd4bf;
+}
+
+.etn-planner-card {
+  background: var(--etn-surface, #ffffff);
+  border: 1px solid var(--etn-border, #e2e8f0);
+  border-radius: 18px;
+  padding: 1.5rem 1.65rem;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.etn-planner-card-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.18rem;
+  color: #0f172a;
+}
+
+.etn-planner-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.etn-phase-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+}
+
+.etn-planner-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+  align-items: end;
+}
+
+.etn-planner-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.etn-planner-field span {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+}
+
+.etn-planner-field input,
+.etn-planner-field select {
+  padding: 0.62rem 0.85rem;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.94rem;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+.etn-planner-field input:focus,
+.etn-planner-field select:focus {
+  outline: none;
+  border-color: #0d9488;
+  background: #ffffff;
+}
+
+.etn-planner-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.etn-save-notice {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.etn-booking-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.etn-booking-tab {
+  appearance: none;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.52rem 1rem;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.etn-booking-tab--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.etn-booking-tab-sub {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+.etn-partner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.etn-partner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.2rem 1.3rem;
+}
+
+.etn-partner-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.etn-partner-card-top .etn-trust-badge {
+  margin-bottom: 0;
+}
+
+.etn-partner-mode {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.etn-partner-card h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #0f172a;
+}
+
+.etn-partner-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.etn-partner-route-summary {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f766e;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+}
+
+.etn-partner-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.etn-partner-cta:hover {
+  background: #0d9488;
+}
+
+.etn-planner-split {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr;
+  gap: 1.25rem;
+}
+
+.etn-itinerary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.etn-itinerary-item {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 0.9rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.etn-itinerary-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.etn-itinerary-body h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.98rem;
+  color: #0f172a;
+}
+
+.etn-itinerary-body ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: #475569;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.etn-empty-trips {
+  font-size: 0.88rem;
+  color: #64748b;
+  margin: 0.5rem 0 0;
+}
+
+.etn-saved-trips-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.etn-saved-trip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.etn-saved-trip-row strong {
+  display: block;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.etn-saved-trip-meta {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 0.15rem;
+}
+
+.etn-saved-trip-btns {
+  display: flex;
+  gap: 0.4rem;
+}
+
+@media (max-width: 900px) {
+  .etn-planner-split {
+    grid-template-columns: 1fr;
+  }
+  .etn-itinerary-item {
+    grid-template-columns: 1fr;
   }
 }
