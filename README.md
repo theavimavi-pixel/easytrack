@@ -45,3 +45,11 @@ To continue with another AI assistant, see GEMINI_BUILD_PROMPT.md.
 
 - `packages/rail/`: Train search (number, name, station), trains between stations, watched-train shared-cache poller, and RailRadar adapter (`THIRD_PARTY_CROWDSOURCED`, display-only, PNR/seat/fare endpoints blocked).
 - `/v1/rail/trains`, `/v1/rail/between`, `/v1/rail/status` in both `apps/api` and `apps/api-nest`, plus SSR `/rail` page in `apps/web-next`.
+
+
+## Step 6 — Production Readiness (Templates & Tooling, Not Deployed Yet)
+
+- `infra/terraform/`: AWS Mumbai (`ap-south-1`) + Cloudflare Terraform templates (`dev`, `staging`, `prod`).
+- `.github/workflows/cd.yml`: OIDC-based CI/CD pipeline (`verify` + `terraform validate`/`plan`).
+- `packages/observability/`: OpenTelemetry/Sentry helpers with recursive PII/secret scrubbing.
+- `tests/load/api-slo.js`, `scripts/axe-check.mjs`, `docs/ops/SLOS_AND_RUNBOOKS.md`: k6 SLO test, axe-core accessibility runner, backup/restore drill, incident runbooks, and pre-prod security checklist.

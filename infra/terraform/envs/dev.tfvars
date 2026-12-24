@@ -1,0 +1,9 @@
+environment             = "dev"
+aws_region              = "ap-south-1"
+vpc_cidr                = "10.10.0.0/16"
+public_subnet_cidrs     = ["10.10.1.0/24", "10.10.2.0/24"]
+private_subnet_cidrs    = ["10.10.11.0/24", "10.10.12.0/24"]
+db_instance_class       = "db.t4g.micro"
+db_allocated_storage_gb = 20
+redis_node_type         = "cache.t4g.micro"
+app_subdomain           = "dev"

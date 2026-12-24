@@ -39,3 +39,10 @@ A security contact will be published before any public launch.
 
 - **Blocked RailRadar Endpoints**: `validateRailRadarPath` in `packages/rail/src/railradar-adapter.ts` rejects `/pnr`, `/seat`, `/seats`, `/availability`, `/fare`, and `/fares` paths and enforces HTTPS base URLs.
 - **Display-Only Licence Gate**: `b2b_api` and `store_history` requests bypass the display cache and are blocked by `packages/providers` before any outbound RailRadar HTTP request is made.
+
+
+## Step 6 — Production Edge, Telemetry Privacy & Pre-Prod Checklist
+
+- **Network Boundary (`infra/terraform/main.tf`)**: ALB accepts port 443 only from official Cloudflare IPv4 ranges; RDS and Redis reside in private subnets accepting traffic only from ECS app security groups.
+- **Telemetry Scrubbing (`packages/observability/src/telemetry.ts`)**: `scrubSensitive` redacts cookies, tokens, API keys, authorization headers, TOTP codes, and email addresses recursively before any event is exported to OpenTelemetry or Sentry.
+- **Pre-Production Checklist**: See `docs/ops/SLOS_AND_RUNBOOKS.md` Section 4.

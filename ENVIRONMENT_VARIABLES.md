@@ -24,3 +24,10 @@ Never commit secrets. `.env` files are git-ignored. Production secrets come from
 
 - `RAILRADAR_API_KEY` (optional until Developer plan purchased): API key for RailRadar Developer plan (`display_own_app` only, 30,000 req/month cap). Never commit to git.
 - `RAILRADAR_BASE_URL` (optional, default `https://api.railradar.in`): Must be HTTPS.
+
+
+## Step 6 — Production Infrastructure & Observability
+
+- `OTEL_EXPORTER_OTLP_ENDPOINT` (optional): HTTPS collector endpoint for OpenTelemetry traces/metrics.
+- `SENTRY_DSN` (optional): Sentry DSN for scrubbed error reporting. Never commit to git.
+- `TF_VAR_cloudflare_api_token` / `TF_VAR_cloudflare_zone_id`: Passed via GitHub Environment secrets or local env when running Terraform plan/apply.

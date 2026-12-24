@@ -59,3 +59,14 @@ Format: decision, why, alternative, consequence. All approved by the Founder on 
   3. **Timetable Provenance Guard (`packages/rail/src/model.ts`, `data/fixture-timetable.ts`)**: Ships a clearly labelled unverified dev/test fixture timetable (`confirmedLicence: false`). External `data.gov.in` or CRIS static timetables are refused `official` verification until `confirmedLicence: true` is recorded.
   4. **Search, Between-Stations, and Running-Status UI (`packages/rail/src/search.ts`, `apps/api/src/rail-api.ts`, `apps/web-next/app/rail/page.tsx`)**: Exposes `/v1/rail/trains`, `/v1/rail/between`, and `/v1/rail/status` on both `apps/api` and `apps/api-nest`, plus SSR UI at `/rail` with Trust Contract labels and `bookingAvailable: false`.
 - **Consequences**: End-to-end fixture and licence-gate tests pass without live credentials; live RailRadar polling, CRIS integration, and official `data.gov.in` import remain blocked until the founder supplies the API key, CRIS permission, and confirmed timetable licence.
+
+
+## ADR-023 — Step 6 Production Readiness (AWS Mumbai + Cloudflare Terraform, OIDC CD, Observability, SLOs, Runbooks)
+
+- **Status**: Accepted (Step 6 — code/templates authored; NOT yet deployed to AWS/Cloudflare)
+- **Decision**:
+  1. **Infrastructure (`infra/terraform/`)**: Author Terraform for AWS Mumbai (`ap-south-1`) with Cloudflare proxied edge in front (`dev`, `staging`, `prod` tfvars). Encrypted RDS PostgreSQL 16 (Multi-AZ and 14-day backups in `prod`, `manage_master_user_password = true`), encrypted ElastiCache Redis 7, ECS Fargate cluster, ALB restricted to Cloudflare IPv4 ranges, and Secrets Manager secret placeholders.
+  2. **CD Workflow (`.github/workflows/cd.yml`)**: Use GitHub Environments (`dev`, `staging`, `prod`) and AWS OIDC (`id-token: write`) so no static AWS keys are stored in GitHub secrets. Runs `verify`, `terraform validate`, and dry-run `terraform plan`.
+  3. **Observability (`packages/observability/src/telemetry.ts`)**: OpenTelemetry-compatible span records and Sentry-compatible error payloads with recursive PII/secret scrubbing (`authorization`, `cookie`, `email`, `apiKey`, `x-api-key`, `token`, `code`, `totp`).
+  4. **Load, Accessibility & Runbooks**: Add k6 SLO script (`tests/load/api-slo.js`), Playwright/axe-core script (`scripts/axe-check.mjs`), and operational docs (`docs/ops/SLOS_AND_RUNBOOKS.md`).
+- **Consequences**: Deployment, live k6 load testing, axe-core execution, and backup restore drills remain explicitly marked `not run` until AWS/Cloudflare accounts, remote Terraform state, and staging infrastructure exist.

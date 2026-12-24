@@ -37,3 +37,10 @@
 
 - `packages/rail/test/rail.test.ts` (5 tests): timetable licence guard, search by number/name/station, trains between stations, blocked RailRadar PNR/seat/availability/fare endpoints & HTTPS enforcement, B2B/`store_history` licence-gate refusal, watched-train shared cache, and staleness/unavailability downgrade.
 - `apps/api/test/rail-api.test.ts` (1 test): end-to-end HTTP `/v1/rail/trains`, `/v1/rail/between`, `/v1/rail/status` (display vs. B2B refusal), and 405 on POST.
+
+
+## Step 6 — Observability, Load & Accessibility Verification
+
+- `packages/observability/test/observability.test.ts` (4 tests): PII/secret redaction, OpenTelemetry span structure, Sentry error scrubbing, and SLO target bounds.
+- `tests/load/api-slo.js`: k6 load test targeting `p95 < 400 ms` and error rate `< 0.5%` (requires `k6` binary and running target environment).
+- `scripts/axe-check.mjs`: Automated Playwright + `axe-core` audit across `/`, `/metro`, `/live`, `/account`, and `/styleguide` (exits cleanly with `NOT_RUN` notice if `axe-core` is not installed).

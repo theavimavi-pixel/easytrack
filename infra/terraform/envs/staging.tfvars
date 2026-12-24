@@ -1,0 +1,9 @@
+environment             = "staging"
+aws_region              = "ap-south-1"
+vpc_cidr                = "10.20.0.0/16"
+public_subnet_cidrs     = ["10.20.1.0/24", "10.20.2.0/24"]
+private_subnet_cidrs    = ["10.20.11.0/24", "10.20.12.0/24"]
+db_instance_class       = "db.t4g.small"
+db_allocated_storage_gb = 30
+redis_node_type         = "cache.t4g.micro"
+app_subdomain           = "staging"

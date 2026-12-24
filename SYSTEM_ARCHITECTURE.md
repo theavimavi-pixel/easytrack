@@ -42,3 +42,11 @@ Real data providers, worker and queue, NestJS controllers and sign-in routes, da
 
 - **`packages/rail`**: Domain model with timetable licence guard (`validateTimetableCatalogue`), dev fixture timetable (`FIXTURE_RAIL_CATALOGUE`, `verification: 'unverified'`), search by train number/name/station (`searchTrains`), trains between stations (`trainsBetweenStations`), RailRadar HTTPS adapter (`createRailRadarAdapter`, blocking PNR/seat/availability/fare endpoints), and watched-train shared-cache service (`createWatchedRailService`).
 - **HTTP & SSR UI**: `/v1/rail/trains`, `/v1/rail/between`, `/v1/rail/status` wired in both `apps/api` and `apps/api-nest`; SSR search & trust-labelled running-status page at `apps/web-next/app/rail/page.tsx` with `bookingAvailable: false`.
+
+
+## Step 6 — Production Readiness (`infra/terraform/`, `packages/observability/`, `docs/ops/`)
+
+- **Infrastructure (`infra/terraform/`)**: AWS Mumbai (`ap-south-1`) VPC, private subnets, encrypted RDS PostgreSQL 16 (Multi-AZ in `prod`, automated daily backups), encrypted ElastiCache Redis 7, ECS Fargate cluster, Secrets Manager, and Cloudflare proxied DNS/WAF edge across `dev`, `staging`, and `prod`.
+- **CI/CD (`.github/workflows/cd.yml`)**: OIDC-based `verify` + `terraform validate` / `plan` workflow per environment.
+- **Observability (`packages/observability/`)**: OpenTelemetry/Sentry-compatible helpers with recursive PII & secret scrubbing plus explicit SLO targets (`99.5%` availability, `p95 <= 400 ms`, `< 0.5%` errors).
+- **Load, A11y & Ops**: `tests/load/api-slo.js` (k6), `scripts/axe-check.mjs` (Playwright + axe-core), and `docs/ops/SLOS_AND_RUNBOOKS.md` (backup/restore drill, incident runbooks, pre-production security checklist).
