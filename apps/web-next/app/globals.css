@@ -1196,3 +1196,176 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================================
+   UI Step 4 — Status SLOs, Provider Matrix, Account DPDP & Dark Mode
+   ===================================================================== */
+.etn-mode-banner--status {
+  background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+}
+
+.etn-mode-banner--account {
+  background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+}
+
+.etn-slo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.etn-slo-card {
+  background: var(--etn-surface, #ffffff);
+  border: 1px solid var(--etn-border, #e2e8f0);
+  border-top: 4px solid #1d4ed8;
+  border-radius: 16px;
+  padding: 1.2rem 1.35rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.etn-slo-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+.etn-slo-val {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.etn-slo-note {
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+.etn-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--etn-surface, #ffffff);
+  border: 1px solid var(--etn-border, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.etn-status-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.etn-status-table th {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.etn-status-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+  vertical-align: top;
+}
+
+.etn-status-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.etn-table-sub {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 0.2rem;
+}
+
+.etn-pill--blocked {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.etn-account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.15rem;
+}
+
+.etn-account-grid h2 {
+  margin: 0.25rem 0 0.45rem;
+  font-size: 1.12rem;
+  color: #0f172a;
+}
+
+.etn-card-copy {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.55;
+}
+
+/* Adaptive Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .etn-next-body {
+    background: #0b1120;
+    color: #f1f5f9;
+  }
+  .etn-section-title,
+  .etn-mode-card h3,
+  .etn-panel-head h2,
+  .etn-slo-val,
+  .etn-status-table td,
+  .etn-account-grid h2,
+  .etn-trust-rule,
+  .etn-promise-band h2,
+  .etn-rail-stop-head,
+  .etn-feed-card-top,
+  .etn-feed-status {
+    color: #f8fafc;
+  }
+  .etn-section-sub,
+  .etn-mode-card p,
+  .etn-panel-head p,
+  .etn-slo-note,
+  .etn-table-sub,
+  .etn-card-copy,
+  .etn-trust-note,
+  .etn-promise-band p,
+  .etn-rail-stop-meta {
+    color: #cbd5e1;
+  }
+  .etn-mode-card,
+  .etn-trust-card,
+  .etn-panel-card,
+  .etn-slo-card,
+  .etn-table-wrap,
+  .etn-promise-band,
+  .etn-station-card {
+    background: #111827;
+    border-color: #1f2937;
+  }
+  .etn-status-table th,
+  .etn-feed-card,
+  .etn-status-strip,
+  .etn-honest-callout,
+  .etn-result-link {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+  .etn-select,
+  .etn-input {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+  }
+}
