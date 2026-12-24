@@ -278,7 +278,9 @@ export function TripPlannerClient() {
               Choose a category below to open verified booking portals pre-filled with your trip details.
             </p>
           </div>
-          <span className="etn-phase-pill">Direct UPI / Razorpay Checkout: Phase 2</span>
+          <Link href="/checkout" className="etn-phase-pill">
+            Direct UPI / Razorpay Checkout (Phase 2) →
+          </Link>
         </div>
 
         <div className="etn-booking-tabs" role="tablist" aria-label="Booking categories">

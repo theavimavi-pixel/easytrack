@@ -2282,3 +2282,92 @@
   background: #0d9488;
   border-color: #0d9488;
 }
+
+/* =====================================================================
+   Track 2 Step 5 — Direct In-App Checkout & Readiness
+   ===================================================================== */
+
+.etn-hero--checkout {
+  background: linear-gradient(135deg, #0b162c 0%, #1e1b4b 55%, #0f766e 100%);
+}
+
+.etn-phase-pill {
+  text-decoration: none;
+}
+
+.etn-phase-pill:hover {
+  background: #dbeafe;
+}
+
+.etn-checkout-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 1.25rem;
+}
+
+.etn-checkout-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.etn-checkout-row strong {
+  color: #0f172a;
+  text-align: right;
+}
+
+.etn-checkout-subhead {
+  margin-top: 0.5rem;
+}
+
+.etn-checkout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.15rem;
+}
+
+.etn-readiness-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.85rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.etn-readiness-item {
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.etn-readiness-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.etn-readiness-top strong {
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.etn-readiness-item p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #475569;
+  line-height: 1.45;
+}

@@ -66,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <li><Link href="/buses">Intercity &amp; City Buses</Link></li>
                 <li><Link href="/hotels">Hotels &amp; Stays</Link></li>
                 <li><Link href="/vacations">Vacation Packages</Link></li>
+                <li><Link href="/checkout">Direct Checkout (Phase 2)</Link></li>
               </ul>
             </div>
             <div className="etn-footer-col">

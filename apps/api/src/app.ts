@@ -13,6 +13,7 @@ import type { RailApiDeps } from './rail-api.ts';
 import { FIXTURE_RAIL_CATALOGUE } from '../../../packages/rail/data/fixture-timetable.ts';
 import type { Hub } from '../../../packages/providers/src/hub.ts';
 import type { Accounts } from './accounts.ts';
+import type { BookingApiHandler } from './booking-api.ts';
 
 export interface AppOptions {
   now?: () => number;
@@ -22,6 +23,7 @@ export interface AppOptions {
   rail?: RailApiDeps;
   hub?: Hub;
   accounts?: Accounts;
+  booking?: BookingApiHandler;
 }
 
 const HTML = 'text/html; charset=utf-8', JS = 'text/javascript; charset=utf-8', CSS = 'text/css; charset=utf-8';
@@ -76,6 +78,7 @@ export function createApp(opts: AppOptions = {}) {
     const parsedUrl = new URL(req.url ?? '/', 'http://localhost');
     const path = parsedUrl.pathname;
     if (opts.accounts && (await opts.accounts.handle(req, res, path))) return;
+    if (opts.booking && (await opts.booking.handle(req, res, path))) return;
     if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
     if (path === '/v1/health') {
       const providers = opts.hub?.health() ?? [];
