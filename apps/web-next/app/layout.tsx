@@ -3,6 +3,7 @@ import Link from 'next/link';
 import './globals.css';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileMenu } from './components/MobileMenu';
 
 export const viewport: Viewport = {
   themeColor: '#0f172a',
@@ -55,9 +56,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/rail">Trains</Link>
               <Link href="/live">Live Map</Link>
             </nav>
-            <Link href="/account" className="etn-header-account">
-              My Account
-            </Link>
+            <div className="etn-topbar-actions">
+              <Link href="/account" className="etn-header-account">
+                My Account
+              </Link>
+              <MobileMenu />
+            </div>
           </div>
         </header>
 
