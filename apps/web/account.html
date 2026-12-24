@@ -17,10 +17,13 @@
       <a href="/status">Status</a>
       <a href="/account" aria-current="page">Account</a>
     </nav>
-    <h1>Account</h1>
+    <section class="page-head">
+      <h1>Account &amp; Access</h1>
+      <p class="etn-hint">Passwordless 6-digit email sign-in with HttpOnly SameSite=Strict sessions and DPDP controls.</p>
+    </section>
     <p id="devnote" class="banner" role="note" hidden>Development version: sign-in codes are printed on the server console instead of being emailed.</p>
 
-    <section id="signed-out" aria-labelledby="in-h" hidden>
+    <section id="signed-out" class="dash-card" aria-labelledby="in-h" hidden>
       <h2 id="in-h">Sign in</h2>
       <p class="etn-hint">No password. We send a 6-digit code to your email.</p>
       <form id="email-form" class="metro-form" novalidate>
@@ -39,7 +42,7 @@
       </form>
     </section>
 
-    <section id="signed-in" aria-labelledby="out-h" hidden>
+    <section id="signed-in" class="dash-card" aria-labelledby="out-h" hidden>
       <h2 id="out-h">You are signed in</h2>
       <p>Signed in as <strong id="who"></strong>.</p>
       <p id="role"></p>

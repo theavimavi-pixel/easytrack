@@ -17,22 +17,67 @@
       <a href="/status">Status</a>
       <a href="/account">Account</a>
     </nav>
-    <h1>EasyTrackNow</h1>
-    <p class="home-tag">One platform. Every journey. Everything connected.</p>
+
+    <section class="hero-banner">
+      <p class="hero-eyebrow">India Mobility Intelligence</p>
+      <h1>EasyTrackNow</h1>
+      <p class="home-tag">One platform. Every journey. Every position and arrival time carries an honest trust label.</p>
+      <div class="hero-actions">
+        <a class="cta-primary" href="/metro">Plan Metro Route</a>
+        <a class="cta-secondary" href="/live">Open Live Tracking Demo</a>
+      </div>
+      <ul class="kpi-strip">
+        <li><span class="kpi-val">5 Modes</span><span class="kpi-lbl">Metro, Rail, Flights, Buses, Logistics</span></li>
+        <li><span class="kpi-val">7 Trust Labels</span><span class="kpi-lbl">Source-verified provenance</span></li>
+        <li><span class="kpi-val">Zero Fake Live</span><span class="kpi-lbl">Scheduled never shown as live</span></li>
+        <li><span class="kpi-val">DPDP Ready</span><span class="kpi-lbl">On-device privacy by default</span></li>
+      </ul>
+    </section>
+
     <p class="banner" role="note">Early preview. Metro data is a demo for one city, and live tracking uses simulated vehicles.</p>
 
-    <h2>What works today</h2>
+    <h2 class="sec-title">Live Workspace Modules</h2>
+    <p class="sec-sub">Jump directly into active transit tools or inspect provider health.</p>
     <ul class="home-cards">
-      <li class="etn-card"><h3><a href="/metro">Metro journey planner</a></h3><p>Routes, stops and distance on Kochi Metro. Fares and journey times appear only once they are verified with the operator.</p></li>
-      <li class="etn-card"><h3><a href="/live">Live tracking demo</a></h3><p>Simulated vehicles that show how every position carries a trust label and loses its “live” claim when data stops.</p></li>
-      <li class="etn-card"><h3><a href="/status">Data sources status</a></h3><p>Which data providers are healthy and how much of their allowance is used. Internal view.</p></li>
+      <li class="etn-card card-metro">
+        <span class="mode-pill pill-ready">Active Demo</span>
+        <h3><a href="/metro">Metro journey planner</a></h3>
+        <p>Routes, stops and distance on Kochi Metro. Fares and journey times appear only once verified with the operator.</p>
+      </li>
+      <li class="etn-card card-live">
+        <span class="mode-pill pill-demo">Simulated Feed</span>
+        <h3><a href="/live">Live tracking demo</a></h3>
+        <p>Simulated vehicles showing how every position carries a trust label and loses its live claim when data stops.</p>
+      </li>
+      <li class="etn-card card-status">
+        <span class="mode-pill pill-admin">Operator View</span>
+        <h3><a href="/status">Data sources status</a></h3>
+        <p>Real-time health, circuit breakers, and monthly quota usage across all licensed data providers.</p>
+      </li>
     </ul>
 
-    <h2>Not available yet</h2>
-    <p>Railways, flights, buses and logistics. We add each one only when we have permission to use its data.</p>
+    <h2 class="sec-title">Licence-Gated Expansion Modules</h2>
+    <p class="sec-sub">Built behind the provider hub and activated only when written data licences are confirmed.</p>
+    <ul class="home-cards">
+      <li class="etn-card card-rail">
+        <span class="mode-pill pill-gated">Licence-Gated</span>
+        <h3>Railways</h3>
+        <p>Display-only running status and train search behind RailRadar &amp; CRIS rules. No scraping or unauthorised PNR.</p>
+      </li>
+      <li class="etn-card card-flight">
+        <span class="mode-pill pill-gated">Licence-Gated</span>
+        <h3>Flights</h3>
+        <p>FlightAware AeroAPI Standard with hard monthly budget cap. Non-commercial feeds remain blocked.</p>
+      </li>
+      <li class="etn-card card-bus">
+        <span class="mode-pill pill-gated">Licence-Gated</span>
+        <h3>Buses &amp; AIS-140 Logistics</h3>
+        <p>Delhi OTD GTFS-Realtime buses and owner-consented AIS-140 GPS fleet tracking under DPDP rules.</p>
+      </li>
+    </ul>
 
-    <h2>How to read our data</h2>
-    <p>Every position or time carries a label that says where it comes from.</p>
+    <h2 class="sec-title">Trust Contract — How to read our data</h2>
+    <p class="sec-sub">Every position or time carries one of 7 verified labels that says exactly where it came from.</p>
     <ul id="legend" class="legend"></ul>
   </main>
   <script type="module" src="/home.js"></script>

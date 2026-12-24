@@ -1,79 +1,88 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Metro journey planner · EasyTrackNow</title>
-  <link rel="stylesheet" href="/ui/tokens.css">
-  <link rel="stylesheet" href="/ui/components.css">
-  <link rel="stylesheet" href="/app.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metro journey planner · EasyTrackNow</title>
+<link rel="stylesheet" href="/ui/tokens.css">
+<link rel="stylesheet" href="/ui/components.css">
+<link rel="stylesheet" href="/app.css">
 </head>
 <body class="etn-page">
-  <main>
-    <nav class="site-nav" aria-label="Main">
-      <a href="/">Home</a>
-      <a href="/metro" aria-current="page">Metro</a>
-      <a href="/live">Live demo</a>
-      <a href="/status">Status</a>
-      <a href="/account">Account</a>
-    </nav>
-    <h1>Metro journey planner</h1>
-    <p id="datanote" class="etn-hint">Loading network…</p>
-    <form id="plan" class="metro-form" novalidate>
-      <div class="etn-field">
-        <label for="network">Network</label>
-        <select id="network" class="etn-input"></select>
-      </div>
-      <div class="etn-field">
-        <label for="from">From</label>
-        <input id="from" class="etn-input" list="stations" autocomplete="off" required>
-        <p id="from-err" class="etn-error" hidden></p>
-      </div>
-      <div class="etn-field">
-        <label for="to">To</label>
-        <input id="to" class="etn-input" list="stations" autocomplete="off" required>
-        <p id="to-err" class="etn-error" hidden></p>
-      </div>
-      <div class="etn-row"><button id="swap" type="button" class="etn-btn etn-btn--quiet">Swap stations</button></div>
-      <fieldset class="metro-modes">
-        <legend>Route type</legend>
-        <label><input type="radio" name="mode" value="shortest" checked> Fewest stops</label>
-        <label><input type="radio" name="mode" value="fewest_interchanges"> Fewest changes</label>
-      </fieldset>
-      <label class="metro-check"><input type="checkbox" id="alts"> Show alternatives</label>
-      <div class="etn-row"><button class="etn-btn" type="submit">Find route</button></div>
-    </form>
-    <datalist id="stations"></datalist>
-    <p id="status" class="etn-sr" role="status"></p>
-    <section id="results" aria-labelledby="results-h" tabindex="-1" hidden>
-      <h2 id="results-h">Routes</h2>
-      <div class="etn-row"><button id="save" type="button" class="etn-btn etn-btn--quiet">Save this route</button></div>
-      <div id="notices"></div>
-      <div id="routes"></div>
-      <h2>Map</h2>
-      <svg id="metro-map" viewBox="0 0 200 400" aria-hidden="true"></svg>
-      <p class="etn-hint">Schematic plot from station coordinates, without base map tiles. The route list above has the same information as text.</p>
-      <p id="map-note" class="etn-hint"></p>
-    </section>
-    <section aria-labelledby="near-h" class="metro-device">
-      <h2 id="near-h">Stations near me</h2>
-      <p class="etn-hint">Your location is used only on this device, only when you tap the button. It is not sent anywhere and not stored.</p>
-      <div class="etn-row"><button id="near" type="button" class="etn-btn etn-btn--quiet">Find stations near me</button></div>
-      <p id="near-msg" class="etn-hint" role="status"></p>
-      <ul id="near-list" class="metro-list"></ul>
-    </section>
-    <section aria-labelledby="saved-h" class="metro-device">
-      <h2 id="saved-h">Saved routes</h2>
-      <ul id="saved-list" class="metro-list"></ul>
-      <p id="saved-empty" class="etn-hint">Nothing saved yet. Saved routes stay on this device.</p>
-    </section>
-    <section aria-labelledby="recent-h" class="metro-device">
-      <h2 id="recent-h">Recent searches</h2>
-      <ul id="recent-list" class="metro-list"></ul>
-      <p id="recent-empty" class="etn-hint">No recent searches.</p>
-      <div class="etn-row"><button id="clear" type="button" class="etn-btn etn-btn--quiet">Clear saved and recent</button></div>
-    </section>
-  </main>
-  <script type="module" src="/metro.js"></script>
+<main>
+<nav class="site-nav" aria-label="Main">
+<a href="/">Home</a>
+<a href="/metro" aria-current="page">Metro</a>
+<a href="/live">Live demo</a>
+<a href="/status">Status</a>
+<a href="/account">Account</a>
+</nav>
+<section class="page-head">
+<h1>Metro journey planner</h1>
+<p id="datanote" class="etn-hint">Loading network…</p>
+</section>
+<div class="dash-grid">
+<section class="dash-card" aria-label="Plan a route">
+<h2>Plan your journey</h2>
+<form id="plan" class="metro-form" novalidate>
+<div class="etn-field">
+<label for="network">Network</label>
+<select id="network" class="etn-input"></select>
+</div>
+<div class="etn-field">
+<label for="from">From</label>
+<input id="from" class="etn-input" list="stations" autocomplete="off" required>
+<p id="from-err" class="etn-error" hidden></p>
+</div>
+<div class="etn-field">
+<label for="to">To</label>
+<input id="to" class="etn-input" list="stations" autocomplete="off" required>
+<p id="to-err" class="etn-error" hidden></p>
+</div>
+<div class="etn-row"><button id="swap" type="button" class="etn-btn etn-btn--quiet">Swap stations</button></div>
+<fieldset class="metro-modes">
+<legend>Route type</legend>
+<label><input type="radio" name="mode" value="shortest" checked> Fewest stops</label>
+<label><input type="radio" name="mode" value="fewest_interchanges"> Fewest changes</label>
+</fieldset>
+<label class="metro-check"><input type="checkbox" id="alts"> Show alternatives</label>
+<div class="etn-row"><button class="etn-btn" type="submit">Find route</button></div>
+</form>
+<datalist id="stations"></datalist>
+<p id="status" class="etn-sr" role="status"></p>
+</section>
+<div>
+<section id="results" class="dash-card" aria-labelledby="results-h" tabindex="-1" hidden>
+<h2 id="results-h">Routes</h2>
+<div class="etn-row"><button id="save" type="button" class="etn-btn etn-btn--quiet">Save this route</button></div>
+<div id="notices"></div>
+<div id="routes"></div>
+<h2>Map</h2>
+<svg id="metro-map" viewBox="0 0 200 400" aria-hidden="true"></svg>
+<p class="etn-hint">Schematic plot from station coordinates, without base map tiles. The route list above has the same information as text.</p>
+<p id="map-note" class="etn-hint"></p>
+</section>
+<section aria-labelledby="near-h" class="dash-card metro-device">
+<h2 id="near-h">Stations near me</h2>
+<p class="etn-hint">Your location is used only on this device, only when you tap the button. It is not sent anywhere and not stored.</p>
+<div class="etn-row"><button id="near" type="button" class="etn-btn etn-btn--quiet">Find stations near me</button></div>
+<p id="near-msg" class="etn-hint" role="status"></p>
+<ul id="near-list" class="metro-list"></ul>
+</section>
+<section aria-labelledby="saved-h" class="dash-card metro-device">
+<h2 id="saved-h">Saved routes</h2>
+<ul id="saved-list" class="metro-list"></ul>
+<p id="saved-empty" class="etn-hint">Nothing saved yet. Saved routes stay on this device.</p>
+</section>
+<section aria-labelledby="recent-h" class="dash-card metro-device">
+<h2 id="recent-h">Recent searches</h2>
+<ul id="recent-list" class="metro-list"></ul>
+<p id="recent-empty" class="etn-hint">No recent searches.</p>
+<div class="etn-row"><button id="clear" type="button" class="etn-btn etn-btn--quiet">Clear saved and recent</button></div>
+</section>
+</div>
+</div>
+</main>
+<script type="module" src="/metro.js"></script>
 </body>
 </html>

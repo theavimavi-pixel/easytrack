@@ -10,22 +10,28 @@
 </head>
 <body class="etn-page">
   <main>
-    <h1>Live tracking demo</h1>
-    <p class="banner" role="note">SIMULATED DATA — these are not real vehicles.</p>
     <nav class="site-nav" aria-label="Main">
       <a href="/">Home</a>
       <a href="/metro">Metro</a>
       <a href="/live" aria-current="page">Live demo</a>
       <a href="/status">Status</a>
       <a href="/account">Account</a>
-    </nav>    <div class="etn-map" role="img" aria-label="Route map with simulated vehicle positions. The list below has the same information as text.">
-      <svg id="map" viewBox="0 0 400 300" aria-hidden="true"></svg>
-      <span class="etn-map__flag">Simulated data</span>
-      <span class="etn-map__attr">Demo corridor, no map tiles</span>
-    </div>
-    <ul id="list"></ul>
-    <p id="alerts" class="etn-sr" role="status"></p>
-    <p id="conn" class="etn-hint" role="status">Connecting…</p>
+    </nav>
+    <section class="page-head">
+      <h1>Live tracking demo</h1>
+      <p class="etn-hint">Real-time Trust Contract demonstration: fresh positions show live badges; stale feeds lose live claims automatically.</p>
+    </section>
+    <p class="banner" role="note">SIMULATED DATA — these are not real vehicles.</p>
+    <section class="dash-card">
+      <div class="etn-map" role="img" aria-label="Route map with simulated vehicle positions. The list below has the same information as text.">
+        <svg id="map" viewBox="0 0 400 300" aria-hidden="true"></svg>
+        <span class="etn-map__flag">Simulated data</span>
+        <span class="etn-map__attr">Demo corridor, no map tiles</span>
+      </div>
+      <ul id="list"></ul>
+      <p id="alerts" class="etn-sr" role="status"></p>
+      <p id="conn" class="etn-hint" role="status">Connecting…</p>
+    </section>
   </main>
   <script type="module" src="/app.js"></script>
 </body>

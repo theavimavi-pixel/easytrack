@@ -17,14 +17,18 @@
       <a href="/status" aria-current="page">Status</a>
       <a href="/account">Account</a>
     </nav>
-    <h1>Data sources status</h1>
-    <p class="etn-hint">Internal view for administrators: it shows vendor names and usage.</p>
-    <p id="overall" class="status-overall">Loading…</p>
-    <h2>Data sources</h2>
-    <div id="providers"></div>
-    <h2>Live data right now</h2>
-    <ul id="counts" class="status-counts"></ul>
-    <p id="updated" class="etn-hint"></p>
+    <section class="page-head">
+      <h1>Data sources status</h1>
+      <p class="etn-hint">Internal view for administrators: vendor health, circuit breakers, and monthly quota usage.</p>
+    </section>
+    <section class="dash-card">
+      <p id="overall" class="status-overall">Loading…</p>
+      <h2>Data sources</h2>
+      <div id="providers"></div>
+      <h2>Live data right now</h2>
+      <ul id="counts" class="status-counts"></ul>
+      <p id="updated" class="etn-hint"></p>
+    </section>
   </main>
   <script type="module" src="/status.js"></script>
 </body>
