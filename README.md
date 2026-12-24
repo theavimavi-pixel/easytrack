@@ -53,3 +53,10 @@ To continue with another AI assistant, see GEMINI_BUILD_PROMPT.md.
 - `.github/workflows/cd.yml`: OIDC-based CI/CD pipeline (`verify` + `terraform validate`/`plan`).
 - `packages/observability/`: OpenTelemetry/Sentry helpers with recursive PII/secret scrubbing.
 - `tests/load/api-slo.js`, `scripts/axe-check.mjs`, `docs/ops/SLOS_AND_RUNBOOKS.md`: k6 SLO test, axe-core accessibility runner, backup/restore drill, incident runbooks, and pre-prod security checklist.
+
+
+## Step 7 — More Modules, Only With Licences
+
+- `packages/flights/`: FlightAware AeroAPI Standard adapter (hard monthly cap, `OFFICIAL_API`, `display_own_app` only; OpenSky blocked).
+- `packages/buses/`: Delhi Open Transit Data GTFS-RT adapter (`OPERATOR_REPORTED`, `display_own_app` only).
+- `packages/logistics/`: AIS-140 adapter (`VERIFIED_LIVE_GPS`) enforcing explicit, unrevoked owner consent before polling.

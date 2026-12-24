@@ -70,3 +70,13 @@ Format: decision, why, alternative, consequence. All approved by the Founder on 
   3. **Observability (`packages/observability/src/telemetry.ts`)**: OpenTelemetry-compatible span records and Sentry-compatible error payloads with recursive PII/secret scrubbing (`authorization`, `cookie`, `email`, `apiKey`, `x-api-key`, `token`, `code`, `totp`).
   4. **Load, Accessibility & Runbooks**: Add k6 SLO script (`tests/load/api-slo.js`), Playwright/axe-core script (`scripts/axe-check.mjs`), and operational docs (`docs/ops/SLOS_AND_RUNBOOKS.md`).
 - **Consequences**: Deployment, live k6 load testing, axe-core execution, and backup restore drills remain explicitly marked `not run` until AWS/Cloudflare accounts, remote Terraform state, and staging infrastructure exist.
+
+
+## ADR-024 — Step 7 More Modules, Only With Licences (Flights, Buses, Logistics)
+
+- **Status**: Accepted (Step 7 — fixture-verified behind provider hub; no live vendor keys configured)
+- **Decision**:
+  1. **Flights (`packages/flights`)**: Add `FLIGHTAWARE_AEROAPI_STANDARD` manifest (`OFFICIAL_API`, `monthlyCap: 1_000`, `display_own_app` only; `store_history` and `b2b_api` disabled until written confirmation). `OPENSKY_BLOCKED` remains blocked at `monthlyCap: 0`.
+  2. **Buses (`packages/buses`)**: Add `DELHI_OTD_BUS_GTFS_RT` manifest (`OPERATOR_REPORTED`, `monthlyCap: 30_000`, `display_own_app` only) and HTTPS GTFS-Realtime JSON vehicle position adapter.
+  3. **Logistics (`packages/logistics`)**: Add `LOGISTICS_AIS140_OWNER_CONSENT` manifest (`VERIFIED_LIVE_GPS`, `monthlyCap: 10_000`, `display_own_app` only). `createAis140Adapter` enforces `hasActiveOwnerConsent(consent)` before any outbound request (DPDP Act); missing or revoked consent fails closed.
+- **Consequences**: All three modules are contract-tested and licence-gated on recorded fixtures without live vendor keys.

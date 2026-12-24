@@ -46,3 +46,10 @@ A security contact will be published before any public launch.
 - **Network Boundary (`infra/terraform/main.tf`)**: ALB accepts port 443 only from official Cloudflare IPv4 ranges; RDS and Redis reside in private subnets accepting traffic only from ECS app security groups.
 - **Telemetry Scrubbing (`packages/observability/src/telemetry.ts`)**: `scrubSensitive` redacts cookies, tokens, API keys, authorization headers, TOTP codes, and email addresses recursively before any event is exported to OpenTelemetry or Sentry.
 - **Pre-Production Checklist**: See `docs/ops/SLOS_AND_RUNBOOKS.md` Section 4.
+
+
+## Step 7 — Additional Module Licence & Consent Controls
+
+- **FlightAware Hard Monthly Cap**: Enforced in `packages/providers` via `FLIGHTAWARE_AEROAPI_STANDARD.limits.monthlyCap`.
+- **AIS-140 Owner Consent (DPDP Act)**: `createAis140Adapter` throws `owner_consent_required` before any network call if consent is missing, not granted, or revoked.
+- **HTTPS-Only Adapters**: FlightAware, Delhi OTD, and AIS-140 adapters refuse non-HTTPS URLs at construction time.

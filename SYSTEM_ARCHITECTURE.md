@@ -50,3 +50,10 @@ Real data providers, worker and queue, NestJS controllers and sign-in routes, da
 - **CI/CD (`.github/workflows/cd.yml`)**: OIDC-based `verify` + `terraform validate` / `plan` workflow per environment.
 - **Observability (`packages/observability/`)**: OpenTelemetry/Sentry-compatible helpers with recursive PII & secret scrubbing plus explicit SLO targets (`99.5%` availability, `p95 <= 400 ms`, `< 0.5%` errors).
 - **Load, A11y & Ops**: `tests/load/api-slo.js` (k6), `scripts/axe-check.mjs` (Playwright + axe-core), and `docs/ops/SLOS_AND_RUNBOOKS.md` (backup/restore drill, incident runbooks, pre-production security checklist).
+
+
+## Step 7 — Flights, Buses, and Logistics (Licence-Gated Modules)
+
+- **`packages/flights`**: FlightAware AeroAPI Standard adapter (`OFFICIAL_API`, hard monthly cap, `display_own_app` only). OpenSky remains blocked (`monthlyCap: 0`).
+- **`packages/buses`**: Delhi Open Transit Data GTFS-Realtime adapter (`OPERATOR_REPORTED`, `display_own_app` only).
+- **`packages/logistics`**: AIS-140 telematics adapter (`VERIFIED_LIVE_GPS`) with mandatory explicit, unrevoked owner-consent check (`hasActiveOwnerConsent`) before every request.

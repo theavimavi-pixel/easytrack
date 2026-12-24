@@ -31,3 +31,10 @@ Never commit secrets. `.env` files are git-ignored. Production secrets come from
 - `OTEL_EXPORTER_OTLP_ENDPOINT` (optional): HTTPS collector endpoint for OpenTelemetry traces/metrics.
 - `SENTRY_DSN` (optional): Sentry DSN for scrubbed error reporting. Never commit to git.
 - `TF_VAR_cloudflare_api_token` / `TF_VAR_cloudflare_zone_id`: Passed via GitHub Environment secrets or local env when running Terraform plan/apply.
+
+
+## Step 7 — Flights, Buses & Logistics (Optional Until Licensed)
+
+- `FLIGHTAWARE_API_KEY`: Commercial FlightAware AeroAPI Standard key (hard monthly cap in manifest).
+- `DELHI_OTD_API_KEY`: Registered Delhi Open Transit Data API key.
+- `AIS140_API_KEY` / `AIS140_BASE_URL`: Owner-consented AIS-140 telematics API (HTTPS required).
