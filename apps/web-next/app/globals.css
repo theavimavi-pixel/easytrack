@@ -9,12 +9,12 @@
 
 :root {
   --etn-font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --etn-crimson: #0055FF;
-  --etn-crimson-dark: #0040C1;
-  --etn-crimson-deep: #003EB8;
-  --etn-crimson-tint: #EEF4FF;
-  --etn-crimson-border: #BFDBFE;
-  --etn-live-teal: #0055FF;
+  --etn-crimson: #D93829;
+  --etn-crimson-dark: #B82518;
+  --etn-crimson-deep: #9E1F14;
+  --etn-crimson-tint: #FEF2F1;
+  --etn-crimson-border: #FCD5D0;
+  --etn-live-teal: #D93829;
 }
 
 html {
@@ -104,7 +104,7 @@ img, svg, canvas, video {
 }
 
 .etn-brand:focus-visible {
-  outline: 2px solid #0055FF;
+  outline: 2px solid #D93829;
   outline-offset: 2px;
 }
 
@@ -133,8 +133,8 @@ img, svg, canvas, video {
 }
 
 .etn-topnav a:hover {
-  background: #EEF4FF;
-  color: #0055FF;
+  background: #FEF2F1;
+  color: #D93829;
 }
 
 .etn-main {
@@ -148,12 +148,12 @@ img, svg, canvas, video {
 
 /* Global Command Hero — Signature Crimson-Coral Brand Frame on Pure White Canvas */
 .etn-hero {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%);
   color: #ffffff;
   border-radius: 24px;
   padding: 2.25rem 2.5rem;
   margin-bottom: 2.25rem;
-  box-shadow: 0 20px 44px rgba(0, 85, 255, 0.22);
+  box-shadow: 0 20px 44px rgba(217, 56, 41, 0.22);
 }
 
 .etn-hero-top {
@@ -281,8 +281,8 @@ img, svg, canvas, video {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #0040C1;
-  background: #DBEAFE;
+  color: #B82518;
+  background: #FCD5D0;
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
   white-space: nowrap;
@@ -292,7 +292,7 @@ img, svg, canvas, video {
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, #0055FF 0%, #0040C1 100%);
+  background: linear-gradient(135deg, #D93829 0%, #B82518 100%);
   color: #ffffff;
   font-size: 0.92rem;
   font-weight: 800;
@@ -300,7 +300,7 @@ img, svg, canvas, video {
   min-height: 44px;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 6px 16px rgba(0, 85, 255, 0.35);
+  box-shadow: 0 6px 16px rgba(217, 56, 41, 0.35);
 }
 
 .etn-search-submit:hover {
@@ -400,7 +400,7 @@ img, svg, canvas, video {
 .etn-section-link {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #1d4ed8;
+  color: #D93829;
   text-decoration: none;
 }
 
@@ -420,7 +420,7 @@ img, svg, canvas, video {
   flex-direction: column;
   background: var(--etn-surface, #ffffff);
   border: 1px solid var(--etn-border, #e2e8f0);
-  border-top: 5px solid var(--etn-brand-cobalt, #1d4ed8);
+  border-top: 5px solid var(--etn-brand-cobalt, #D93829);
   border-radius: 16px;
   padding: 1.35rem 1.45rem;
   text-decoration: none;
@@ -435,10 +435,10 @@ img, svg, canvas, video {
 }
 
 .etn-mode-card--metro { border-top-color: var(--etn-mode-metro, #4f46e5); }
-.etn-mode-card--rail { border-top-color: var(--etn-mode-rail, #0055FF); }
+.etn-mode-card--rail { border-top-color: var(--etn-mode-rail, #D93829); }
 .etn-mode-card--live { border-top-color: #0284c7; }
 .etn-mode-card--flight { border-top-color: var(--etn-mode-flight, #d97706); }
-.etn-mode-card--bus { border-top-color: var(--etn-mode-bus, #0055FF); }
+.etn-mode-card--bus { border-top-color: var(--etn-mode-bus, #D93829); }
 .etn-mode-card--logistics { border-top-color: var(--etn-mode-logistics, #7c3aed); }
 
 .etn-pill {
@@ -474,7 +474,7 @@ img, svg, canvas, video {
 .etn-mode-action {
   font-size: 0.88rem;
   font-weight: 700;
-  color: #1d4ed8;
+  color: #D93829;
 }
 
 /* 7-Label Trust Contract Matrix */
@@ -506,8 +506,8 @@ img, svg, canvas, video {
 }
 
 .etn-trust-badge--gps { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
-.etn-trust-badge--official { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
-.etn-trust-badge--operator { background: #EEF4FF; color: #003EB8; border-color: #99f6e4; }
+.etn-trust-badge--official { background: #eff6ff; color: #1e40af; border-color: #FCD5D0; }
+.etn-trust-badge--operator { background: #FEF2F1; color: #9E1F14; border-color: #99f6e4; }
 .etn-trust-badge--crowd { background: #fffbeb; color: #92400e; border-color: #fde68a; }
 .etn-trust-badge--scheduled { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
 .etn-trust-badge--predicted { background: #f5f3ff; color: #5b21b6; border-color: #ddd6fe; }
@@ -530,7 +530,7 @@ img, svg, canvas, video {
 .etn-promise-band {
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-left: 6px solid #0055FF;
+  border-left: 6px solid #D93829;
   border-radius: 18px;
   padding: 1.65rem 2rem;
   display: flex;
@@ -547,7 +547,7 @@ img, svg, canvas, video {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #0040C1;
+  color: #B82518;
   margin-bottom: 0.35rem;
 }
 
@@ -639,7 +639,7 @@ img, svg, canvas, video {
 }
 
 .etn-footer-links a:hover {
-  color: #0055FF;
+  color: #D93829;
 }
 
 /* Map & Station Cards (used by /metro & /rail) */
@@ -682,7 +682,7 @@ img, svg, canvas, video {
 }
 
 .etn-station-card:hover {
-  border-color: var(--etn-brand-cobalt, #1d4ed8);
+  border-color: var(--etn-brand-cobalt, #D93829);
 }
 
 @media (max-width: 760px) {
@@ -722,15 +722,15 @@ img, svg, canvas, video {
 }
 
 .etn-mode-banner--metro {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%);
 }
 
 .etn-mode-banner--rail {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%);
 }
 
 .etn-mode-banner--live {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%);
 }
 
 .etn-mode-banner-top {
@@ -874,7 +874,7 @@ img, svg, canvas, video {
   appearance: none;
   border: 0;
   border-radius: 11px;
-  background: linear-gradient(135deg, #0055FF 0%, #0040C1 100%);
+  background: linear-gradient(135deg, #D93829 0%, #B82518 100%);
   color: #ffffff;
   text-decoration: none;
   display: inline-flex;
@@ -886,7 +886,7 @@ img, svg, canvas, video {
   min-height: 44px;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 6px 16px rgba(0, 85, 255, 0.24);
+  box-shadow: 0 6px 16px rgba(217, 56, 41, 0.24);
 }
 
 .etn-btn-primary:hover {
@@ -940,7 +940,7 @@ img, svg, canvas, video {
   border-radius: 12px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-left: 4px solid #0055FF;
+  border-left: 4px solid #D93829;
   font-size: 0.84rem;
   color: #334155;
   line-height: 1.5;
@@ -1003,7 +1003,7 @@ img, svg, canvas, video {
 }
 
 .etn-result-link:hover {
-  border-color: #0055FF;
+  border-color: #D93829;
 }
 
 .etn-result-link span {
@@ -1060,14 +1060,14 @@ img, svg, canvas, video {
   height: 12px;
   border-radius: 999px;
   background: #ffffff;
-  border: 3px solid #0055FF;
+  border: 3px solid #D93829;
   margin-top: 4px;
   margin-left: 5px;
   z-index: 1;
 }
 
 .etn-rail-dot--terminal {
-  background: #0055FF;
+  background: #D93829;
   border-color: #0f172a;
 }
 
@@ -1148,7 +1148,7 @@ img, svg, canvas, video {
   vertical-align: middle;
 }
 
-.etn-dot--live { background: #60A5FA; }
+.etn-dot--live { background: #F27D72; }
 .etn-dot--stale { background: #fbbf24; }
 .etn-dot--sched { background: #94a3b8; }
 .etn-dot--unavail { background: #ef4444; }
@@ -1260,11 +1260,11 @@ img, svg, canvas, video {
    UI Step 4 — Status SLOs, Provider Matrix, Account DPDP & Dark Mode
    ===================================================================== */
 .etn-mode-banner--status {
-  background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #D93829 100%);
 }
 
 .etn-mode-banner--account {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 100%);
 }
 
 .etn-slo-grid {
@@ -1276,7 +1276,7 @@ img, svg, canvas, video {
 .etn-slo-card {
   background: var(--etn-surface, #ffffff);
   border: 1px solid var(--etn-border, #e2e8f0);
-  border-top: 4px solid #1d4ed8;
+  border-top: 4px solid #D93829;
   border-radius: 16px;
   padding: 1.2rem 1.35rem;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
@@ -1383,9 +1383,9 @@ img, svg, canvas, video {
   min-height: 38px;
   padding: 0 1rem;
   border-radius: 999px;
-  background: #EEF4FF;
+  background: #FEF2F1;
   border: 1px solid #99f6e4;
-  color: #0040C1;
+  color: #B82518;
   font-size: 0.86rem;
   font-weight: 700;
   text-decoration: none;
@@ -1393,8 +1393,8 @@ img, svg, canvas, video {
 }
 
 .etn-header-account:hover {
-  background: #0055FF;
-  border-color: #0055FF;
+  background: #D93829;
+  border-color: #D93829;
   color: #ffffff;
 }
 
@@ -1453,10 +1453,10 @@ img, svg, canvas, video {
 .etn-cmode-tab--active:hover,
 .etn-cmode-tab--active:focus,
 .etn-cmode-tab--active:active {
-  background: #0055FF;
+  background: #D93829;
   color: #ffffff;
-  border-color: #0055FF;
-  box-shadow: 0 4px 12px rgba(0, 85, 255, 0.26);
+  border-color: #D93829;
+  box-shadow: 0 4px 12px rgba(217, 56, 41, 0.26);
 }
 
 .etn-cmode-soon {
@@ -1465,8 +1465,8 @@ img, svg, canvas, video {
   text-transform: uppercase;
   padding: 0.12rem 0.42rem;
   border-radius: 999px;
-  background: #EEF4FF;
-  color: #0040C1;
+  background: #FEF2F1;
+  color: #B82518;
 }
 
 .etn-cmode-tab--active .etn-cmode-soon {
@@ -1523,7 +1523,7 @@ img, svg, canvas, video {
 }
 
 .etn-input-box:focus-within {
-  border-color: #0055FF;
+  border-color: #D93829;
   background: #ffffff;
 }
 
@@ -1608,15 +1608,15 @@ img, svg, canvas, video {
 }
 
 .etn-swap-btn:hover {
-  background: #EEF4FF;
-  border-color: #0055FF;
-  color: #0055FF;
+  background: #FEF2F1;
+  border-color: #D93829;
+  color: #D93829;
 }
 
 .etn-csearch-cta {
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(135deg, #0055FF 0%, #0040C1 100%);
+  background: linear-gradient(135deg, #D93829 0%, #B82518 100%);
   color: #ffffff;
   font-size: 0.96rem;
   font-weight: 800;
@@ -1624,7 +1624,7 @@ img, svg, canvas, video {
   min-height: 54px;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 8px 20px rgba(0, 85, 255, 0.3);
+  box-shadow: 0 8px 20px rgba(217, 56, 41, 0.3);
 }
 
 .etn-csearch-cta:hover {
@@ -1657,24 +1657,24 @@ img, svg, canvas, video {
 }
 
 .etn-popular-chip:hover {
-  border-color: #0055FF;
-  background: #EEF4FF;
-  color: #0040C1;
+  border-color: #D93829;
+  background: #FEF2F1;
+  color: #B82518;
 }
 
 .etn-recent-chip {
-  background: #EEF4FF;
-  border-color: #BFDBFE;
-  color: #0040C1;
+  background: #FEF2F1;
+  border-color: #FCD5D0;
+  color: #B82518;
 }
 
 .etn-search-hint {
   margin: 0.55rem 0 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #0040C1;
-  background: #EEF4FF;
-  border: 1px solid #BFDBFE;
+  color: #B82518;
+  background: #FEF2F1;
+  border: 1px solid #FCD5D0;
   border-radius: 10px;
   padding: 0.45rem 0.75rem;
 }
@@ -1725,7 +1725,7 @@ img, svg, canvas, video {
 
 .etn-journey-arrow {
   font-weight: 800;
-  color: #1d4ed8;
+  color: #D93829;
 }
 
 .etn-journey-card h3 {
@@ -1768,8 +1768,8 @@ img, svg, canvas, video {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #EEF4FF;
-  color: #0055FF;
+  background: #FEF2F1;
+  color: #D93829;
   font-size: 1rem;
   font-weight: 800;
   margin-bottom: 0.7rem;
@@ -1791,7 +1791,7 @@ img, svg, canvas, video {
 .etn-benefit-link {
   font-size: 0.86rem;
   font-weight: 700;
-  color: #1d4ed8;
+  color: #D93829;
   text-decoration: none;
 }
 
@@ -1804,9 +1804,9 @@ img, svg, canvas, video {
   margin: 0.85rem 0 0;
   padding: 0.7rem 0.9rem;
   border-radius: 10px;
-  background: #EEF4FF;
+  background: #FEF2F1;
   border: 1px solid #99f6e4;
-  color: #003EB8;
+  color: #9E1F14;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -1845,7 +1845,7 @@ img, svg, canvas, video {
 .etn-toggle-row input[type="checkbox"] {
   width: 20px;
   height: 20px;
-  accent-color: #0055FF;
+  accent-color: #D93829;
   flex-shrink: 0;
 }
 
@@ -1950,8 +1950,8 @@ img, svg, canvas, video {
 }
 
 .etn-preset-chip:hover {
-  background: rgba(0, 85, 255, 0.24);
-  border-color: #60A5FA;
+  background: rgba(217, 56, 41, 0.24);
+  border-color: #F27D72;
 }
 
 .etn-planner-card {
@@ -1983,7 +1983,7 @@ img, svg, canvas, video {
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
   background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #FCD5D0;
   color: #1e40af;
 }
 
@@ -2023,7 +2023,7 @@ img, svg, canvas, video {
 .etn-planner-field input:focus,
 .etn-planner-field select:focus {
   outline: none;
-  border-color: #0055FF;
+  border-color: #D93829;
   background: #ffffff;
 }
 
@@ -2036,7 +2036,7 @@ img, svg, canvas, video {
 .etn-save-notice {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #0040C1;
+  color: #B82518;
 }
 
 .etn-booking-tabs {
@@ -2119,8 +2119,8 @@ img, svg, canvas, video {
 .etn-partner-route-summary {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #0040C1;
-  background: #EEF4FF;
+  color: #B82518;
+  background: #FEF2F1;
   border: 1px solid #99f6e4;
   border-radius: 10px;
   padding: 0.45rem 0.7rem;
@@ -2141,7 +2141,7 @@ img, svg, canvas, video {
 }
 
 .etn-partner-cta:hover {
-  background: #0055FF;
+  background: #D93829;
 }
 
 .etn-planner-split {
@@ -2252,19 +2252,19 @@ img, svg, canvas, video {
    ===================================================================== */
 
 .etn-hero--hotels {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%);
 }
 
 .etn-hero--vacations {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%);
 }
 
 .etn-hero--flights {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%);
 }
 
 .etn-hero--buses {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%);
 }
 
 .etn-partner-grid--spaced {
@@ -2297,7 +2297,7 @@ img, svg, canvas, video {
 .etn-dest-region {
   font-size: 0.74rem;
   font-weight: 800;
-  color: #0040C1;
+  color: #B82518;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -2343,9 +2343,9 @@ img, svg, canvas, video {
 }
 
 .etn-btn-sm--saved {
-  background: #EEF4FF;
-  border-color: #60A5FA;
-  color: #0040C1;
+  background: #FEF2F1;
+  border-color: #F27D72;
+  color: #B82518;
 }
 
 .etn-btn-sm--link {
@@ -2358,8 +2358,8 @@ img, svg, canvas, video {
 }
 
 .etn-btn-sm--link:hover {
-  background: #0055FF;
-  border-color: #0055FF;
+  background: #D93829;
+  border-color: #D93829;
 }
 
 /* =====================================================================
@@ -2367,7 +2367,7 @@ img, svg, canvas, video {
    ===================================================================== */
 
 .etn-hero--checkout {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%);
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%);
 }
 
 .etn-phase-pill {
@@ -2375,7 +2375,7 @@ img, svg, canvas, video {
 }
 
 .etn-phase-pill:hover {
-  background: #dbeafe;
+  background: #FCD5D0;
 }
 
 .etn-checkout-summary {
@@ -2469,7 +2469,7 @@ img, svg, canvas, video {
   border-radius: 16px;
   background: #0f172a;
   color: #ffffff;
-  border: 1px solid rgba(0, 85, 255, 0.45);
+  border: 1px solid rgba(217, 56, 41, 0.45);
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.42);
 }
 
@@ -2508,7 +2508,7 @@ img, svg, canvas, video {
   appearance: none;
   border: 0;
   border-radius: 10px;
-  background: #0055FF;
+  background: #D93829;
   color: #ffffff;
   font-size: 0.82rem;
   font-weight: 800;
@@ -2518,7 +2518,7 @@ img, svg, canvas, video {
 }
 
 .etn-pwa-install-btn:hover {
-  background: #0040C1;
+  background: #B82518;
 }
 
 .etn-pwa-dismiss-btn {
@@ -2614,8 +2614,8 @@ img, svg, canvas, video {
 .etn-mmenu-close {
   appearance: none;
   border: 0;
-  background: #EEF4FF;
-  color: #0055FF;
+  background: #FEF2F1;
+  color: #D93829;
   font-size: 0.84rem;
   font-weight: 700;
   padding: 0.3rem 0.75rem;
@@ -2657,8 +2657,8 @@ img, svg, canvas, video {
 }
 
 .etn-mmenu-tile--active {
-  border-color: #0055FF;
-  background: #EEF4FF;
+  border-color: #D93829;
+  background: #FEF2F1;
 }
 
 /* Native-app Mobile Bottom Navigation (hidden on tablet/desktop/TV) */
@@ -2668,7 +2668,7 @@ img, svg, canvas, video {
 
 /* High-visibility focus ring for Keyboard & Smart TV Remote navigation */
 :is(a, button, input, select):focus-visible {
-  outline: 3px solid #0055FF;
+  outline: 3px solid #D93829;
   outline-offset: 2px;
 }
 
@@ -3078,8 +3078,8 @@ img, svg, canvas, video {
   }
 
   .etn-mobile-nav-item--active {
-    color: #0055FF;
-    background: #EEF4FF;
+    color: #D93829;
+    background: #FEF2F1;
   }
 
   /* Keep PWA install banner neatly above the bottom nav bar */
@@ -3143,7 +3143,7 @@ img, svg, canvas, video {
 .etn-mode-banner--live,
 .etn-mode-banner--metro,
 .etn-mode-banner--rail {
-  background: linear-gradient(135deg, #003EB8 0%, #0055FF 62%, #2575FF 100%) !important;
+  background: linear-gradient(135deg, #B82518 0%, #D93829 62%, #E34C3E 100%) !important;
   color: #ffffff;
 }
 
@@ -3167,9 +3167,9 @@ img, svg, canvas, video {
 }
 
 .etn-input-box:focus-within {
-  border-color: #0055FF;
+  border-color: #D93829;
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(0, 85, 255, 0.14);
+  box-shadow: 0 0 0 3px rgba(217, 56, 41, 0.14);
 }
 
 /* Filled Royal Blue service icon badge */
@@ -3180,8 +3180,8 @@ img, svg, canvas, video {
   width: 28px;
   height: 28px;
   border-radius: 9px;
-  background: #EEF4FF;
-  color: #0055FF;
+  background: #FEF2F1;
+  color: #D93829;
   flex-shrink: 0;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -3199,7 +3199,7 @@ img, svg, canvas, video {
   top: calc(100% + 4px);
   z-index: 45;
   background: #FFFFFF;
-  border: 1px solid #DBEAFE;
+  border: 1px solid #FCD5D0;
   border-radius: 12px;
   box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
   list-style: none;
@@ -3229,8 +3229,8 @@ img, svg, canvas, video {
 
 .etn-suggest-item:hover,
 .etn-suggest-item:active {
-  background: #EEF4FF;
-  color: #0055FF;
+  background: #FEF2F1;
+  color: #D93829;
 }
 
 .etn-suggest-sub {
