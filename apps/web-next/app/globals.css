@@ -652,3 +652,547 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================================
+   UI Step 3 — Split Workspace, Mode Banners, Rail Timeline & Live Radar
+   ===================================================================== */
+.etn-page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.etn-mode-banner {
+  border-radius: 20px;
+  padding: 1.65rem 2rem;
+  color: #ffffff;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+}
+
+.etn-mode-banner--metro {
+  background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%);
+}
+
+.etn-mode-banner--rail {
+  background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+}
+
+.etn-mode-banner--live {
+  background: linear-gradient(135deg, #0b132b 0%, #0369a1 55%, #0d9488 100%);
+}
+
+.etn-mode-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.etn-banner-chip {
+  display: inline-block;
+  padding: 0.28rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.etn-mode-banner h1 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.etn-mode-banner-sub {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  max-width: 74ch;
+}
+
+.etn-mode-banner-sub code {
+  background: rgba(15, 23, 42, 0.38);
+  padding: 0.12rem 0.42rem;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 0.86rem;
+}
+
+.etn-mode-banner-meta {
+  margin: 0.45rem 0 0;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}
+
+.etn-split-workspace {
+  display: grid;
+  grid-template-columns: 1.32fr 0.98fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.etn-stack-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.etn-panel-card {
+  background: var(--etn-surface, #ffffff);
+  border: 1px solid var(--etn-border, #e2e8f0);
+  border-radius: 18px;
+  padding: 1.35rem 1.45rem;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.etn-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.etn-panel-head h2 {
+  margin: 0 0 0.22rem;
+  font-size: 1.14rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.etn-panel-head p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #475569;
+}
+
+.etn-planner-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.etn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.etn-field label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.etn-select,
+.etn-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.62rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.94rem;
+  min-height: 44px;
+}
+
+.etn-inline-form {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.etn-inline-form .etn-input {
+  flex: 1;
+  min-width: 150px;
+}
+
+.etn-btn-primary {
+  appearance: none;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #0d9488 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 0.65rem 1.25rem;
+  min-height: 44px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.etn-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.etn-preset-box {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.etn-preset-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 0.55rem;
+}
+
+.etn-preset-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.etn-preset-chip {
+  display: inline-block;
+  padding: 0.38rem 0.78rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.etn-preset-chip:hover,
+.etn-preset-chip--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.etn-honest-callout {
+  margin-top: 1.15rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #0d9488;
+  font-size: 0.84rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.etn-station-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.etn-station-num {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #4f46e5;
+  background: #eef2ff;
+  padding: 0.14rem 0.45rem;
+  border-radius: 6px;
+}
+
+.etn-station-line {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.etn-station-coords {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Railways Results & Vertical Stop Timeline */
+.etn-result-box {
+  margin-top: 0.9rem;
+}
+
+.etn-result-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.etn-result-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  text-decoration: none;
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+.etn-result-link:hover {
+  border-color: #0d9488;
+}
+
+.etn-result-link span {
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.etn-status-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.etn-status-strip-text {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.etn-rail-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.etn-rail-stop {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 0.7rem;
+  position: relative;
+  padding-bottom: 0.9rem;
+}
+
+.etn-rail-stop:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 14px;
+  bottom: 0;
+  width: 2px;
+  background: #cbd5e1;
+}
+
+.etn-rail-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid #0d9488;
+  margin-top: 4px;
+  margin-left: 5px;
+  z-index: 1;
+}
+
+.etn-rail-dot--terminal {
+  background: #0d9488;
+  border-color: #0f172a;
+}
+
+.etn-rail-stop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #0f172a;
+}
+
+.etn-rail-km {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.etn-rail-stop-meta {
+  font-size: 0.8rem;
+  color: #475569;
+  margin-top: 0.15rem;
+}
+
+/* Live Radar & Telemetry Feed */
+.etn-radar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.etn-btn-sm {
+  appearance: none;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.etn-btn-sm:hover {
+  background: #e2e8f0;
+}
+
+.etn-btn-sm--warn {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.etn-radar-canvas {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+}
+
+.etn-radar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.etn-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+.etn-dot--live { background: #2dd4bf; }
+.etn-dot--stale { background: #fbbf24; }
+.etn-dot--sched { background: #94a3b8; }
+.etn-dot--unavail { background: #ef4444; }
+
+.etn-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.etn-filter-chip {
+  appearance: none;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.etn-filter-chip--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.etn-feed-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.etn-feed-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+}
+
+.etn-feed-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.etn-feed-age {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #475569;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.etn-feed-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+
+.etn-feed-badges .etn-trust-badge {
+  margin-bottom: 0;
+}
+
+.etn-feed-mode {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.etn-feed-status {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.25rem;
+}
+
+.etn-feed-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+@media (max-width: 900px) {
+  .etn-split-workspace {
+    grid-template-columns: 1fr;
+  }
+  .etn-status-strip {
+    grid-template-columns: 1fr;
+  }
+}
