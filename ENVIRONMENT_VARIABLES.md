@@ -2,9 +2,13 @@
 | Name | Used by | Notes |
 |---|---|---|
 | `PORT` | dev server | Default 3000. Binds to 127.0.0.1 only. |
-| `DATABASE_URL` | database tests | Postgres URL. Needed only for `db/tests`. |
-| `ETN_TEST_DB_RESET` | database tests | Must be `1`. Allows the test to DROP the live, identity and tenant schemas. Never point it at real data. |
-| `ETN_ADMIN_EMAILS` | dev server | Comma-separated emails that count as administrators. Default in development: `admin@example.test`. Sign-in codes are printed on the server console (development only). |
-| `AUTH_SECRET` (planned) | sign-in | HMAC key for sign-in codes. At least 32 random bytes. Required in production. |
+| `DATABASE_URL` | Postgres repositories & DB tests | Postgres connection URL. Required for `createPostgresAuth`, `createPostgresTenancy`, `createPostgresAuditLog`, and `db/tests`. |
+| `ETN_TEST_DB_RESET` | database tests | Must be `1`. Allows `db/tests` to DROP the `live`, `identity`, `tenant`, and `audit` schemas. Never point it at real data. |
+| `ETN_ADMIN_EMAILS` | accounts / dev server | Comma-separated emails that count as administrators. Default in development: `admin@example.test`. |
+| `AUTH_SECRET` | sign-in & admin MFA | HMAC key for sign-in codes and AES-256-GCM key derivation for TOTP secrets at rest. At least 32 random bytes. Required in production. |
+| `ETN_EMAIL_PROVIDER` | email provider (`packages/identity/src/email-provider.ts`) | `resend` or `webhook`. Required outside development; console printing of sign-in codes is refused when `NODE_ENV=production` or `dev !== true`. |
+| `ETN_EMAIL_API_KEY` | email provider | Bearer token for the configured HTTPS email provider. Never commit to git. |
+| `ETN_EMAIL_FROM` | email provider | Verified sender address (e.g. `no-reply@easytracknow.in`). |
+| `ETN_EMAIL_ENDPOINT` | email provider (`webhook` mode) | HTTPS URL for custom email webhook (non-HTTPS URLs are refused). |
 
 Never commit secrets. `.env` files are git-ignored. Production secrets come from a managed secret store.

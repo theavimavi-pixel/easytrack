@@ -6,6 +6,7 @@ import { createAccounts } from '../src/accounts.ts';
 import type { AccountsOptions } from '../src/accounts.ts';
 import { createDevStack } from '../src/dev-stack.ts';
 import { createAuth } from '../../../packages/identity/src/auth.ts';
+import { totpCode } from '../../../packages/identity/src/totp.ts';
 
 const ADMIN = 'admin@example.test';
 const USER = 'person@example.test';
@@ -27,7 +28,7 @@ async function signIn(base: string, codes: Record<string, string>, email: string
   const res = await post(base, '/v1/auth/verify-code', { email, code: codes[email] });
   return { res, cookie: cookieOf(res) };
 }
-const me = async (base: string, cookie?: string) => (await fetch(`${base}/v1/auth/me`, { headers: cookie ? { cookie } : {} })).json() as Promise<{ user: { email: string; admin: boolean } | null; dev: boolean }>;
+const me = async (base: string, cookie?: string) => (await fetch(`${base}/v1/auth/me`, { headers: cookie ? { cookie } : {} })).json() as Promise<{ user: { email: string; admin: boolean; mfaVerified?: boolean } | null; dev: boolean }>;
 
 test('request-code: accepted without revealing the code; bad email, wrong content type, huge body, bad JSON and wrong method are refused', async () => {
   const { codes, base, stop } = await boot();
@@ -149,4 +150,71 @@ test('production cookie settings: __Host- prefix and Secure; the app still reads
     const state = await me(base, cookie);
     assert.deepEqual([state.user?.admin, state.dev], [true, false]);
   } finally { app.server.closeAllConnections(); app.server.close(); }
+});
+
+test('administrator TOTP MFA: when requireAdminMfa is enabled, admin endpoints return 403 mfa_required until TOTP is verified', async () => {
+  const codes: Record<string, string> = {};
+  const clock = { t: 1_800_000_000_000 };
+  const auth = createAuth({ secret: 'test-secret-'.repeat(3), now: () => clock.t, sendCode: (e, c) => { codes[e] = c; } });
+  const { stack, stop: stopDev } = await boot();
+  const app = createApp({
+    now: () => clock.t,
+    hub: stack.hub,
+    accounts: createAccounts({ auth, adminEmails: [ADMIN], requireAdminMfa: true, now: () => clock.t, ipLimit: { perWindow: 50, windowMs: 60_000 } }),
+  });
+  await new Promise<void>((r) => app.server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${(app.server.address() as { port: number }).port}`;
+  try {
+    const admin = await signIn(base, codes, ADMIN);
+    const blocked = await fetch(`${base}/v1/health/providers`, { headers: { cookie: admin.cookie } });
+    assert.deepEqual([blocked.status, await blocked.json()], [403, { error: 'mfa_required' }]);
+
+    // Normal user cannot call MFA setup
+    const normal = await signIn(base, codes, USER);
+    assert.equal((await post(base, '/v1/auth/mfa/setup', {}, { cookie: normal.cookie })).status, 403);
+
+    // Admin enrols TOTP MFA
+    const setupRes = await post(base, '/v1/auth/mfa/setup', {}, { cookie: admin.cookie });
+    assert.equal(setupRes.status, 200);
+    const { secret, otpauthUri } = (await setupRes.json()) as { secret: string; otpauthUri: string };
+    assert.ok(secret.length >= 16 && otpauthUri.startsWith('otpauth://totp/'));
+
+    // Wrong TOTP code is refused
+    const bad = await post(base, '/v1/auth/mfa/verify', { code: '000000' === totpCode(secret, clock.t) ? '000001' : '000000' }, { cookie: admin.cookie });
+    assert.equal(bad.status, 401);
+
+    // Correct TOTP code upgrades session and unlocks /v1/health/providers
+    const ok = await post(base, '/v1/auth/mfa/verify', { code: totpCode(secret, clock.t) }, { cookie: admin.cookie });
+    assert.deepEqual([ok.status, await ok.json()], [200, { ok: true, mfaVerified: true }]);
+    assert.equal((await me(base, admin.cookie)).user?.mfaVerified, true);
+    assert.equal((await fetch(`${base}/v1/health/providers`, { headers: { cookie: admin.cookie } })).status, 200);
+  } finally {
+    app.server.closeAllConnections();
+    app.server.close();
+    stopDev();
+  }
+});
+
+test('DPDP HTTP endpoints: authenticated user can export data and delete account with explicit confirmation', async () => {
+  const { codes, base, stop } = await boot({ ipLimit: { perWindow: 50, windowMs: 60_000 } });
+  try {
+    assert.equal((await fetch(`${base}/v1/auth/export`)).status, 401);
+    const { cookie } = await signIn(base, codes, USER);
+
+    const expRes = await fetch(`${base}/v1/auth/export`, { headers: { cookie } });
+    assert.equal(expRes.status, 200);
+    const exp = (await expRes.json()) as { user: { email: string }; activeSessions: unknown[] };
+    assert.equal(exp.user.email, USER);
+    assert.equal(exp.activeSessions.length, 1);
+
+    // Delete requires explicit confirm: "DELETE"
+    assert.equal((await post(base, '/v1/auth/delete-account', { confirm: 'no' }, { cookie })).status, 400);
+    // Cross-site delete is refused
+    assert.equal((await post(base, '/v1/auth/delete-account', { confirm: 'DELETE' }, { cookie, origin: 'https://evil.example' })).status, 403);
+
+    const delRes = await post(base, '/v1/auth/delete-account', { confirm: 'DELETE' }, { cookie });
+    assert.deepEqual([delRes.status, await delRes.json()], [200, { ok: true, deleted: true }]);
+    assert.ok(delRes.headers.getSetCookie()[0].includes('Max-Age=0'));
+    assert.equal((await me(base, cookie)).user, null);
+  } finally { stop(); }
 });

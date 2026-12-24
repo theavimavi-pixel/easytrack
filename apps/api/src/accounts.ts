@@ -6,19 +6,24 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 export interface AuthService {
   requestCode(email: string): void;
   verifyCode(email: string, code: string): string;
-  authenticate(token: unknown): { userId: string; email: string } | null;
+  authenticate(token: unknown): { userId: string; email: string; mfaVerified?: boolean } | null;
   signOut(token: string): void;
+  enrollMfa?(userId: string, email: string): { secret: string; otpauthUri: string };
+  verifyMfa?(token: string, code: string): boolean;
+  exportUserData?(userId: string): unknown;
+  deleteAccount?(userId: string): void;
 }
 export interface AccountsOptions {
   auth: AuthService;
   adminEmails?: readonly string[];
+  requireAdminMfa?: boolean; // production: true (administrators must complete TOTP MFA before admin endpoints work)
   secureCookies?: boolean; // production: true (HTTPS only; also switches to the __Host- cookie prefix)
   dev?: boolean; // development build: the account page explains that codes are printed on the server console
   now?: () => number;
   ipLimit?: { perWindow: number; windowMs: number };
   clientIp?: (req: IncomingMessage) => string; // behind a proxy, read the proxy's trusted header here
 }
-export interface Session { userId: string; email: string; admin: boolean }
+export interface Session { userId: string; email: string; admin: boolean; mfaVerified: boolean }
 export interface Accounts {
   handle(req: IncomingMessage, res: ServerResponse, path: string): Promise<boolean>;
   sessionOf(req: IncomingMessage): Session | null;
@@ -72,6 +77,7 @@ function createIpLimiter(limit: number, windowMs: number, now: () => number) {
 export function createAccounts(opts: AccountsOptions): Accounts {
   const now = opts.now ?? Date.now;
   const secure = opts.secureCookies === true;
+  const requireAdminMfa = opts.requireAdminMfa === true;
   const cookieName = secure ? '__Host-etn_session' : 'etn_session';
   const admins = new Set((opts.adminEmails ?? []).map((e) => e.trim().toLowerCase()));
   const limiter = createIpLimiter(opts.ipLimit?.perWindow ?? 10, opts.ipLimit?.windowMs ?? 60_000, now);
@@ -82,6 +88,8 @@ export function createAccounts(opts: AccountsOptions): Accounts {
     res.end(JSON.stringify(body));
   };
   const cookieHeader = (value: string, maxAgeS: number) => `${cookieName}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeS}${secure ? '; Secure' : ''}`;
+  const publicUser = (s: Session | null) =>
+    s ? (requireAdminMfa ? { email: s.email, admin: s.admin, mfaVerified: s.mfaVerified } : { email: s.email, admin: s.admin }) : null;
 
   function tokenOf(req: IncomingMessage): string | null {
     for (const part of (req.headers.cookie ?? '').split(';')) {
@@ -93,7 +101,7 @@ export function createAccounts(opts: AccountsOptions): Accounts {
   function sessionOf(req: IncomingMessage): Session | null {
     const token = tokenOf(req);
     const s = token ? opts.auth.authenticate(token) : null;
-    return s ? { userId: s.userId, email: s.email, admin: admins.has(s.email) } : null;
+    return s ? { userId: s.userId, email: s.email, admin: admins.has(s.email), mfaVerified: s.mfaVerified === true } : null;
   }
   // A browser always sends Origin on a cross-site POST, so a foreign or missing Origin on a request that carries a session is refused.
   function originAllowed(req: IncomingMessage): boolean {
@@ -104,7 +112,16 @@ export function createAccounts(opts: AccountsOptions): Accounts {
     return tokenOf(req) === null; // no Origin: fine only for non-browser clients that carry no session
   }
 
-  const methods: Record<string, string> = { me: 'GET', 'request-code': 'POST', 'verify-code': 'POST', 'sign-out': 'POST' };
+  const methods: Record<string, string> = {
+    me: 'GET',
+    'request-code': 'POST',
+    'verify-code': 'POST',
+    'sign-out': 'POST',
+    'mfa/setup': 'POST',
+    'mfa/verify': 'POST',
+    export: 'GET',
+    'delete-account': 'POST',
+  };
 
   return {
     sessionOf,
@@ -112,6 +129,7 @@ export function createAccounts(opts: AccountsOptions): Accounts {
       const s = sessionOf(req);
       if (!s) { send(res, 401, { error: 'sign_in_required' }); return false; }
       if (!s.admin) { send(res, 403, { error: 'admin_only' }); return false; }
+      if (requireAdminMfa && !s.mfaVerified) { send(res, 403, { error: 'mfa_required' }); return false; }
       return true;
     },
     async handle(req, res, path) {
@@ -122,7 +140,14 @@ export function createAccounts(opts: AccountsOptions): Accounts {
       if (req.method !== want) { req.resume(); send(res, 405, { error: 'method_not_allowed' }, { Allow: want }); return true; }
       if (route === 'me') {
         const s = sessionOf(req);
-        send(res, 200, { user: s ? { email: s.email, admin: s.admin } : null, dev: opts.dev === true });
+        send(res, 200, { user: publicUser(s), dev: opts.dev === true });
+        return true;
+      }
+      if (route === 'export') {
+        const s = sessionOf(req);
+        if (!s) { send(res, 401, { error: 'sign_in_required' }); return true; }
+        if (!opts.auth.exportUserData) { send(res, 501, { error: 'not_implemented' }); return true; }
+        send(res, 200, opts.auth.exportUserData(s.userId));
         return true;
       }
       const lim = limiter.check(clientIp(req));
@@ -135,9 +160,39 @@ export function createAccounts(opts: AccountsOptions): Accounts {
         send(res, 200, { ok: true }, { 'Set-Cookie': cookieHeader('', 0) });
         return true;
       }
+      if (route === 'mfa/setup') {
+        req.resume();
+        const s = sessionOf(req);
+        if (!s) { send(res, 401, { error: 'sign_in_required' }); return true; }
+        if (!s.admin) { send(res, 403, { error: 'admin_only' }); return true; }
+        if (!opts.auth.enrollMfa) { send(res, 501, { error: 'not_implemented' }); return true; }
+        const enrolled = opts.auth.enrollMfa(s.userId, s.email);
+        send(res, 200, enrolled);
+        return true;
+      }
       const body = await readJson(req);
       if (!body.ok) { send(res, body.status, { error: body.error }); return true; }
-      const v = (body.value ?? {}) as { email?: unknown; code?: unknown };
+      const v = (body.value ?? {}) as { email?: unknown; code?: unknown; confirm?: unknown };
+      if (route === 'mfa/verify') {
+        const token = tokenOf(req);
+        const s = sessionOf(req);
+        if (!token || !s) { send(res, 401, { error: 'sign_in_required' }); return true; }
+        if (!s.admin) { send(res, 403, { error: 'admin_only' }); return true; }
+        if (!opts.auth.verifyMfa) { send(res, 501, { error: 'not_implemented' }); return true; }
+        const ok = opts.auth.verifyMfa(token, typeof v.code === 'string' ? v.code : '');
+        if (!ok) { send(res, 401, { error: 'invalid_mfa_code' }); return true; }
+        send(res, 200, { ok: true, mfaVerified: true });
+        return true;
+      }
+      if (route === 'delete-account') {
+        const s = sessionOf(req);
+        if (!s) { send(res, 401, { error: 'sign_in_required' }); return true; }
+        if (!opts.auth.deleteAccount) { send(res, 501, { error: 'not_implemented' }); return true; }
+        if (v.confirm !== 'DELETE') { send(res, 400, { error: 'confirmation_required' }); return true; }
+        opts.auth.deleteAccount(s.userId);
+        send(res, 200, { ok: true, deleted: true }, { 'Set-Cookie': cookieHeader('', 0) });
+        return true;
+      }
       const email = typeof v.email === 'string' ? v.email : '';
       if (route === 'request-code') {
         try { opts.auth.requestCode(email); } catch (e) {
@@ -153,7 +208,8 @@ export function createAccounts(opts: AccountsOptions): Accounts {
       try {
         const token = opts.auth.verifyCode(email, typeof v.code === 'string' ? v.code : '');
         const s = opts.auth.authenticate(token);
-        send(res, 200, { ok: true, user: { email: s?.email ?? '', admin: s ? admins.has(s.email) : false } }, { 'Set-Cookie': cookieHeader(token, SESSION_S) });
+        const sess: Session | null = s ? { userId: s.userId, email: s.email, admin: admins.has(s.email), mfaVerified: s.mfaVerified === true } : null;
+        send(res, 200, { ok: true, user: publicUser(sess) }, { 'Set-Cookie': cookieHeader(token, SESSION_S) });
       } catch { send(res, 401, { error: 'invalid_code' }); } // one generic answer for every failure
       return true;
     },

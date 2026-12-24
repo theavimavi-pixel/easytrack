@@ -1,9 +1,13 @@
 # Testing guide
 - `npm test` runs every suite with Node's built-in runner. `npm run typecheck` runs `tsc`.
-- Suites: `packages/contracts` (Trust Contract), `packages/identity` (sign-in, roles, tenancy), `packages/ui` (WCAG contrast, label coverage), `apps/api` (endpoints, stream, hardening, assets), `db/tests` (Row-Level Security and Trust Contract DB `CHECK` constraints, needs Postgres + PostGIS).
-- Database tests: `DATABASE_URL=... ETN_TEST_DB_RESET=1 npm test` (needs `psql`). They drop schemas, so use a throwaway database. Without those variables the 4 database tests are skipped, and the report says so. Verified locally on PostgreSQL 15.20 + PostGIS 3.3.2 (24 Dec 2026); mutation-checked by temporarily removing `ENABLE ROW LEVEL SECURITY` and confirming all 3 RLS tests fail.
+- Suites: `packages/contracts` (Trust Contract), `packages/identity` (sign-in, roles, tenancy, RFC 6238 TOTP MFA, AES-256-GCM secret encryption, HTTPS email provider), `packages/ui` (WCAG contrast, label coverage), `apps/api` (endpoints, stream, hardening, assets, HTTP accounts, admin MFA gating, DPDP export/delete), `db/tests` (Row-Level Security, Trust Contract DB `CHECK` constraints, real-Postgres auth/MFA/tenancy/DPDP integration, append-only audit log; needs Postgres + PostGIS).
+- Database tests: `DATABASE_URL=... ETN_TEST_DB_RESET=1 npm test` (needs `psql`). They drop `live`, `identity`, `tenant`, and `audit` schemas, so use a throwaway database. Without those variables the 7 database tests are skipped, and the report says so. Verified locally on PostgreSQL 15.20 + PostGIS 3.3.2 (24 Dec 2026: 118/118 pass, 0 skipped).
+- Security mutation checks verified:
+  - Removing `ENABLE ROW LEVEL SECURITY` on `tenant.watch_item` makes all 3 RLS tests fail.
+  - Disabling the `requireAdminMfa` guard in `apps/api/src/accounts.ts` makes the admin MFA HTTP test fail.
+  - Removing the `audit_event_no_update` trigger in `0003_persistence_mfa_audit.sql` makes the append-only audit log DB test fail.
 - Evidence policy: every result is labelled **run here**, **run in CI** or **not run**. A skipped test is never reported as passed.
-- CI security gates configured in `.github/workflows/ci.yml`: Postgres + PostGIS test run, `npm audit --audit-level=moderate` (run here: 0 vulnerabilities), `gitleaks` secret scan (run here: 0 leaks), and CodeQL (not run yet; requires GitHub push).
+- CI security gates configured in `.github/workflows/ci.yml`: Postgres + PostGIS test run, `npm audit --audit-level=moderate` (run here: 0 vulnerabilities), `gitleaks` secret scan (run here: 0 leaks), and CodeQL.
 - Not automated yet: browser tests in CI, axe/Lighthouse, load tests.
 
 - `packages/metro`: data validation, routing (including a synthetic network built to force the shortest-versus-fewest-interchanges choice), search, fare gating. Slab examples from third-party sites are a consistency check, not verification.
@@ -16,4 +20,4 @@
 - `apps/api/test/live.test.ts`: hub-to-store flow, staleness, quiet sources, licence gate end to end, simulated-refusal outside dev, overlapping rounds, health endpoints.
 - `apps/web/test/status-view.test.ts`: status page helpers.
 - `apps/web/test/metro-device.test.ts`: distance, nearest stations, share-link parsing, saved routes, hostile or blocked storage. `apps/api/test/headers.test.ts`: Permissions-Policy and CSP on every page. The browser check also covers the home page, live demo, nearby stations, save, reload through the share link, clear, the privacy assertion (no coordinates in any request) and the denied-location path.
-- `apps/api/test/accounts.test.ts`: sign-in over real HTTP (limits, cookie flags, generic errors, admin gating, cross-site refusal, sign-out, expiry, production cookie settings). Mutation-checked: removing the cross-site check, the admin check, HttpOnly, the body limit, the IP limit or the server-side sign-out each makes a test fail. The browser check signs in through the real account page, opens the status page as administrator, proves `document.cookie` is empty, signs out and proves the provider detail is gone.
+- `apps/api/test/accounts.test.ts`: sign-in over real HTTP (limits, cookie flags, generic errors, admin gating, admin TOTP MFA gating, DPDP export & delete-account, cross-site refusal, sign-out, expiry, production cookie settings).
