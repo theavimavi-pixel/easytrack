@@ -1,0 +1,28 @@
+# Render Blueprint for EasyTrackNow Backend API (apps/api)
+# Frontend (apps/web-next) deploys separately on Cloudflare Workers.
+
+services:
+  - type: web
+    name: easytracknow-api
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci --omit=dev || true
+    startCommand: node apps/api/src/server.ts
+    healthCheckPath: /v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ETN_COMPANY_REGISTERED
+        value: "false"
+      - key: ETN_ONDC_PARTICIPANT_APPROVED
+        value: "false"
+      - key: ETN_IRCTC_AUTHORISED_PARTNER
+        value: "false"
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true

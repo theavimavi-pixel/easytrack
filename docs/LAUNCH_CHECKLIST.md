@@ -8,10 +8,9 @@ This runbook separates what is **ready to launch immediately (Track 1)** from wh
    - Run `npm test` — verify all non-DB unit and HTTP tests pass (`0` failures).
    - Run `npm --prefix apps/web-next run build` — verify zero TypeScript errors and all 15 routes build cleanly (`/`, `/trip-planner`, `/hotels`, `/vacations`, `/flights`, `/buses`, `/metro`, `/rail`, `/live`, `/checkout`, `/account`, `/status`).
    - Run `gitleaks detect` — confirm zero secrets in repository history.
-2. **Hosting & Domain (Cloudflare — Primary)**
-   - Deploy `apps/web-next` (Next.js 16 SSR + Static routes) on **Cloudflare Workers** using `@opennextjs/cloudflare` and `wrangler.jsonc` (recommended by Cloudflare for full Next.js App Router SSR support).
-   - Point your custom domain in Cloudflare DNS with Full (Strict) SSL/TLS, HSTS, and strict CSP headers enabled.
-   - Host `apps/api` (Node.js API + SSE `/v1/stream` + Postgres) behind Cloudflare Proxy / Cloudflare Tunnel.
+2. **Hosting & Domain (Cloudflare Frontend + Render Backend)**
+   - **Frontend (`apps/web-next`) on Cloudflare Workers**: Configured via `apps/web-next/wrangler.jsonc` and `apps/web-next/open-next.config.ts`. Install `@opennextjs/cloudflare` and `wrangler`, build with `opennextjs-cloudflare build`, and deploy with `wrangler deploy`. Point your custom domain in Cloudflare DNS with Full (Strict) SSL/TLS and HSTS.
+   - **Backend (`apps/api`) on Render**: Configured via root `render.yaml` and `apps/api/src/server.ts` (binds `0.0.0.0` on `PORT`, zero simulated providers, health check at `/v1/health`). Connect your GitHub repo in Render Blueprints and proxy your API subdomain through Cloudflare DNS.
 3. **Affiliate Revenue Activation (Optional, No Heavy Licensing Required)**
    - Register for official affiliate programs (Booking.com Affiliate Partner Programme, Skyscanner Partners, redBus / Admitad / Cuelinks, MakeMyTrip Partners).
    - Add the non-secret affiliate tags (`ETN_BOOKING_AID`, `ETN_SKYSCANNER_REF`, `ETN_REDBUS_REF`, `ETN_MAKEMYTRIP_REF`) in your hosting environment.
