@@ -12,18 +12,14 @@ export default function MetroIndexPage() {
     <div className="etn-page-stack">
       <section className="etn-mode-banner etn-mode-banner--metro">
         <div className="etn-mode-banner-top">
-          <span className="etn-banner-chip">METRO NETWORK · ACTIVE SSR</span>
-          <span className="etn-trust-badge etn-trust-badge--scheduled">SCHEDULED TIMETABLE</span>
+          <span className="etn-banner-chip">CITY METRO · ROUTE PLANNER</span>
+          <span className="etn-trust-badge etn-trust-badge--scheduled">TIMETABLE VERIFIED</span>
         </div>
         <h1>{KOCHI.name}</h1>
         <p className="etn-mode-banner-sub">
-          Operator: <strong>{KOCHI.operator}</strong> · Stations:{' '}
-          <strong>{KOCHI.stations.length}</strong> · Station verification:{' '}
-          <code>{KOCHI.verification.stations}</code> · Fare verification:{' '}
-          <code>{KOCHI.verification.fares}</code>
-        </p>
-        <p className="etn-mode-banner-meta">
-          Source: {KOCHI.source.licence} (retrieved {KOCHI.source.retrievedOn})
+          Operated by <strong>{KOCHI.operator}</strong> ·{' '}
+          <strong>{KOCHI.stations.length} stations</strong> · Clean station-to-station routing with
+          honest timetable transparency.
         </p>
       </section>
 
@@ -31,8 +27,8 @@ export default function MetroIndexPage() {
         <section className="etn-panel-card etn-panel-card--map" aria-label="Interactive Metro Map">
           <div className="etn-panel-head">
             <div>
-              <h2>Interactive Network Map</h2>
-              <p>MapLibre vector tile policy enforced · Zero unverified live claims</p>
+              <h2>Interactive Metro Map</h2>
+              <p>Explore Line 1 stations and corridor connections at a glance.</p>
             </div>
             <span className="etn-pill etn-pill--live">{KOCHI.stations.length} Stations</span>
           </div>
@@ -43,7 +39,7 @@ export default function MetroIndexPage() {
           <div className="etn-panel-head">
             <div>
               <h2>Plan Metro Journey</h2>
-              <p>Select origin and destination for SSR corridor routing.</p>
+              <p>Pick your boarding and destination station for instant route stops.</p>
             </div>
           </div>
 

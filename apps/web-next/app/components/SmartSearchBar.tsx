@@ -157,6 +157,17 @@ function VerticalIcon({ id }: { id: TravelVertical }) {
   }
 }
 
+const SUGGESTIONS_BY_MODE: Record<TravelVertical, readonly string[]> = {
+  flights: ['Delhi (DEL)', 'Mumbai (BOM)', 'Goa (GOX)', 'Bengaluru (BLR)', 'Kochi (COK)', 'Dubai (DXB)', 'Singapore (SIN)', 'London (LHR)'],
+  trains: ['MMCT (Mumbai Central)', 'NDLS (New Delhi)', 'KOTA (Kota Jn)', 'BRC (Vadodara)', '12951 Mumbai Rajdhani', '12301 Howrah Rajdhani'],
+  buses: ['Delhi', 'Jaipur', 'Mumbai', 'Pune', 'Bengaluru', 'Hyderabad', 'Chennai', 'Kochi'],
+  metro: ['Aluva', 'Pulinchodu', 'Companypady', 'Ambattukavu', 'Muttom', 'Kalamassery', 'Cusat', 'Pathadipalam', 'Edapally', 'Changampuzha Park', 'Palarivattom', 'J. L. N. Stadium', 'Kaloor', 'Town Hall', 'M. G. Road', 'Ernakulam South', 'Kadavanthra', 'Elamkulam', 'Vyttila', 'Thaikoodam', 'Pettah'],
+  hotels: ['Goa', 'Kochi', 'Jaipur', 'New Delhi', 'Mumbai', 'Dubai', 'Singapore'],
+  vacations: ['Kerala', 'Goa', 'Dubai', 'Singapore', 'Jaipur', 'Himachal', 'Andaman'],
+  'trip-planner': ['Delhi', 'Goa', 'Kochi', 'Mumbai', 'Jaipur', 'Bengaluru', 'Dubai', 'Singapore'],
+  live: ['12951 Mumbai Rajdhani', 'Kochi Metro Line 1', 'AI 101', 'Delhi → Goa'],
+};
+
 export function SmartSearchBar() {
   const router = useRouter();
   const [mode, setMode] = useState<TravelVertical>('trip-planner');
@@ -166,10 +177,13 @@ export function SmartSearchBar() {
   const [dateVal, setDateVal] = useState('');
   const [guestsVal, setGuestsVal] = useState('2');
   const [trackVal, setTrackVal] = useState('');
+  const [searchHint, setSearchHint] = useState('');
   const [recentSearches, setRecentSearches] = useState<RecentSearchItem[]>([]);
 
   const activeMode = VERTICAL_OPTIONS.find((m) => m.id === mode) ?? VERTICAL_OPTIONS[0];
   const isStayMode = Boolean(activeMode.isStay);
+  const modeSuggestions = SUGGESTIONS_BY_MODE[mode] ?? SUGGESTIONS_BY_MODE['trip-planner'];
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   useEffect(() => {
     try {
@@ -209,11 +223,16 @@ export function SmartSearchBar() {
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setSearchHint('');
     const cleanFrom = fromVal.trim();
     const cleanTo = toVal.trim();
     const cleanTrack = trackVal.trim();
 
     if (intent === 'track') {
+      if (!cleanTrack && mode !== 'metro') {
+        setSearchHint('Tip: Enter a train number, flight code, or corridor name — or pick a quick chip below.');
+        return;
+      }
       if (mode === 'trains') {
         const href = cleanTrack ? `/rail?q=${encodeURIComponent(cleanTrack)}` : '/rail';
         if (cleanTrack) saveRecentSearch(`Track ${cleanTrack}`, href);
@@ -340,8 +359,9 @@ export function SmartSearchBar() {
                 <div className="etn-input-field-row">
                   <input
                     type="text"
+                    list="etn-mode-suggestions"
                     value={toVal}
-                    onChange={(e) => setToVal(e.target.value)}
+                    onChange={(e) => { setToVal(e.target.value); setSearchHint(''); }}
                     placeholder={activeMode.toPlaceholder}
                     aria-label="Destination city"
                   />
@@ -362,6 +382,7 @@ export function SmartSearchBar() {
                 <span className="etn-input-label">Check-in</span>
                 <input
                   type="date"
+                  min={todayIso}
                   value={dateVal}
                   onChange={(e) => setDateVal(e.target.value)}
                   aria-label="Check-in date"
@@ -395,8 +416,9 @@ export function SmartSearchBar() {
                 <div className="etn-input-field-row">
                   <input
                     type="text"
+                    list="etn-mode-suggestions"
                     value={fromVal}
-                    onChange={(e) => setFromVal(e.target.value)}
+                    onChange={(e) => { setFromVal(e.target.value); setSearchHint(''); }}
                     placeholder={activeMode.fromPlaceholder}
                     aria-label="Origin"
                   />
@@ -428,8 +450,9 @@ export function SmartSearchBar() {
                 <div className="etn-input-field-row">
                   <input
                     type="text"
+                    list="etn-mode-suggestions"
                     value={toVal}
-                    onChange={(e) => setToVal(e.target.value)}
+                    onChange={(e) => { setToVal(e.target.value); setSearchHint(''); }}
                     placeholder={activeMode.toPlaceholder}
                     aria-label="Destination"
                   />
@@ -458,8 +481,9 @@ export function SmartSearchBar() {
               <div className="etn-input-field-row">
                 <input
                   type="search"
+                  list="etn-mode-suggestions"
                   value={trackVal}
-                  onChange={(e) => setTrackVal(e.target.value)}
+                  onChange={(e) => { setTrackVal(e.target.value); setSearchHint(''); }}
                   placeholder={activeMode.trackPlaceholder}
                   aria-label="Track by number or name"
                 />
@@ -479,6 +503,16 @@ export function SmartSearchBar() {
               Track Live
             </button>
           </div>
+        )}
+        <datalist id="etn-mode-suggestions">
+          {modeSuggestions.map((s) => (
+            <option key={s} value={s} />
+          ))}
+        </datalist>
+        {searchHint && (
+          <p className="etn-search-hint" role="status">
+            {searchHint}
+          </p>
         )}
       </form>
 

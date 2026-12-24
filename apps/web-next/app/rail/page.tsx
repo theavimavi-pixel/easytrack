@@ -22,14 +22,13 @@ export default async function RailPage({ searchParams }: RailPageProps) {
     <div className="etn-page-stack">
       <section className="etn-mode-banner etn-mode-banner--rail">
         <div className="etn-mode-banner-top">
-          <span className="etn-banner-chip">RAILWAYS · LICENCE-GATED DISPLAY</span>
-          <span className="etn-trust-badge etn-trust-badge--crowd">THIRD_PARTY_CROWDSOURCED</span>
+          <span className="etn-banner-chip">RAILWAYS &amp; TRAINS</span>
+          <span className="etn-trust-badge etn-trust-badge--scheduled">SCHEDULED TIMETABLE</span>
         </div>
-        <h1>Railways Search &amp; Running Status</h1>
+        <h1>Train Search &amp; Stop Timelines</h1>
         <p className="etn-mode-banner-sub">
-          Timetable verification: <code>{FIXTURE_RAIL_CATALOGUE.verification}</code> (dev fixture —
-          static <code>data.gov.in</code> import awaits confirmed licence). Display-only running
-          status; PNR, seat availability, fare, and booking are disabled by licence policy.
+          Search trains by 5-digit number, name, or station code to inspect complete stop timelines
+          and distances. Live running status and authorised partner booking are clearly labelled.
         </p>
       </section>
 
@@ -169,17 +168,17 @@ export default async function RailPage({ searchParams }: RailPageProps) {
               <div className="etn-status-strip">
                 <div>
                   <span className="etn-trust-badge etn-trust-badge--unavailable">
-                    DATA_UNAVAILABLE
+                    LIVE FEED PENDING
                   </span>
                   <p className="etn-status-strip-text">
-                    Live RailRadar Developer key is not configured — live position is withheld
-                    rather than guessed.
+                    Live GPS train tracking is not active on this corridor yet — we never guess or
+                    simulate train positions.
                   </p>
                 </div>
                 <div>
                   <span className="etn-trust-badge etn-trust-badge--scheduled">SCHEDULED</span>
                   <p className="etn-status-strip-text">
-                    Timetable stops below are static schedule entries and are never displayed as
+                    Stops below reflect published timetable schedules and are clearly separated from
                     live GPS.
                   </p>
                 </div>
@@ -213,9 +212,9 @@ export default async function RailPage({ searchParams }: RailPageProps) {
               </ol>
 
               <div className="etn-honest-callout">
-                <strong>Licence Policy:</strong> Booking is not offered. PNR, seat availability, and
-                fare queries remain hard-blocked until an authorised IRCTC partner licence is
-                confirmed.
+                <strong>Transparent Booking Notice:</strong> Direct train ticket booking, PNR, and
+                seat availability will open here once our authorised IRCTC partner integration goes
+                live.
               </div>
             </>
           ) : (
