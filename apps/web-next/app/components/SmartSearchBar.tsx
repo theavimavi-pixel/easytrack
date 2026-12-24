@@ -9,6 +9,11 @@ interface RecentSearchItem {
   href: string;
 }
 
+interface SuggestionOption {
+  value: string;
+  sub: string;
+}
+
 const RECENT_SEARCHES_KEY = 'etn_recent_searches_v1';
 
 type TravelVertical =
@@ -93,80 +98,150 @@ const VERTICAL_OPTIONS: Array<{
   },
 ];
 
+const SUGGESTIONS_BY_MODE: Record<TravelVertical, readonly SuggestionOption[]> = {
+  flights: [
+    { value: 'Delhi', sub: 'DEL · Indira Gandhi Intl' },
+    { value: 'Mumbai', sub: 'BOM · Chhatrapati Shivaji' },
+    { value: 'Goa', sub: 'GOX / GOI · Mopa & Dabolim' },
+    { value: 'Bengaluru', sub: 'BLR · Kempegowda Intl' },
+    { value: 'Kochi', sub: 'COK · Cochin Intl' },
+    { value: 'Hyderabad', sub: 'HYD · Rajiv Gandhi Intl' },
+    { value: 'Chennai', sub: 'MAA · Chennai Intl' },
+    { value: 'Kolkata', sub: 'CCU · Netaji Subhas' },
+    { value: 'Jaipur', sub: 'JAI · Jaipur Intl' },
+    { value: 'Dubai', sub: 'DXB · United Arab Emirates' },
+    { value: 'Singapore', sub: 'SIN · Changi Intl' },
+    { value: 'London', sub: 'LHR · Heathrow' },
+  ],
+  trains: [
+    { value: 'NDLS', sub: 'New Delhi Railway Station' },
+    { value: 'MMCT', sub: 'Mumbai Central' },
+    { value: 'KOTA', sub: 'Kota Junction' },
+    { value: 'BRC', sub: 'Vadodara Junction' },
+    { value: 'HWH', sub: 'Howrah Junction' },
+    { value: '12951', sub: 'Mumbai Rajdhani Express' },
+    { value: '12301', sub: 'Howrah Rajdhani Express' },
+    { value: 'Delhi', sub: 'NDLS / DLI / NZM' },
+    { value: 'Mumbai', sub: 'MMCT / CSMT / LTT' },
+  ],
+  buses: [
+    { value: 'Delhi', sub: 'ISBT Kashmere Gate & Anand Vihar' },
+    { value: 'Jaipur', sub: 'Sindhi Camp · Rajasthan' },
+    { value: 'Mumbai', sub: 'Dadar / Borivali · Maharashtra' },
+    { value: 'Pune', sub: 'Shivajinagar / Swargate' },
+    { value: 'Bengaluru', sub: 'Majestic / Silk Board' },
+    { value: 'Hyderabad', sub: 'MGBS / Miyapur' },
+    { value: 'Chennai', sub: 'CMBT / Kilambakkam' },
+    { value: 'Kochi', sub: 'Vyttila Mobility Hub' },
+    { value: 'Chandigarh', sub: 'ISBT Sector 43' },
+    { value: 'Agra', sub: 'ISBT Agra' },
+  ],
+  metro: [
+    { value: 'Aluva', sub: 'Kochi Metro · Line 1' },
+    { value: 'M. G. Road', sub: 'Kochi Metro · Line 1' },
+    { value: 'Edapally', sub: 'Kochi Metro · Line 1' },
+    { value: 'Vyttila', sub: 'Kochi Metro · Line 1' },
+    { value: 'Pettah', sub: 'Kochi Metro · Line 1' },
+    { value: 'Kaloor', sub: 'Kochi Metro · Line 1' },
+    { value: 'Palarivattom', sub: 'Kochi Metro · Line 1' },
+    { value: 'Ernakulam South', sub: 'Kochi Metro · Line 1' },
+    { value: 'Kalamassery', sub: 'Kochi Metro · Line 1' },
+    { value: 'J. L. N. Stadium', sub: 'Kochi Metro · Line 1' },
+    { value: 'Kadavanthra', sub: 'Kochi Metro · Line 1' },
+    { value: 'Town Hall', sub: 'Kochi Metro · Line 1' },
+  ],
+  hotels: [
+    { value: 'Delhi', sub: 'New Delhi · Connaught Place & Aerocity' },
+    { value: 'Goa', sub: 'North & South Goa Resorts' },
+    { value: 'Kochi', sub: 'Fort Kochi & Marine Drive' },
+    { value: 'Jaipur', sub: 'Heritage Havelis & City Hotels' },
+    { value: 'Mumbai', sub: 'Bandra, Juhu & Colaba' },
+    { value: 'Bengaluru', sub: 'Indiranagar & MG Road' },
+    { value: 'Dubai', sub: 'Downtown & Marina' },
+    { value: 'Singapore', sub: 'Marina Bay & Orchard' },
+  ],
+  vacations: [
+    { value: 'Goa', sub: 'Beaches & Weekend Getaways' },
+    { value: 'Kerala', sub: 'Backwaters, Munnar & Kochi' },
+    { value: 'Dubai', sub: 'International City & Desert' },
+    { value: 'Singapore', sub: 'Family & City Holidays' },
+    { value: 'Jaipur', sub: 'Royal Rajasthan Heritage' },
+    { value: 'Himachal', sub: 'Manali, Shimla & Kasol' },
+    { value: 'Andaman', sub: 'Islands & Snorkeling' },
+    { value: 'Delhi', sub: 'Golden Triangle Starting Hub' },
+  ],
+  'trip-planner': [
+    { value: 'Delhi', sub: 'DEL / NDLS · Capital Hub' },
+    { value: 'Goa', sub: 'Flights, Hotels & Vacations' },
+    { value: 'Kochi', sub: 'Airport, Metro & Kerala' },
+    { value: 'Mumbai', sub: 'BOM / MMCT · Western Hub' },
+    { value: 'Jaipur', sub: 'Heritage & Weekend Trips' },
+    { value: 'Bengaluru', sub: 'BLR · South Tech Hub' },
+    { value: 'Hyderabad', sub: 'HYD · City & Heritage' },
+    { value: 'Dubai', sub: 'DXB · International' },
+    { value: 'Singapore', sub: 'SIN · International' },
+  ],
+  live: [
+    { value: '12951', sub: 'Mumbai Rajdhani Express' },
+    { value: '12301', sub: 'Howrah Rajdhani Express' },
+    { value: 'AI 101', sub: 'Delhi → New York Flight' },
+    { value: 'Kochi Metro', sub: 'Line 1 · Aluva to Pettah' },
+  ],
+};
+
 function VerticalIcon({ id }: { id: TravelVertical }) {
   switch (id) {
     case 'flights':
       return (
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M17.5 10.5l-5.5-1.2-4.5-6.3-1.5.5 2.5 5.8-4.5-.8-1.5-2-1 .4 1.2 3.6-1.2 3.6 1 .4 1.5-2 4.5-.8-2.5 5.8 1.5.5 4.5-6.3 5.5-1.2z" strokeLinejoin="round" />
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M18 10.2c0 .6-.5 1.1-1.1 1.2l-4.7.8-3.8 5.3-1.4-.4 1.9-5-3.9.6-1.3 1.8-.9-.3.9-2.8-.9-2.8.9-.3 1.3 1.8 3.9.6-1.9-5 1.4-.4 3.8 5.3 4.7.8c.6.1 1.1.6 1.1 1.2z" />
         </svg>
       );
     case 'trains':
       return (
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <rect x="4" y="2.5" width="12" height="12.5" rx="2.5" />
-          <path d="M4 8.5h12M7 15l-2 3M13 15l2 3M6.5 17h7" strokeLinecap="round" />
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M6.5 2.5h7A2.5 2.5 0 0116 5v7.5A2.5 2.5 0 0113.5 15h-.3l1.5 2.2a.75.75 0 11-1.25.83L12.1 16H7.9l-1.35 2.03a.75.75 0 11-1.25-.83L6.8 15h-.3A2.5 2.5 0 014 12.5V5a2.5 2.5 0 012.5-2.5zm-.8 3v3.5h8.6V5.5H5.7zm1.3 6.2a1 1 0 100 2 1 1 0 000-2zm6 0a1 1 0 100 2 1 1 0 000-2z" />
         </svg>
       );
     case 'buses':
       return (
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <rect x="3" y="4" width="14" height="11" rx="2" />
-          <path d="M3 10h14M6 15v2M14 15v2" strokeLinecap="round" />
-          <circle cx="6.5" cy="12.5" r="0.8" fill="currentColor" />
-          <circle cx="13.5" cy="12.5" r="0.8" fill="currentColor" />
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M5 3.5h10A2.5 2.5 0 0117.5 6v8a2 2 0 01-2 2v1a1 1 0 11-2 0v-1h-7v1a1 1 0 11-2 0v-1a2 2 0 01-2-2V6A2.5 2.5 0 015 3.5zm-.8 3V10h11.6V6.5H4.2zm2.3 5.3a1 1 0 100 2 1 1 0 000-2zm7 0a1 1 0 100 2 1 1 0 000-2z" />
         </svg>
       );
     case 'metro':
       return (
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <rect x="4" y="3" width="12" height="12" rx="3" />
-          <path d="M4 10h12M7 15l-1.5 2.5M13 15l1.5 2.5" strokeLinecap="round" />
-          <circle cx="7.5" cy="12.5" r="0.8" fill="currentColor" />
-          <circle cx="12.5" cy="12.5" r="0.8" fill="currentColor" />
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M7 2.5h6A3 3 0 0116 5.5v7a3 3 0 01-3 3h-.5l1.3 2a.75.75 0 11-1.26.82L11.35 16.5h-2.7l-1.19 1.82a.75.75 0 11-1.26-.82l1.3-2H7a3 3 0 01-3-3v-7a3 3 0 013-3zm-1.2 3.3V9.5h8.4V5.8H5.8zm1.7 5.7a1 1 0 100 2 1 1 0 000-2zm5 0a1 1 0 100 2 1 1 0 000-2z" />
         </svg>
       );
     case 'hotels':
       return (
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M3 16V6a1 1 0 011-1h5v11M9 9h7a1 1 0 011 1v6M2 16h16" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M5.5 8h1M5.5 11h1M12 12h2" strokeLinecap="round" />
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M3.5 4.5A1.5 1.5 0 015 3h5a1.5 1.5 0 011.5 1.5V8H15a1.5 1.5 0 011.5 1.5V16h1a.75.75 0 010 1.5h-15a.75.75 0 010-1.5h1V4.5zm2.5 2v1.5h1.5V6.5H6zm0 3v1.5h1.5V9.5H6zm6.5 1v1.5H14V10.5h-1.5z" />
         </svg>
       );
     case 'vacations':
       return (
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <circle cx="10" cy="10" r="3" />
-          <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" strokeLinecap="round" />
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.6" />
+          <path d="M10 1.8a.9.9 0 01.9.9v1.5a.9.9 0 01-1.8 0V2.7a.9.9 0 01.9-.9zm0 13.1a.9.9 0 01.9.9v1.5a.9.9 0 01-1.8 0v-1.5a.9.9 0 01.9-.9zM1.8 10a.9.9 0 01.9-.9h1.5a.9.9 0 010 1.8H2.7a.9.9 0 01-.9-.9zm13.1 0a.9.9 0 01.9-.9h1.5a.9.9 0 010 1.8h-1.5a.9.9 0 01-.9-.9zM4.2 4.2a.9.9 0 011.27 0l1.06 1.06a.9.9 0 11-1.27 1.27L4.2 5.47a.9.9 0 010-1.27zm9.27 9.27a.9.9 0 011.27 0l1.06 1.06a.9.9 0 11-1.27 1.27l-1.06-1.06a.9.9 0 010-1.27zm2.33-9.27a.9.9 0 010 1.27l-1.06 1.06a.9.9 0 11-1.27-1.27l1.06-1.06a.9.9 0 011.27 0zM6.53 13.47a.9.9 0 010 1.27L5.47 15.8a.9.9 0 11-1.27-1.27l1.06-1.06a.9.9 0 011.27 0z" />
         </svg>
       );
     case 'trip-planner':
       return (
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M3 5l4.5-1.5L12.5 5 17 3.5v11.5l-4.5 1.5-5-1.5L3 16.5V5z" strokeLinejoin="round" />
-          <path d="M7.5 3.5V15M12.5 5v11.5" strokeLinecap="round" />
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M2.8 4.9a.9.9 0 01.6-.85l4.1-1.35a.9.9 0 01.56 0l3.88 1.28 3.96-1.3A.9.9 0 0117.1 3.5v11.6a.9.9 0 01-.62.86l-4.2 1.38a.9.9 0 01-.56 0l-3.88-1.28-3.94 1.3A.9.9 0 012.8 16.5V4.9zm5.4-.15v9.8l3.6 1.18V5.93L8.2 4.75z" />
         </svg>
       );
     case 'live':
       return (
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M10 17.5s5.5-4.3 5.5-8.8a5.5 5.5 0 10-11 0c0 4.5 5.5 8.8 5.5 8.8z" strokeLinejoin="round" />
-          <circle cx="10" cy="8.5" r="2" />
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M10 2a6 6 0 00-6 6c0 4.2 4.8 8.7 5.5 9.3a.8.8 0 001 0C11.2 16.7 16 12.2 16 8a6 6 0 00-6-6zm0 8.2a2.2 2.2 0 110-4.4 2.2 2.2 0 010 4.4z" />
         </svg>
       );
   }
 }
-
-const SUGGESTIONS_BY_MODE: Record<TravelVertical, readonly string[]> = {
-  flights: ['Delhi (DEL)', 'Mumbai (BOM)', 'Goa (GOX)', 'Bengaluru (BLR)', 'Kochi (COK)', 'Dubai (DXB)', 'Singapore (SIN)', 'London (LHR)'],
-  trains: ['MMCT (Mumbai Central)', 'NDLS (New Delhi)', 'KOTA (Kota Jn)', 'BRC (Vadodara)', '12951 Mumbai Rajdhani', '12301 Howrah Rajdhani'],
-  buses: ['Delhi', 'Jaipur', 'Mumbai', 'Pune', 'Bengaluru', 'Hyderabad', 'Chennai', 'Kochi'],
-  metro: ['Aluva', 'Pulinchodu', 'Companypady', 'Ambattukavu', 'Muttom', 'Kalamassery', 'Cusat', 'Pathadipalam', 'Edapally', 'Changampuzha Park', 'Palarivattom', 'J. L. N. Stadium', 'Kaloor', 'Town Hall', 'M. G. Road', 'Ernakulam South', 'Kadavanthra', 'Elamkulam', 'Vyttila', 'Thaikoodam', 'Pettah'],
-  hotels: ['Goa', 'Kochi', 'Jaipur', 'New Delhi', 'Mumbai', 'Dubai', 'Singapore'],
-  vacations: ['Kerala', 'Goa', 'Dubai', 'Singapore', 'Jaipur', 'Himachal', 'Andaman'],
-  'trip-planner': ['Delhi', 'Goa', 'Kochi', 'Mumbai', 'Jaipur', 'Bengaluru', 'Dubai', 'Singapore'],
-  live: ['12951 Mumbai Rajdhani', 'Kochi Metro Line 1', 'AI 101', 'Delhi → Goa'],
-};
 
 export function SmartSearchBar() {
   const router = useRouter();
@@ -177,6 +252,7 @@ export function SmartSearchBar() {
   const [dateVal, setDateVal] = useState('');
   const [guestsVal, setGuestsVal] = useState('2');
   const [trackVal, setTrackVal] = useState('');
+  const [activeField, setActiveField] = useState<'from' | 'to' | 'dest' | 'track' | null>(null);
   const [searchHint, setSearchHint] = useState('');
   const [recentSearches, setRecentSearches] = useState<RecentSearchItem[]>([]);
 
@@ -184,6 +260,14 @@ export function SmartSearchBar() {
   const isStayMode = Boolean(activeMode.isStay);
   const modeSuggestions = SUGGESTIONS_BY_MODE[mode] ?? SUGGESTIONS_BY_MODE['trip-planner'];
   const todayIso = new Date().toISOString().slice(0, 10);
+
+  function filterSuggestions(query: string): SuggestionOption[] {
+    const q = query.trim().toLowerCase();
+    if (!q) return modeSuggestions.slice(0, 5);
+    return modeSuggestions
+      .filter((s) => s.value.toLowerCase().includes(q) || s.sub.toLowerCase().includes(q))
+      .slice(0, 6);
+  }
 
   useEffect(() => {
     try {
@@ -224,6 +308,7 @@ export function SmartSearchBar() {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSearchHint('');
+    setActiveField(null);
     const cleanFrom = fromVal.trim();
     const cleanTo = toVal.trim();
     const cleanTrack = trackVal.trim();
@@ -302,6 +387,33 @@ export function SmartSearchBar() {
     router.push(href);
   }
 
+  function renderSuggestions(field: 'from' | 'to' | 'dest' | 'track', value: string, onPick: (val: string) => void) {
+    if (activeField !== field) return null;
+    const matches = filterSuggestions(value);
+    if (matches.length === 0) return null;
+    return (
+      <ul className="etn-suggest-list" role="listbox" aria-label="Suggestions">
+        {matches.map((opt) => (
+          <li key={opt.value}>
+            <button
+              type="button"
+              className="etn-suggest-item"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                onPick(opt.value);
+                setActiveField(null);
+                setSearchHint('');
+              }}
+            >
+              <span>{opt.value}</span>
+              <span className="etn-suggest-sub">{opt.sub}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <div className="etn-csearch-card">
       <div className="etn-csearch-top">
@@ -316,6 +428,7 @@ export function SmartSearchBar() {
                 aria-selected={isActive}
                 className={`etn-cmode-tab ${isActive ? 'etn-cmode-tab--active' : ''}`}
                 onClick={() => {
+                  setActiveField(null);
                   if (item.id === 'live') {
                     router.push('/live');
                     return;
@@ -324,7 +437,9 @@ export function SmartSearchBar() {
                   if (item.isStay) setIntent('book');
                 }}
               >
-                <VerticalIcon id={item.id} />
+                <span className="etn-cmode-icon-wrap" aria-hidden="true">
+                  <VerticalIcon id={item.id} />
+                </span>
                 <span>{item.label}</span>
                 {item.tag && <span className="etn-cmode-soon">{item.tag}</span>}
               </button>
@@ -336,14 +451,14 @@ export function SmartSearchBar() {
           <button
             type="button"
             className={`etn-intent-btn ${intent === 'book' ? 'etn-intent-btn--active' : ''}`}
-            onClick={() => setIntent('book')}
+            onClick={() => { setIntent('book'); setActiveField(null); }}
           >
             Plan &amp; Book
           </button>
           <button
             type="button"
             className={`etn-intent-btn ${intent === 'track' ? 'etn-intent-btn--active' : ''}`}
-            onClick={() => setIntent('track')}
+            onClick={() => { setIntent('track'); setActiveField(null); }}
           >
             Track Live
           </button>
@@ -359,9 +474,11 @@ export function SmartSearchBar() {
                 <div className="etn-input-field-row">
                   <input
                     type="text"
-                    list="etn-mode-suggestions"
+                    autoComplete="off"
                     value={toVal}
-                    onChange={(e) => { setToVal(e.target.value); setSearchHint(''); }}
+                    onFocus={() => setActiveField('dest')}
+                    onBlur={() => setTimeout(() => setActiveField((curr) => (curr === 'dest' ? null : curr)), 150)}
+                    onChange={(e) => { setToVal(e.target.value); setActiveField('dest'); setSearchHint(''); }}
                     placeholder={activeMode.toPlaceholder}
                     aria-label="Destination city"
                   />
@@ -376,6 +493,7 @@ export function SmartSearchBar() {
                     </button>
                   )}
                 </div>
+                {renderSuggestions('dest', toVal, setToVal)}
               </div>
 
               <div className="etn-input-box">
@@ -416,9 +534,11 @@ export function SmartSearchBar() {
                 <div className="etn-input-field-row">
                   <input
                     type="text"
-                    list="etn-mode-suggestions"
+                    autoComplete="off"
                     value={fromVal}
-                    onChange={(e) => { setFromVal(e.target.value); setSearchHint(''); }}
+                    onFocus={() => setActiveField('from')}
+                    onBlur={() => setTimeout(() => setActiveField((curr) => (curr === 'from' ? null : curr)), 150)}
+                    onChange={(e) => { setFromVal(e.target.value); setActiveField('from'); setSearchHint(''); }}
                     placeholder={activeMode.fromPlaceholder}
                     aria-label="Origin"
                   />
@@ -433,6 +553,7 @@ export function SmartSearchBar() {
                     </button>
                   )}
                 </div>
+                {renderSuggestions('from', fromVal, setFromVal)}
               </div>
 
               <button
@@ -450,9 +571,11 @@ export function SmartSearchBar() {
                 <div className="etn-input-field-row">
                   <input
                     type="text"
-                    list="etn-mode-suggestions"
+                    autoComplete="off"
                     value={toVal}
-                    onChange={(e) => { setToVal(e.target.value); setSearchHint(''); }}
+                    onFocus={() => setActiveField('to')}
+                    onBlur={() => setTimeout(() => setActiveField((curr) => (curr === 'to' ? null : curr)), 150)}
+                    onChange={(e) => { setToVal(e.target.value); setActiveField('to'); setSearchHint(''); }}
                     placeholder={activeMode.toPlaceholder}
                     aria-label="Destination"
                   />
@@ -467,6 +590,7 @@ export function SmartSearchBar() {
                     </button>
                   )}
                 </div>
+                {renderSuggestions('to', toVal, setToVal)}
               </div>
 
               <button type="submit" className="etn-csearch-cta">
@@ -481,9 +605,11 @@ export function SmartSearchBar() {
               <div className="etn-input-field-row">
                 <input
                   type="search"
-                  list="etn-mode-suggestions"
+                  autoComplete="off"
                   value={trackVal}
-                  onChange={(e) => { setTrackVal(e.target.value); setSearchHint(''); }}
+                  onFocus={() => setActiveField('track')}
+                  onBlur={() => setTimeout(() => setActiveField((curr) => (curr === 'track' ? null : curr)), 150)}
+                  onChange={(e) => { setTrackVal(e.target.value); setActiveField('track'); setSearchHint(''); }}
                   placeholder={activeMode.trackPlaceholder}
                   aria-label="Track by number or name"
                 />
@@ -498,17 +624,13 @@ export function SmartSearchBar() {
                   </button>
                 )}
               </div>
+              {renderSuggestions('track', trackVal, setTrackVal)}
             </div>
             <button type="submit" className="etn-csearch-cta">
               Track Live
             </button>
           </div>
         )}
-        <datalist id="etn-mode-suggestions">
-          {modeSuggestions.map((s) => (
-            <option key={s} value={s} />
-          ))}
-        </datalist>
         {searchHint && (
           <p className="etn-search-hint" role="status">
             {searchHint}
