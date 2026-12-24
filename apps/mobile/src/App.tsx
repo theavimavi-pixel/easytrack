@@ -8,21 +8,28 @@ import {
   View,
 } from 'react-native';
 
-type Tab = 'explore' | 'metro' | 'rail' | 'privacy';
+type Tab = 'explore' | 'book' | 'live' | 'trips';
 
-const TRUST_LEGEND = [
-  { label: 'VERIFIED_LIVE_GPS', text: 'Verified live GPS device feed', live: true },
-  { label: 'OFFICIAL_API', text: 'Official operator/authority API', live: true },
-  { label: 'OPERATOR_REPORTED', text: 'Operator-reported dispatch feed', live: true },
-  { label: 'THIRD_PARTY_CROWDSOURCED', text: 'Third-party crowdsourced (display-only)', live: true },
-  { label: 'SCHEDULED', text: 'Scheduled timetable (never shown as live)', live: false },
-  { label: 'PREDICTED', text: 'Model ETA prediction (never shown as live)', live: false },
-  { label: 'DATA_UNAVAILABLE', text: 'Expired or unavailable (position hidden)', live: false },
+const BOOKING_SERVICES = [
+  { id: 'flights', title: 'Global Flights', badge: 'Partner Booking', desc: 'Compare domestic & international airlines with airport transit tips.' },
+  { id: 'trains', title: 'Railways & Trains', badge: 'Official Portal', desc: 'Search trains, stop timelines & jump to authorised IRCTC booking.' },
+  { id: 'buses', title: 'City & Intercity Buses', badge: 'Partner Booking', desc: 'AC sleeper, Volvo multi-axle & state RTC tickets across routes.' },
+  { id: 'metro', title: 'City Metro Tickets', badge: 'Routes & QR', desc: 'Fastest metro routes, interchanges & official QR ticket portals.' },
+  { id: 'hotels', title: 'Hotels & Stays', badge: 'Partner Rates', desc: 'Verified city hotels, beach resorts & transit-connected apartments.' },
+  { id: 'vacations', title: 'Vacation Packages', badge: 'Curated Plans', desc: 'Multi-day holiday blueprints with zero hidden markup.' },
+] as const;
+
+const ACCURACY_BADGES = [
+  { label: 'Live GPS', text: 'Direct verified vehicle GPS signal', live: true },
+  { label: 'Official Feed', text: 'Direct operator or transit authority API', live: true },
+  { label: 'Crowdsourced', text: 'Community-reported live status (display-only)', live: true },
+  { label: 'Timetable', text: 'Scheduled arrival time (never labeled as live)', live: false },
+  { label: 'Unavailable', text: 'Outdated or offline feed — position hidden honestly', live: false },
 ] as const;
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('explore');
-  const [pushConsent, setPushConsent] = useState(false);
+  const [delayAlerts, setDelayAlerts] = useState(false);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -39,8 +46,8 @@ export default function App() {
             <Text style={styles.tagline}>ANYTIME · ANYWHERE</Text>
           </View>
         </View>
-        <View style={styles.nativePill}>
-          <Text style={styles.nativePillText}>NATIVE · NO WEBVIEW</Text>
+        <View style={styles.statusPill}>
+          <Text style={styles.statusPillText}>PLAN · BOOK · TRACK</Text>
         </View>
       </View>
 
@@ -48,19 +55,48 @@ export default function App() {
         {tab === 'explore' && (
           <View>
             <View style={styles.heroCard}>
-              <Text style={styles.heroEyebrow}>GLOBAL MOBILITY COMMAND</Text>
-              <Text style={styles.heroTitle}>Track Anything. Anytime. Anywhere.</Text>
+              <Text style={styles.heroEyebrow}>ANYTIME · ANYWHERE</Text>
+              <Text style={styles.heroTitle}>Plan, Book &amp; Track Every Journey.</Text>
               <Text style={styles.heroCopy}>
-                Every position and arrival time carries an honest Trust Contract badge. Scheduled
-                and predicted items are never shown as live.
+                Flights, Trains, Buses, Metro, Hotels, and Vacations in one calm mobile app — with
+                verified partner booking and honest live accuracy.
               </Text>
             </View>
 
-            <Text style={styles.sectionTitle}>Trust Contract (7 Labels)</Text>
-            {TRUST_LEGEND.map((item) => (
+            <Text style={styles.sectionTitle}>Quick Access</Text>
+            <View style={[styles.card, styles.accentMetro]}>
+              <Text style={styles.badgeStatic}>CITY METRO</Text>
+              <Text style={styles.heading}>Kochi Metro · Aluva → M. G. Road</Text>
+              <Text style={styles.copy}>14 stops · Direct Line 1 corridor with station guide.</Text>
+            </View>
+            <View style={[styles.card, styles.accentRail]}>
+              <Text style={styles.badgeLive}>TRIP PLANNER</Text>
+              <Text style={styles.heading}>Delhi → Goa · 4-Day Getaway</Text>
+              <Text style={styles.copy}>Flights, stays, and day-by-day checklist ready to book.</Text>
+            </View>
+          </View>
+        )}
+
+        {tab === 'book' && (
+          <View>
+            <Text style={styles.sectionTitle}>Book with Verified Partners</Text>
+            {BOOKING_SERVICES.map((svc) => (
+              <View key={svc.id} style={styles.card}>
+                <Text style={styles.badgeLive}>{svc.badge.toUpperCase()}</Text>
+                <Text style={styles.heading}>{svc.title}</Text>
+                <Text style={styles.cardText}>{svc.desc}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {tab === 'live' && (
+          <View>
+            <Text style={styles.sectionTitle}>How Live Accuracy Works</Text>
+            {ACCURACY_BADGES.map((item) => (
               <View key={item.label} style={styles.card}>
                 <Text style={item.live ? styles.badgeLive : styles.badgeStatic}>
-                  {item.label}
+                  {item.label.toUpperCase()}
                 </Text>
                 <Text style={styles.cardText}>{item.text}</Text>
               </View>
@@ -68,44 +104,22 @@ export default function App() {
           </View>
         )}
 
-        {tab === 'metro' && (
-          <View style={[styles.card, styles.accentMetro]}>
-            <Text style={styles.badgeStatic}>ACTIVE SSR · SCHEDULED</Text>
-            <Text style={styles.heading}>Metro Planner (Native)</Text>
-            <Text style={styles.copy}>
-              Connects to /v1/metro endpoints. Nearby station lookup requests foreground
-              single-shot location only on tap and never uploads coordinates.
-            </Text>
-          </View>
-        )}
-
-        {tab === 'rail' && (
-          <View style={[styles.card, styles.accentRail]}>
-            <Text style={styles.badgeLive}>THIRD_PARTY_CROWDSOURCED · DISPLAY-ONLY</Text>
-            <Text style={styles.heading}>Railways Status (Native)</Text>
-            <Text style={styles.copy}>
-              Connects to /v1/rail endpoints with THIRD_PARTY_CROWDSOURCED or SCHEDULED
-              labels. No PNR, seat availability, fares, or booking inside this screen.
-            </Text>
-          </View>
-        )}
-
-        {tab === 'privacy' && (
+        {tab === 'trips' && (
           <View style={[styles.card, styles.accentPrivacy]}>
-            <Text style={styles.badgeLive}>DPDP COMPLIANT · ON-DEVICE DEFAULT</Text>
-            <Text style={styles.heading}>Security &amp; DPDP Privacy</Text>
+            <Text style={styles.badgeLive}>PRIVACY BUILT IN</Text>
+            <Text style={styles.heading}>My Trips &amp; Preferences</Text>
             <Text style={styles.copy}>
-              Tokens are stored via OS keychain/keystore (expo-secure-store), never
-              AsyncStorage. Background location is blocked at manifest level.
+              Saved trips and preferences stay privately on your device. Location is requested only
+              when you tap to find a nearby station — never in the background.
             </Text>
             <Pressable
               accessibilityRole="switch"
-              accessibilityState={{ checked: pushConsent }}
-              onPress={() => setPushConsent((v) => !v)}
-              style={pushConsent ? styles.buttonActive : styles.button}
+              accessibilityState={{ checked: delayAlerts }}
+              onPress={() => setDelayAlerts((v) => !v)}
+              style={delayAlerts ? styles.buttonActive : styles.button}
             >
               <Text style={styles.buttonText}>
-                {pushConsent ? 'Push alerts consent: ON' : 'Push alerts consent: OFF'}
+                {delayAlerts ? 'Trip Delay Alerts: ON' : 'Trip Delay Alerts: OFF'}
               </Text>
             </Pressable>
           </View>
@@ -113,14 +127,21 @@ export default function App() {
       </ScrollView>
 
       <View style={styles.tabBar}>
-        {(['explore', 'metro', 'rail', 'privacy'] as const).map((t) => (
+        {(
+          [
+            { id: 'explore', label: 'EXPLORE' },
+            { id: 'book', label: 'BOOK' },
+            { id: 'live', label: 'LIVE' },
+            { id: 'trips', label: 'MY TRIPS' },
+          ] as const
+        ).map((t) => (
           <Pressable
-            key={t}
-            onPress={() => setTab(t)}
-            style={[styles.tabItem, tab === t && styles.tabItemActive]}
+            key={t.id}
+            onPress={() => setTab(t.id)}
+            style={[styles.tabItem, tab === t.id && styles.tabItemActive]}
           >
-            <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>
-              {t.toUpperCase()}
+            <Text style={[styles.tabText, tab === t.id && styles.tabTextActive]}>
+              {t.label}
             </Text>
           </Pressable>
         ))}
@@ -153,7 +174,7 @@ const styles = StyleSheet.create({
   brandBold: { fontWeight: '800', color: '#FFFFFF' },
   brandAccent: { fontWeight: '700', color: '#2DD4BF' },
   tagline: { fontSize: 9, fontWeight: '700', letterSpacing: 1.6, color: '#94A3B8', marginTop: 1 },
-  nativePill: {
+  statusPill: {
     backgroundColor: 'rgba(45, 212, 191, 0.16)',
     borderWidth: 1,
     borderColor: 'rgba(45, 212, 191, 0.45)',
@@ -161,7 +182,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  nativePillText: { fontSize: 10, fontWeight: '800', color: '#CCFBF1' },
+  statusPillText: { fontSize: 10, fontWeight: '800', color: '#CCFBF1' },
   content: { padding: 16, gap: 12 },
   heroCard: {
     backgroundColor: '#1E3A8A',
@@ -173,7 +194,7 @@ const styles = StyleSheet.create({
   heroTitle: { fontSize: 20, fontWeight: '800', color: '#FFFFFF', marginBottom: 6 },
   heroCopy: { fontSize: 13, color: '#E2E8F0', lineHeight: 19 },
   sectionTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A', marginBottom: 8 },
-  heading: { fontSize: 18, fontWeight: '800', color: '#0F172A', marginBottom: 6 },
+  heading: { fontSize: 17, fontWeight: '800', color: '#0F172A', marginBottom: 4 },
   copy: { fontSize: 14, color: '#334155', lineHeight: 20, marginBottom: 10 },
   card: {
     backgroundColor: '#FFFFFF',
@@ -188,7 +209,7 @@ const styles = StyleSheet.create({
   accentPrivacy: { borderTopWidth: 4, borderTopColor: '#1D4ED8' },
   badgeLive: { fontSize: 11, fontWeight: '800', color: '#065F46', marginBottom: 4 },
   badgeStatic: { fontSize: 11, fontWeight: '800', color: '#475569', marginBottom: 4 },
-  cardText: { fontSize: 14, color: '#1E293B' },
+  cardText: { fontSize: 14, color: '#1E293B', lineHeight: 20 },
   button: { backgroundColor: '#0F172A', padding: 13, borderRadius: 10, alignItems: 'center', marginTop: 8 },
   buttonActive: { backgroundColor: '#0D9488', padding: 13, borderRadius: 10, alignItems: 'center', marginTop: 8 },
   buttonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },

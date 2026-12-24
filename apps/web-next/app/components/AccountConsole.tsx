@@ -1,7 +1,22 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+
+interface SavedTripPlan {
+  id: string;
+  from: string;
+  to: string;
+  departDate: string;
+  returnDate: string;
+  days: number;
+  guests: number;
+  style: 'Budget' | 'Comfort' | 'Premium';
+  createdAt: string;
+}
+
+const TRIPS_KEY = 'etn_saved_trips_v1';
+const HOTELS_KEY = 'etn_hotel_shortlist_v1';
 
 export function AccountConsole() {
   const [email, setEmail] = useState('');
@@ -9,6 +24,25 @@ export function AccountConsole() {
   const [delayAlerts, setDelayAlerts] = useState(false);
   const [serviceAlerts, setServiceAlerts] = useState(true);
   const [tapLocationOnly, setTapLocationOnly] = useState(true);
+  const [savedTrips, setSavedTrips] = useState<SavedTripPlan[]>([]);
+  const [hotelShortlist, setHotelShortlist] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const rawTrips = window.localStorage.getItem(TRIPS_KEY);
+      if (rawTrips) {
+        const parsed = JSON.parse(rawTrips) as SavedTripPlan[];
+        if (Array.isArray(parsed)) setSavedTrips(parsed);
+      }
+      const rawHotels = window.localStorage.getItem(HOTELS_KEY);
+      if (rawHotels) {
+        const parsed = JSON.parse(rawHotels) as string[];
+        if (Array.isArray(parsed)) setHotelShortlist(parsed);
+      }
+    } catch {
+      // Ignore storage restrictions in private browsing mode.
+    }
+  }, []);
 
   function handleSignIn(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,6 +56,55 @@ export function AccountConsole() {
     );
   }
 
+  function removeTrip(id: string) {
+    const next = savedTrips.filter((t) => t.id !== id);
+    setSavedTrips(next);
+    try {
+      window.localStorage.setItem(TRIPS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  }
+
+  function removeHotel(city: string) {
+    const next = hotelShortlist.filter((c) => c !== city);
+    setHotelShortlist(next);
+    try {
+      window.localStorage.setItem(HOTELS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  }
+
+  function handleDownloadDeviceData() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      preferences: { delayAlerts, serviceAlerts, tapLocationOnly },
+      savedTrips,
+      hotelShortlist,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'easytracknow-my-trips.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    setSignInNotice('Downloaded your saved trips, shortlisted hotels, and preferences as JSON.');
+  }
+
+  function handleClearDeviceData() {
+    setSavedTrips([]);
+    setHotelShortlist([]);
+    try {
+      window.localStorage.removeItem(TRIPS_KEY);
+      window.localStorage.removeItem(HOTELS_KEY);
+    } catch {
+      // ignore
+    }
+    setSignInNotice('Cleared all saved trips and hotel shortlists from this device.');
+  }
+
   return (
     <div className="etn-split-workspace">
       <div className="etn-stack-col">
@@ -29,7 +112,7 @@ export function AccountConsole() {
           <div className="etn-panel-head">
             <div>
               <h2>Sign In to Sync Your Trips</h2>
-              <p>Optional — save favourite routes across devices with a one-time email code.</p>
+              <p>Optional — save favourite routes and trips across devices with a one-time email code.</p>
             </div>
             <span className="etn-pill etn-pill--live">Passwordless</span>
           </div>
@@ -52,8 +135,100 @@ export function AccountConsole() {
         <section className="etn-panel-card">
           <div className="etn-panel-head">
             <div>
-              <h2>Saved Routes &amp; Quick Access</h2>
-              <p>Stored privately on this device until you choose to sign in.</p>
+              <h2>My Saved Trip Plans ({savedTrips.length})</h2>
+              <p>Itineraries created in Trip Planner are stored privately on this device.</p>
+            </div>
+            <Link href="/trip-planner" className="etn-section-link">
+              + New Trip
+            </Link>
+          </div>
+
+          {savedTrips.length === 0 ? (
+            <p className="etn-empty-trips">
+              No saved trips yet. Build a day-by-day trip in Trip Planner and save it here.
+            </p>
+          ) : (
+            <ul className="etn-saved-trips-list">
+              {savedTrips.map((trip) => (
+                <li key={trip.id} className="etn-saved-trip-row">
+                  <div>
+                    <strong>
+                      {trip.from} → {trip.to}
+                    </strong>
+                    <div className="etn-saved-trip-meta">
+                      {trip.days} days · {trip.guests} travelers · {trip.style}
+                      {trip.departDate ? ` · ${trip.departDate}` : ''}
+                    </div>
+                  </div>
+                  <div className="etn-saved-trip-btns">
+                    <Link
+                      href={`/trip-planner?from=${encodeURIComponent(trip.from)}&to=${encodeURIComponent(trip.to)}&guests=${trip.guests}`}
+                      className="etn-btn-sm etn-btn-sm--link"
+                    >
+                      Open
+                    </Link>
+                    <button
+                      type="button"
+                      className="etn-btn-sm etn-btn-sm--warn"
+                      onClick={() => removeTrip(trip.id)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="etn-panel-card">
+          <div className="etn-panel-head">
+            <div>
+              <h2>Shortlisted Hotel Cities ({hotelShortlist.length})</h2>
+              <p>Destinations bookmarked from Hotels &amp; Stays.</p>
+            </div>
+            <Link href="/hotels" className="etn-section-link">
+              Browse Hotels →
+            </Link>
+          </div>
+
+          {hotelShortlist.length === 0 ? (
+            <p className="etn-empty-trips">
+              No hotel destinations shortlisted yet. Tap &ldquo;Save&rdquo; on any city in Hotels.
+            </p>
+          ) : (
+            <ul className="etn-saved-trips-list">
+              {hotelShortlist.map((city) => (
+                <li key={city} className="etn-saved-trip-row">
+                  <strong>{city}</strong>
+                  <div className="etn-saved-trip-btns">
+                    <Link
+                      href={`/hotels?to=${encodeURIComponent(city)}`}
+                      className="etn-btn-sm etn-btn-sm--link"
+                    >
+                      View Stays
+                    </Link>
+                    <button
+                      type="button"
+                      className="etn-btn-sm etn-btn-sm--warn"
+                      onClick={() => removeHotel(city)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <div className="etn-stack-col">
+        <section className="etn-panel-card">
+          <div className="etn-panel-head">
+            <div>
+              <h2>Saved Transit Routes</h2>
+              <p>Quick jump to your everyday metro and train corridors.</p>
             </div>
           </div>
           <ul className="etn-result-list">
@@ -71,9 +246,7 @@ export function AccountConsole() {
             </li>
           </ul>
         </section>
-      </div>
 
-      <div className="etn-stack-col">
         <section className="etn-panel-card">
           <div className="etn-panel-head">
             <div>
@@ -125,32 +298,24 @@ export function AccountConsole() {
           <div className="etn-panel-head">
             <div>
               <h2>Privacy &amp; Your Data</h2>
-              <p>Simple, transparent control over your account data.</p>
+              <p>Simple, transparent control over your saved trips and device data.</p>
             </div>
           </div>
           <div className="etn-data-actions">
-            <button
-              type="button"
-              className="etn-btn-sm"
-              onClick={() =>
-                setSignInNotice('Sign in first to download a copy of your synced account data.')
-              }
-            >
+            <button type="button" className="etn-btn-sm" onClick={handleDownloadDeviceData}>
               Download My Data
             </button>
             <button
               type="button"
               className="etn-btn-sm etn-btn-sm--danger"
-              onClick={() =>
-                setSignInNotice('Sign in first to permanently delete your synced account.')
-              }
+              onClick={handleClearDeviceData}
             >
-              Delete Account
+              Clear Device Data
             </button>
           </div>
           <p className="etn-privacy-footnote">
-            We never sell your location data or show pop-up ads. Unauthenticated preferences stay
-            only in your browser.
+            We never sell your location data or show pop-up ads. Saved trips and hotel shortlists
+            stay only in your browser until you choose to sync.
           </p>
         </section>
       </div>
