@@ -10,6 +10,7 @@ import { createAuth } from '../../../packages/identity/src/auth.ts';
 import { createAccounts } from './accounts.ts';
 import type { AccountsOptions } from './accounts.ts';
 import { createApp } from './app.ts';
+import { createBookingApi } from './booking-api.ts';
 import { createPoller } from './live.ts';
 import type { Target } from './live.ts';
 import { simulateTick } from './simulator.ts';
@@ -53,7 +54,17 @@ export function createDevStack(opts: { now?: () => number; sendCode?: (email: st
   const auth = createAuth({ secret: randomBytes(32).toString('hex'), sendCode, now });
   const adminEmails = opts.adminEmails ?? (process.env.ETN_ADMIN_EMAILS ?? 'admin@example.test').split(',');
   const accounts = createAccounts({ auth, adminEmails, dev: true, now, ipLimit: opts.ipLimit, clientIp: opts.clientIp });
-  const app = createApp({ now, limits: DEMO_LIMITS, hub, accounts });
+  const booking = createBookingApi({
+    policy: {
+      companyRegistered: process.env.ETN_COMPANY_REGISTERED === 'true',
+      ondcParticipantApproved: process.env.ETN_ONDC_PARTICIPANT_APPROVED === 'true',
+      irctcAuthorisedPartner: process.env.ETN_IRCTC_AUTHORISED_PARTNER === 'true',
+    },
+    razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET ?? '',
+    razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET ?? '',
+    now,
+  });
+  const app = createApp({ now, limits: DEMO_LIMITS, hub, accounts, booking });
   const poller = createPoller({ hub, ingest: app.ingest, targets: () => TARGETS, use: 'display_own_app' });
   return { app, hub, poller };
 }

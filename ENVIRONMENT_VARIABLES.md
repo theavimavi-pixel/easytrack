@@ -40,10 +40,25 @@ Never commit secrets. `.env` files are git-ignored. Production secrets come from
 - `AIS140_API_KEY` / `AIS140_BASE_URL`: Owner-consented AIS-140 telematics API (HTTPS required).
 
 
-## Step 8 — Booking & Payments (Future Live Enablement Only)
+## Step 8 — Booking & Payments (Track 1 Partner Tags + Track 2 Direct Checkout)
 
+### Track 1 — Optional Partner / Affiliate Tracking Tags (Non-Secret)
+- `ETN_SKYSCANNER_REF`: Optional Skyscanner affiliate/partner ref tag for flight handoffs.
+- `ETN_BOOKING_AID`: Optional Booking.com Affiliate ID (`aid`) for hotel and attraction handoffs.
+- `ETN_REDBUS_REF`: Optional redBus referral `utm_source` tag for intercity bus handoffs.
+- `ETN_MAKEMYTRIP_REF`: Optional MakeMyTrip Holidays campaign tag (`cmp`) for vacation package handoffs.
+
+### Track 2 — Direct In-App Checkout & Live Payments (Fail-Closed Until Configured)
+- `ETN_COMPANY_REGISTERED`: Set to `true` only after legal company registration is complete.
+- `ETN_ONDC_PARTICIPANT_APPROVED`: Set to `true` only after ONDC Buyer App approval for Metro/mobility ticketing.
+- `ETN_IRCTC_AUTHORISED_PARTNER`: Set to `true` only after verified IRCTC Authorised Partner licensing (hard-blocked otherwise).
+- `RAZORPAY_KEY_ID`: Public Razorpay Merchant Key ID (live or test).
 - `RAZORPAY_KEY_SECRET`: Server-side HMAC secret for payment signature verification (never commit to git).
-- `RAZORPAY_WEBHOOK_SECRET`: Server-side HMAC secret for signed Razorpay webhooks (never commit to git).
+- `RAZORPAY_WEBHOOK_SECRET`: Server-side HMAC secret for signed Razorpay webhooks at `POST /v1/booking/webhook` (never commit to git).
+
+### Future Phase-2 Travel Aggregator Adapter Slots (Not Active Yet)
+- `AMADEUS_CLIENT_ID` / `AMADEUS_CLIENT_SECRET`: Global flight/hotel GDS API credentials (optional future adapter).
+- `TBO_API_KEY`: B2B flight/hotel/holiday inventory API credentials (optional future adapter).
 
 ### Step 9 — Mobile (Expo / Push)
 - No mobile secrets committed to git.
