@@ -33,3 +33,9 @@ Pages: `/` home, `/metro` journey planner, `/live` tracking demo, `/status` data
 Sign in (development): open /account, enter your email, and read the 6-digit code in the terminal where `npm run dev` runs. Administrators (the status page): `ETN_ADMIN_EMAILS=you@example.com npm run dev`.
 
 To continue with another AI assistant, see GEMINI_BUILD_PROMPT.md.
+
+
+## Step 4 — Frameworks (NestJS on Fastify, Next.js App Router, MapLibre + PMTiles)
+
+- `apps/api-nest/`: NestJS 11 + Fastify 5 adapter wrapping the existing pure API, metro, provider, and account functions with identical security headers and 2 KB body limits.
+- `apps/web-next/`: Next.js App Router TypeScript frontend sharing `packages/ui` design tokens, with server-rendered station (`/metro/[network]/[station]`) and route (`/metro/[network]/route`) pages and MapLibre GL + PMTiles map (`packages/ui/src/map-config.ts`).

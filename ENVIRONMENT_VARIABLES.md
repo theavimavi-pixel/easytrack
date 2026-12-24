@@ -12,3 +12,9 @@
 | `ETN_EMAIL_ENDPOINT` | email provider (`webhook` mode) | HTTPS URL for custom email webhook (non-HTTPS URLs are refused). |
 
 Never commit secrets. `.env` files are git-ignored. Production secrets come from a managed secret store.
+
+
+## Step 4 — MapLibre Vector Tiles / PMTiles (Next.js Web)
+
+- `NEXT_PUBLIC_MAP_STYLE_URL` (optional): Commercial HTTPS MapLibre vector style JSON URL (e.g., from a licensed commercial vector-tile provider). Community OpenStreetMap tile servers are refused at runtime.
+- `NEXT_PUBLIC_PMTILES_URL` (optional): Self-hosted HTTPS or relative `.pmtiles` archive URL (e.g., `https://tiles.example.com/india.pmtiles` or `/tiles/india.pmtiles`). Takes precedence over `NEXT_PUBLIC_MAP_STYLE_URL` when set. If neither is configured, the map renders a clean schematic fallback with `© OpenStreetMap contributors` attribution.

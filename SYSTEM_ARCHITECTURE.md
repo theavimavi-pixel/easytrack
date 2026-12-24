@@ -29,3 +29,10 @@ Real data providers, worker and queue, NestJS controllers and sign-in routes, da
 - `apps/api/src/live.ts` and `dev-stack.ts` BUILT: provider hub -> poller -> live store -> API. In dev, three simulated providers (GPS, crowdsourced, official API) stand in for real sources. `/status` shows provider health and what screens may currently claim.
 - `apps/web` pages: `/` home (what works today, not-yet list, data-label legend), `/metro`, `/live` (the simulated tracking demo, formerly the home page), `/status`, `/styleguide`; one shared main navigation. The metro page also does nearby stations, saved routes, recent searches and share links, all on the device (`metro-device.js`).
 - `apps/api/src/accounts.ts` BUILT: `/v1/auth/me`, `/v1/auth/request-code`, `/v1/auth/verify-code`, `/v1/auth/sign-out` with cookie sessions, cross-site refusal, per-IP limits and an administrator check (`requireAdmin`). `/account` is the sign-in page; `/status` and `/v1/health/providers` are administrator-only. Users and sessions are still in memory.
+
+
+## Step 4 — Framework Adapters (`apps/api-nest`, `apps/web-next`, MapLibre)
+
+- **`apps/api-nest` (NestJS 11 on Fastify 5)**: Thin HTTP controller layer delegating directly to existing pure functions (`createLatestStore`, `viewOf`, `handleMetro`, `accounts.handle`, `accounts.requireAdmin`). Enforces identical CSP, `Permissions-Policy`, `nosniff`, `no-store`, and 2 KB body limit.
+- **`apps/web-next` (Next.js App Router + TypeScript)**: Shares `packages/ui/src/tokens.css` and `packages/ui/src/components.css`. Server-renders `/metro`, `/metro/[network]/[station]`, and `/metro/[network]/route` on demand while preserving the Trust Contract and unverified-fare withholding policy.
+- **MapLibre GL + PMTiles (`packages/ui/src/map-config.ts`, `apps/web-next/app/components/MetroMap.tsx`)**: Enforces commercial HTTPS vector style URLs or self-hosted `.pmtiles` archives with mandatory `© OpenStreetMap contributors` attribution; refuses community OpenStreetMap tile servers and falls back cleanly when unconfigured.

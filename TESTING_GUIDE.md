@@ -21,3 +21,13 @@
 - `apps/web/test/status-view.test.ts`: status page helpers.
 - `apps/web/test/metro-device.test.ts`: distance, nearest stations, share-link parsing, saved routes, hostile or blocked storage. `apps/api/test/headers.test.ts`: Permissions-Policy and CSP on every page. The browser check also covers the home page, live demo, nearby stations, save, reload through the share link, clear, the privacy assertion (no coordinates in any request) and the denied-location path.
 - `apps/api/test/accounts.test.ts`: sign-in over real HTTP (limits, cookie flags, generic errors, admin gating, admin TOTP MFA gating, DPDP export & delete-account, cross-site refusal, sign-out, expiry, production cookie settings).
+
+
+## Step 4 — Framework Verification Commands
+
+- **MapLibre Tile Policy Unit Tests** (included in root `npm test`):
+  `node --test packages/ui/test/map-config.test.ts` (3 tests verifying community tile server refusal, HTTPS commercial/PMTiles acceptance, and OSM attribution enforcement).
+- **NestJS on Fastify Build & Parity Tests**:
+  `cd apps/api-nest && npm install && npm run build && npm test` (verifies `/v1/health`, `/v1/entities`, `/v1/metro/*`, security headers, 405/404, sign-in, cross-site refusal, 2 KB body limit, admin TOTP MFA, and DPDP export/delete).
+- **Next.js App Router Production Build**:
+  `cd apps/web-next && npm install && npm run build` (verifies TypeScript + webpack build and on-demand SSR for `/metro`, `/metro/[network]/[station]`, and `/metro/[network]/route`).
