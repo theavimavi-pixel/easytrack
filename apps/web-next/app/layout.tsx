@@ -6,7 +6,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileMenu } from './components/MobileMenu';
 
 export const viewport: Viewport = {
-  themeColor: '#ffffff',
+  themeColor: '#F5F5F5',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
