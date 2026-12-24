@@ -6,7 +6,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileMenu } from './components/MobileMenu';
 
 export const viewport: Viewport = {
-  themeColor: '#0f172a',
+  themeColor: '#ffffff',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'EasyTrackNow',
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
   },
   icons: {
     icon: [
@@ -40,10 +40,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="etn-topbar-inner">
             <Link href="/" className="etn-brand" aria-label="EasyTrackNow Home">
               <img
-                src="/brand/logo-dark.svg"
+                src="/brand/logo-full.svg"
                 alt="EasyTrackNow — Anytime, Anywhere"
-                width={188}
-                height={40}
+                width={210}
+                height={46}
                 className="etn-brand-logo"
               />
             </Link>
@@ -71,10 +71,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="etn-footer-inner">
             <div className="etn-footer-col">
               <img
-                src="/brand/logo-dark.svg"
+                src="/brand/logo-full.svg"
                 alt="EasyTrackNow — Anytime, Anywhere"
-                width={176}
-                height={38}
+                width={186}
+                height={41}
                 className="etn-footer-logo"
               />
               <p className="etn-footer-copy">
