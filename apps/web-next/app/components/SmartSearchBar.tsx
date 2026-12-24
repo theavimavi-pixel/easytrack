@@ -11,7 +11,8 @@ type TravelVertical =
   | 'metro'
   | 'hotels'
   | 'vacations'
-  | 'trip-planner';
+  | 'trip-planner'
+  | 'live';
 
 const VERTICAL_OPTIONS: Array<{
   id: TravelVertical;
@@ -70,11 +71,18 @@ const VERTICAL_OPTIONS: Array<{
   },
   {
     id: 'trip-planner',
-    label: 'Trip Planner',
+    label: 'Planner',
     tag: 'Plan',
     fromPlaceholder: 'Starting city (e.g. Delhi)',
     toPlaceholder: 'Destination (e.g. Kochi)',
     trackPlaceholder: 'Enter destination to plan your trip...',
+  },
+  {
+    id: 'live',
+    label: 'Live Map',
+    fromPlaceholder: 'City or corridor',
+    toPlaceholder: 'Track live trains, metro & flights',
+    trackPlaceholder: 'Enter Train # or Flight #...',
   },
 ];
 
@@ -82,20 +90,20 @@ function VerticalIcon({ id }: { id: TravelVertical }) {
   switch (id) {
     case 'flights':
       return (
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M17.5 10.5l-5.5-1.2-4.5-6.3-1.5.5 2.5 5.8-4.5-.8-1.5-2-1 .4 1.2 3.6-1.2 3.6 1 .4 1.5-2 4.5-.8-2.5 5.8 1.5.5 4.5-6.3 5.5-1.2z" strokeLinejoin="round" />
         </svg>
       );
     case 'trains':
       return (
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <rect x="4" y="2.5" width="12" height="12.5" rx="2.5" />
           <path d="M4 8.5h12M7 15l-2 3M13 15l2 3M6.5 17h7" strokeLinecap="round" />
         </svg>
       );
     case 'buses':
       return (
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <rect x="3" y="4" width="14" height="11" rx="2" />
           <path d="M3 10h14M6 15v2M14 15v2" strokeLinecap="round" />
           <circle cx="6.5" cy="12.5" r="0.8" fill="currentColor" />
@@ -104,7 +112,7 @@ function VerticalIcon({ id }: { id: TravelVertical }) {
       );
     case 'metro':
       return (
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <rect x="4" y="3" width="12" height="12" rx="3" />
           <path d="M4 10h12M7 15l-1.5 2.5M13 15l1.5 2.5" strokeLinecap="round" />
           <circle cx="7.5" cy="12.5" r="0.8" fill="currentColor" />
@@ -113,23 +121,30 @@ function VerticalIcon({ id }: { id: TravelVertical }) {
       );
     case 'hotels':
       return (
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M3 16V6a1 1 0 011-1h5v11M9 9h7a1 1 0 011 1v6M2 16h16" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M5.5 8h1M5.5 11h1M12 12h2" strokeLinecap="round" />
         </svg>
       );
     case 'vacations':
       return (
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <circle cx="10" cy="10" r="3" />
           <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" strokeLinecap="round" />
         </svg>
       );
     case 'trip-planner':
       return (
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M3 5l4.5-1.5L12.5 5 17 3.5v11.5l-4.5 1.5-5-1.5L3 16.5V5z" strokeLinejoin="round" />
           <path d="M7.5 3.5V15M12.5 5v11.5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'live':
+      return (
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path d="M10 17.5s5.5-4.3 5.5-8.8a5.5 5.5 0 10-11 0c0 4.5 5.5 8.8 5.5 8.8z" strokeLinejoin="round" />
+          <circle cx="10" cy="8.5" r="2" />
         </svg>
       );
   }
@@ -223,6 +238,10 @@ export function SmartSearchBar() {
                 aria-selected={isActive}
                 className={`etn-cmode-tab ${isActive ? 'etn-cmode-tab--active' : ''}`}
                 onClick={() => {
+                  if (item.id === 'live') {
+                    router.push('/live');
+                    return;
+                  }
                   setMode(item.id);
                   if (item.isStay) setIntent('book');
                 }}

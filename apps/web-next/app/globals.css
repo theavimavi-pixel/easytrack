@@ -2500,15 +2500,14 @@ img, svg, canvas, video {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 40px;
-  padding: 0 0.85rem;
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
   background: rgba(255, 255, 255, 0.08);
   color: #f8fafc;
-  font-size: 0.9rem;
-  font-weight: 700;
   cursor: pointer;
 }
 
@@ -2516,48 +2515,51 @@ img, svg, canvas, video {
   position: fixed;
   left: 0;
   right: 0;
-  top: 58px;
+  top: 52px;
   bottom: 0;
   z-index: 65;
-  background: rgba(11, 17, 32, 0.98);
+  background: rgba(11, 17, 32, 0.97);
   backdrop-filter: blur(14px);
+  padding: 0.85rem;
   overflow-y: auto;
-  padding: 1rem 1rem 6rem;
 }
 
-.etn-mmenu-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  max-width: 560px;
+.etn-mmenu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.55rem;
+  max-width: 480px;
   margin: 0 auto;
 }
 
-.etn-mmenu-link {
+.etn-mmenu-tile {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.95rem 1.05rem;
-  border-radius: 14px;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.72rem 0.8rem;
+  border-radius: 13px;
   background: #111827;
   border: 1px solid #1f2937;
   text-decoration: none;
   color: #f8fafc;
+  min-height: 52px;
 }
 
-.etn-mmenu-link strong {
-  font-size: 1.02rem;
+.etn-mmenu-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.etn-mmenu-tile strong {
+  font-size: 0.88rem;
+  font-weight: 700;
   color: #ffffff;
 }
 
-.etn-mmenu-link span {
-  font-size: 0.84rem;
-  color: #94a3b8;
-}
-
-.etn-mmenu-link--active {
+.etn-mmenu-tile--active {
   border-color: #2dd4bf;
-  background: rgba(13, 148, 136, 0.16);
+  background: rgba(13, 148, 136, 0.2);
 }
 
 /* Complete Dark Mode parity for all Super-App & Home cards */
@@ -2726,28 +2728,27 @@ img, svg, canvas, video {
   }
 }
 
-/* Mobile Phones (<= 768px): true native app shell, big readable text, hamburger drawer + bottom bar */
+/* Mobile Phones (<= 768px): Top-10 Global Travel Super-App compact single-screen fit */
 @media (max-width: 768px) {
   html {
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .etn-topbar-inner {
-    padding: 0.55rem 0.9rem;
+    padding: 0.4rem 0.85rem;
     gap: 0.5rem;
     flex-wrap: nowrap;
+    min-height: 52px;
   }
 
   .etn-brand-logo {
-    height: 30px;
+    height: 28px;
     width: auto;
   }
 
-  .etn-topnav {
-    display: none;
-  }
-
-  .etn-header-account {
+  .etn-topnav,
+  .etn-header-account,
+  .etn-desktop-only-section {
     display: none;
   }
 
@@ -2756,76 +2757,143 @@ img, svg, canvas, video {
   }
 
   .etn-main {
-    padding: 0.95rem 0.85rem 2.25rem;
+    padding: 0.65rem 0.75rem 1.25rem;
   }
 
+  /* Compact Hero so 4x2 Service Grid + FROM/TO + Search CTA fit cleanly on Screen 1 */
   .etn-hero,
   .etn-planner-hero,
   .etn-mode-banner {
-    border-radius: 18px;
-    padding: 1.35rem 1.1rem;
-    margin-bottom: 1.4rem;
+    border-radius: 16px;
+    padding: 0.85rem 0.85rem 0.95rem;
+    margin-bottom: 1rem;
+  }
+
+  .etn-hero-top {
+    display: none;
   }
 
   .etn-hero h1,
   .etn-planner-hero h1,
   .etn-mode-banner h1 {
-    font-size: clamp(1.55rem, 6.2vw, 2.05rem);
-    line-height: 1.18;
+    font-size: 1.28rem;
+    line-height: 1.2;
+    margin: 0 0 0.55rem;
   }
 
-  .etn-hero-sub,
+  .etn-hero--consumer .etn-hero-sub {
+    display: none;
+  }
+
   .etn-mode-banner-sub {
-    font-size: 0.98rem;
-    line-height: 1.5;
-    margin-bottom: 1.15rem;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    margin-bottom: 0.6rem;
   }
 
-  .etn-csearch-card,
+  .etn-csearch-card {
+    border-radius: 14px;
+    padding: 0.7rem;
+    margin-bottom: 0.65rem;
+  }
+
   .etn-panel-card,
   .etn-planner-card,
   .etn-promise-band {
-    border-radius: 16px;
-    padding: 1.05rem 0.95rem;
+    border-radius: 14px;
+    padding: 0.9rem 0.85rem;
   }
 
   .etn-csearch-top {
     flex-direction: column;
     align-items: stretch;
-    gap: 0.7rem;
+    gap: 0.55rem;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.6rem;
   }
 
-  /* Horizontal scrollable mode tabs on phones so search stays above the fold */
-  .etn-cmode-tabs,
+  /* Top-10 Super-App 4x2 Icon Grid — ALL 8 travel services visible at once, zero scroll */
+  .etn-cmode-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+    overflow: visible;
+  }
+
+  .etn-cmode-tab {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.22rem;
+    padding: 0.45rem 0.2rem;
+    border-radius: 11px;
+    font-size: 0.72rem;
+    min-height: 54px;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  .etn-cmode-soon {
+    display: none;
+  }
+
   .etn-booking-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding-bottom: 0.2rem;
+    padding-bottom: 0.15rem;
   }
 
-  .etn-cmode-tabs::-webkit-scrollbar,
   .etn-booking-tabs::-webkit-scrollbar {
     display: none;
   }
 
-  .etn-cmode-tab,
   .etn-booking-tab {
     white-space: nowrap;
     flex-shrink: 0;
-    font-size: 0.9rem;
-    min-height: 42px;
+    font-size: 0.84rem;
+    min-height: 38px;
+    padding: 0.4rem 0.8rem;
   }
 
   .etn-intent-toggle {
-    align-self: flex-start;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
   }
 
   .etn-intent-btn {
-    font-size: 0.86rem;
-    padding: 0.44rem 0.9rem;
-    min-height: 38px;
+    font-size: 0.82rem;
+    padding: 0.36rem 0.6rem;
+    min-height: 34px;
+    text-align: center;
+  }
+
+  /* Tight FROM / TO inputs with overlapping inline swap badge (zero wasted height) */
+  .etn-route-inputs {
+    position: relative;
+    gap: 0.4rem;
+  }
+
+  .etn-input-box {
+    padding: 0.38rem 0.75rem;
+    border-radius: 11px;
+  }
+
+  .etn-input-label {
+    font-size: 0.64rem;
+    margin-bottom: 0;
+  }
+
+  .etn-swap-btn {
+    position: absolute;
+    right: 0.65rem;
+    top: 38px;
+    z-index: 3;
+    width: 34px;
+    height: 34px;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
   }
 
   /* Prevent iOS Safari input auto-zoom (must be >= 16px) */
@@ -2837,24 +2905,92 @@ img, svg, canvas, video {
   .etn-planner-field input,
   .etn-planner-field select {
     font-size: 16px;
-    min-height: 44px;
+    min-height: 34px;
   }
 
-  .etn-section-title {
-    font-size: 1.25rem;
+  .etn-csearch-cta {
+    width: 100%;
+    min-height: 46px;
+    font-size: 0.96rem;
+    border-radius: 11px;
+    margin-top: 0.15rem;
   }
 
-  .etn-section-sub,
-  .etn-mode-card p,
-  .etn-benefit-card p,
-  .etn-partner-card p,
-  .etn-dest-highlights {
-    font-size: 0.95rem;
+  .etn-popular-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-top: 0.55rem;
+    padding-bottom: 0.1rem;
+  }
+
+  .etn-popular-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .etn-popular-lbl,
+  .etn-popular-chip {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.74rem;
   }
 
   .etn-trust-strip {
-    gap: 0.65rem;
-    font-size: 0.88rem;
+    display: none;
+  }
+
+  .etn-section {
+    margin-bottom: 1.15rem;
+  }
+
+  .etn-section-head {
+    margin-bottom: 0.55rem;
+  }
+
+  .etn-section-title {
+    font-size: 1.08rem;
+    margin-bottom: 0.1rem;
+  }
+
+  .etn-section-sub {
+    display: none;
+  }
+
+  /* Horizontal swipeable card carousels on mobile — cuts page scroll length by ~70% */
+  .etn-popular-grid,
+  .etn-benefits-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.7rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .etn-popular-grid::-webkit-scrollbar,
+  .etn-benefits-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .etn-journey-card,
+  .etn-benefit-card {
+    flex: 0 0 82%;
+    max-width: 310px;
+    scroll-snap-align: start;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+  }
+
+  .etn-journey-card h3,
+  .etn-benefit-card h3 {
+    font-size: 0.98rem;
+  }
+
+  .etn-benefit-card p {
+    font-size: 0.84rem;
+    margin-bottom: 0.5rem;
   }
 
   .etn-promise-btn,
@@ -2862,29 +2998,46 @@ img, svg, canvas, video {
   .etn-partner-cta {
     width: 100%;
     justify-content: center;
-    min-height: 46px;
-    font-size: 0.96rem;
+    min-height: 44px;
+    font-size: 0.92rem;
   }
 
   .etn-saved-trip-row,
   .etn-checkout-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.45rem;
+    gap: 0.4rem;
   }
 
   .etn-checkout-row strong {
     text-align: left;
   }
 
+  /* Slim mobile footer (no giant 2-screen link wall on phones) */
   .etn-footer {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(4.2rem + env(safe-area-inset-bottom, 0px));
   }
 
   .etn-footer-inner {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
-    padding: 1.75rem 1rem;
+    gap: 0.5rem;
+    padding: 1rem 0.9rem;
+  }
+
+  .etn-footer-col:nth-child(2),
+  .etn-footer-col:nth-child(3) {
+    display: none;
+  }
+
+  .etn-footer-logo {
+    height: 26px;
+    width: auto;
+    margin-bottom: 0.35rem;
+  }
+
+  .etn-footer-copy {
+    font-size: 0.78rem;
+    line-height: 1.4;
   }
 
   /* Fixed Native-Style Mobile Bottom Bar */

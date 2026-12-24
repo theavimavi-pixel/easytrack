@@ -145,7 +145,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="etn-section">
+      <section className="etn-section etn-desktop-only-section">
         <div className="etn-section-head">
           <div>
             <h2 className="etn-section-title">Everything You Need for Every Journey</h2>
