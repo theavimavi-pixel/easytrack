@@ -1,0 +1,65 @@
+/* EasyTrackNow Production Dual-Layer Design Tokens (UI Step 1)
+ * Architecture: Brand Layer (expressive identity) separated from Product Layer
+ * (calm, WCAG AA/AAA accessible UI surfaces, mode accents, and 7 Trust Contract semantics).
+ */
+:root {
+  /* === BRAND LAYER === */
+  --etn-brand-navy: #0F172A;
+  --etn-brand-indigo: #1E3A8A;
+  --etn-brand-cobalt: #1D4ED8;
+  --etn-brand-teal: #0D9488;
+  --etn-brand-cyan: #38BDF8;
+  --etn-brand-mint: #2DD4BF;
+  --etn-brand-gradient: linear-gradient(135deg, #0F172A 0%, #1E3A8A 52%, #0F766E 100%);
+  --etn-cta-gradient: linear-gradient(135deg, #2563EB 0%, #0D9488 100%);
+
+  /* === PRODUCT SURFACE LAYER (Light) === */
+  --etn-canvas: #F4F6F9;
+  --etn-surface: #FFFFFF;
+  --etn-surface-subtle: #F8FAFC;
+  --etn-border: #E2E8F0;
+  --etn-border-strong: #CBD5E1;
+  --etn-ink: #0F172A;
+  --etn-ink-secondary: #334155;
+  --etn-ink-muted: #475569;
+
+  /* === TRANSPORT MODE ACCENTS === */
+  --etn-mode-metro: #4F46E5;
+  --etn-mode-metro-tint: #EEF2FF;
+  --etn-mode-rail: #0D9488;
+  --etn-mode-rail-tint: #F0FDFA;
+  --etn-mode-flight: #D97706;
+  --etn-mode-flight-tint: #FFFBEB;
+  --etn-mode-bus: #E11D48;
+  --etn-mode-bus-tint: #FFF1F2;
+  --etn-mode-logistics: #7C3AED;
+  --etn-mode-logistics-tint: #F5F3FF;
+
+  /* === TRUST CONTRACT SEMANTIC TOKENS (7 Labels) === */
+  --etn-trust-gps-fg: #065F46;
+  --etn-trust-gps-bg: #ECFDF5;
+  --etn-trust-official-fg: #1E40AF;
+  --etn-trust-official-bg: #EFF6FF;
+  --etn-trust-operator-fg: #5B21B6;
+  --etn-trust-operator-bg: #F5F3FF;
+  --etn-trust-crowd-fg: #92400E;
+  --etn-trust-crowd-bg: #FFFBEB;
+  --etn-trust-scheduled-fg: #334155;
+  --etn-trust-scheduled-bg: #F1F5F9;
+  --etn-trust-predicted-fg: #9D174D;
+  --etn-trust-predicted-bg: #FDF2F8;
+  --etn-trust-unavailable-fg: #991B1B;
+  --etn-trust-unavailable-bg: #FEF2F2;
+
+  /* === TYPOGRAPHY & ELEVATION === */
+  --etn-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+  --etn-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --etn-radius-sm: 8px;
+  --etn-radius-md: 12px;
+  --etn-radius-lg: 16px;
+  --etn-radius-xl: 22px;
+  --etn-radius-pill: 9999px;
+  --etn-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --etn-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --etn-shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.16);
+}
