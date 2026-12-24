@@ -62,9 +62,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <h3 className="etn-footer-heading">Plan &amp; Book</h3>
               <ul className="etn-footer-links">
                 <li><Link href="/trip-planner">Trip Planner &amp; Booking Hub</Link></li>
+                <li><Link href="/flights">Global Flights</Link></li>
+                <li><Link href="/buses">Intercity &amp; City Buses</Link></li>
                 <li><Link href="/hotels">Hotels &amp; Stays</Link></li>
                 <li><Link href="/vacations">Vacation Packages</Link></li>
-                <li><Link href="/trip-planner?tab=flights">Flights &amp; Buses</Link></li>
               </ul>
             </div>
             <div className="etn-footer-col">

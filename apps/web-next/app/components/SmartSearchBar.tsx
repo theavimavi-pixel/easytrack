@@ -189,7 +189,7 @@ export function SmartSearchBar() {
       return;
     }
 
-    if (mode === 'hotels' || mode === 'vacations') {
+    if (mode === 'hotels' || mode === 'vacations' || mode === 'flights' || mode === 'buses') {
       const params = new URLSearchParams();
       if (fromVal.trim()) params.set('from', fromVal.trim());
       if (toVal.trim()) params.set('to', toVal.trim());

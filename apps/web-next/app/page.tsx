@@ -48,13 +48,22 @@ const TRAVEL_MODES = [
     cta: 'Search Trains →',
   },
   {
-    href: '/trip-planner?tab=flights',
+    href: '/flights',
     cls: 'etn-mode-card--logistics',
     badge: 'Flights & Buses',
-    badgeCls: 'etn-pill--demo',
-    title: 'Flights, Buses & Live Map',
-    desc: 'Compare airfares and intercity buses via official partners, and follow live arrivals on our corridor radar.',
-    cta: 'Compare & Track →',
+    badgeCls: 'etn-pill--live',
+    title: 'Global Flights',
+    desc: 'Compare domestic and international airfares via official partners with airport metro transit links.',
+    cta: 'Search Flights →',
+  },
+  {
+    href: '/buses',
+    cls: 'etn-mode-card--metro',
+    badge: 'Intercity & City',
+    badgeCls: 'etn-pill--live',
+    title: 'Buses & Coaches',
+    desc: 'Book AC sleeper, Volvo, and state RTC buses via verified partners, plus check city bus corridors.',
+    cta: 'Search Buses →',
   },
 ] as const;
 
