@@ -1,20 +1,26 @@
-# EasyTrackNow Brand Identity & Production UI System (UI Step 1)
+# EasyTrackNow Brand & UI Design System
 
-## 1. Logo System (`apps/web-next/public/brand/`)
-- `logo-mark.svg` (64×64 vector mark): Rounded-square Deep Navy (`#0F172A` → `#1E3A8A`) badge housing a Cobalt-to-Teal (`#38BDF8` → `#2DD4BF`) precision multimodal track curve connecting a crisp origin node to a verified live-pulse destination node. Scales cleanly from 16px favicon to mobile app icon and enterprise headers.
-- `logo-full.svg` (280×64): Horizontal lockup for light surfaces (`EasyTrack` in `#0F172A`, `Now` in `#0D9488`, tagline `INDIA MOBILITY INTELLIGENCE`).
-- `logo-dark.svg` (280×64): Horizontal lockup for dark navy headers and hero banners.
-- `apps/web-next/public/favicon.svg`: Site favicon matching `logo-mark.svg`.
+## 1. Global Brand Identity (Locked — Master Option 1)
+- **Brand Name:** `EasyTrackNow` (`Easy` Regular + **`Track`** ExtraBold + `Now` SemiBold Mobility Teal)
+- **Global Tagline:** `ANYTIME · ANYWHERE`
+- **Hero Positioning:** `Track Anything. Anytime. Anywhere.`
+- **Icon Mark Motif:** Tilted Ticket with perforated stub + smooth multimodal route curve with stop nodes + bold Location Pin anchored on the active route. Communicates **Ticketing + Real-Time Live Tracking** in under 1 second worldwide.
 
-## 2. Dual-Layer Color Tokens (`packages/ui/src/brand-tokens.css`)
-Inspired by Skyscanner Backpack's separation of expressive Brand tokens and calm Product tokens:
-- **Brand Layer**: Deep Navy `#0F172A`, Enterprise Cobalt `#1D4ED8`, Mobility Teal `#0D9488`.
-- **Product Surface Layer**: Cool Slate Canvas `#F4F6F9`, Pure White `#FFFFFF`, Borders `#E2E8F0` / `#CBD5E1`, AAA Ink `#0F172A`.
-- **5 Mode Accents**: Metro Indigo `#4F46E5`, Rail Teal `#0D9488`, Flight Amber `#D97706`, Bus Rose `#E11D48`, Logistics Purple `#7C3AED`.
-- **7 Trust Contract Badges**: Dedicated accessible foreground/background pairs for `VERIFIED_LIVE_GPS`, `OFFICIAL_API`, `OPERATOR_REPORTED`, `THIRD_PARTY_CROWDSOURCED`, `SCHEDULED`, `PREDICTED`, and `DATA_UNAVAILABLE`.
+### Production Vector Logo Suite (`apps/web-next/public/brand/`)
+- `logo-full.svg` — Horizontal lockup for light surfaces (`#FFFFFF` / `#F4F6F9`)
+- `logo-dark.svg` — Horizontal lockup for dark navigation headers (`#0F172A`)
+- `logo-mark.svg` — Square app icon (`64x64` dark navy squircle with crisp Ticket-Pin)
+- `../favicon.svg` — Browser tab icon
 
-## 3. Core UX Principles (Zero Dark Patterns)
-1. Never disguise `SCHEDULED` or `PREDICTED` data as live.
-2. Zero pop-up ads, zero pre-ticked add-ons, zero fake scarcity banners.
-3. Upfront total price display whenever booking/payments are enabled.
-4. Strict CSP (no inline scripts), WCAG AA/AAA contrast, and on-device DPDP privacy.
+## 2. Dual-Layer Color Architecture (`packages/ui/src/brand-tokens.css`)
+Modeled after Skyscanner Backpack to separate high-impact brand moments from calm, legible operational surfaces:
+- **Brand Layer:** Midnight Navy (`#0F172A`), Brand Cobalt (`#1D4ED8`), Mobility Teal (`#0D9488`), Signal Sky (`#38BDF8`)
+- **Product Layer:** Slate Canvas (`#F4F6F9`), Pure Card Surface (`#FFFFFF`), Subtle Border (`#E2E8F0`)
+- **5 Transport Mode Accents:** Metro (`#4F46E5`), Railways (`#0D9488`), Flights (`#D97706`), Buses (`#E11D48`), Logistics (`#7C3AED`)
+- **7 Trust Contract Semantic Badges:** WCAG AA (`>= 4.5:1`) verified pairs for `VERIFIED_LIVE_GPS`, `OFFICIAL_API`, `OPERATOR_REPORTED`, `THIRD_PARTY_CROWDSOURCED`, `SCHEDULED`, `PREDICTED`, and `DATA_UNAVAILABLE`.
+
+## 3. Core UX Pillars
+1. **Unified Smart Search Pill (UI Step 2):** Single search pill with mode switcher tabs (`All`, `Metro`, `Railways`, `Flights`, `Buses`, `Logistics`) and instant route/train quick chips.
+2. **Trust Badge as Brand Signature:** Every position or arrival time carries an explicit source & freshness badge; stale drops live claim visibly.
+3. **Zero Dark Patterns Promise:** No pop-up ads, no fake urgency, no pre-ticked add-ons, and strict DPDP on-device privacy by default.
+4. **Bharat & Global Speed:** `< 40 KB` core lightweight web budget (`apps/web`), zero external font/image requests, strict CSP.
