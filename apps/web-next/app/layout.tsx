@@ -5,7 +5,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'EasyTrackNow — Track Anything. Anytime. Anywhere.',
   description:
-    'Global multimodal transport & live tracking platform across Metro, Railways, Flights, Buses, and Logistics — where every position and arrival time carries an honest Trust Contract label.',
+    'Plan routes and track Metro, Railways, Flights, Buses, and Cargo in real time — with honest live accuracy badges and zero dark patterns.',
   icons: {
     icon: '/favicon.svg',
   },
@@ -27,13 +27,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               />
             </Link>
             <nav className="etn-topnav" aria-label="Main">
-              <Link href="/">Dashboard</Link>
+              <Link href="/">Explore</Link>
               <Link href="/metro">Metro</Link>
               <Link href="/rail">Railways</Link>
               <Link href="/live">Live Map</Link>
               <Link href="/status">Status</Link>
-              <Link href="/account">Account</Link>
             </nav>
+            <Link href="/account" className="etn-header-account">
+              My Account
+            </Link>
           </div>
         </header>
 
@@ -50,25 +52,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 className="etn-footer-logo"
               />
               <p className="etn-footer-copy">
-                Honest multimodal tracking across Metro, Railways, Flights, Buses, and Logistics.
-                Every live coordinate and arrival estimate proves its source and freshness.
+                Track journeys across Metro, Railways, Flights, Buses, and Cargo — anytime,
+                anywhere, with honest live accuracy and transparent pricing.
               </p>
             </div>
             <div className="etn-footer-col">
-              <h3 className="etn-footer-heading">Platform</h3>
+              <h3 className="etn-footer-heading">Explore</h3>
               <ul className="etn-footer-links">
-                <li><Link href="/metro">Metro Journey Planner</Link></li>
-                <li><Link href="/rail">Railways Search</Link></li>
-                <li><Link href="/live">Live Trust Tracker</Link></li>
-                <li><Link href="/status">Provider Health &amp; Quotas</Link></li>
+                <li><Link href="/metro">Metro Planner</Link></li>
+                <li><Link href="/rail">Railways &amp; Trains</Link></li>
+                <li><Link href="/live">Live Corridor Map</Link></li>
+                <li><Link href="/account">Saved Trips &amp; Alerts</Link></li>
               </ul>
             </div>
             <div className="etn-footer-col">
-              <h3 className="etn-footer-heading">Zero Dark Patterns</h3>
-              <p className="etn-footer-copy">
-                No pop-up ads, no fake urgency timers, no pre-ticked add-ons, and no background
-                location tracking. Personal preferences stay on your device by default (DPDP compliant).
-              </p>
+              <h3 className="etn-footer-heading">Trust &amp; Privacy</h3>
+              <ul className="etn-footer-links">
+                <li><Link href="/live">How Live Accuracy Works</Link></li>
+                <li><Link href="/status">System &amp; Network Status</Link></li>
+                <li><Link href="/account">Privacy &amp; Data Controls</Link></li>
+              </ul>
             </div>
           </div>
         </footer>

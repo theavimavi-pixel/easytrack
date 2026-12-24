@@ -1,200 +1,202 @@
 import Link from 'next/link';
 import { SmartSearchBar } from './components/SmartSearchBar';
 
-const MODES = [
+const TRAVEL_MODES = [
   {
     href: '/metro',
     cls: 'etn-mode-card--metro',
-    pill: 'Active SSR',
-    pillCls: 'etn-pill--live',
-    title: 'Metro Journey Planner',
-    desc: 'Station pages, interchange route planner, schematic view and compliant MapLibre vector tile policy.',
-    action: 'Plan Metro Route →',
+    badge: 'Available Now',
+    badgeCls: 'etn-pill--live',
+    title: 'City Metro',
+    desc: 'Find fastest routes, station stops, and interchange connections with clear map views.',
+    cta: 'Plan Metro Trip →',
   },
   {
     href: '/rail',
     cls: 'etn-mode-card--rail',
-    pill: 'Fixture Ready',
-    pillCls: 'etn-pill--demo',
-    title: 'Railways & Running Status',
-    desc: 'Train search, trains between stations, and display-only running status behind strict RailRadar licence gates.',
-    action: 'Search Trains →',
+    badge: 'Search & Schedules',
+    badgeCls: 'etn-pill--demo',
+    title: 'Railways',
+    desc: 'Search trains by number or route, inspect stop-by-stop timelines, and check running status.',
+    cta: 'Search Trains →',
   },
   {
     href: '/live',
     cls: 'etn-mode-card--live',
-    pill: 'Live Demo',
-    pillCls: 'etn-pill--demo',
-    title: 'Live Trust Tracker',
-    desc: 'Interactive live corridor proving freshness decay, automatic stale downgrades, and DATA_UNAVAILABLE hiding.',
-    action: 'Open Live Map →',
+    badge: 'Interactive Radar',
+    badgeCls: 'etn-pill--demo',
+    title: 'Live Tracking Map',
+    desc: 'Watch real-time vehicle movement on a clean corridor radar with instant freshness badges.',
+    cta: 'Open Live Map →',
   },
   {
     href: '/status',
     cls: 'etn-mode-card--flight',
-    pill: 'Licence-Gated',
-    pillCls: 'etn-pill--gated',
-    title: 'Global Flights (AeroAPI)',
-    desc: 'FlightAware AeroAPI Standard behind a hard 1,000/month budget cap. Non-commercial feeds stay blocked.',
-    action: 'Inspect Quota →',
+    badge: 'Expanding Soon',
+    badgeCls: 'etn-pill--gated',
+    title: 'Global Flights',
+    desc: 'Real-time departure boards, arrival status, and flight tracking across global routes.',
+    cta: 'View Rollout Status →',
   },
   {
     href: '/status',
     cls: 'etn-mode-card--bus',
-    pill: 'Licence-Gated',
-    pillCls: 'etn-pill--gated',
-    title: 'City Buses (GTFS-RT)',
-    desc: 'Open Transit Data GTFS-Realtime vehicle feed tagged OPERATOR_REPORTED with display-only compliance.',
-    action: 'View Feed Status →',
+    badge: 'Expanding Soon',
+    badgeCls: 'etn-pill--gated',
+    title: 'City & Intercity Buses',
+    desc: 'Live city bus locations and stop ETAs designed for daily commuters.',
+    cta: 'View Rollout Status →',
   },
   {
     href: '/status',
     cls: 'etn-mode-card--logistics',
-    pill: 'Consent-Gated',
-    pillCls: 'etn-pill--gated',
-    title: 'AIS-140 Fleet & Logistics',
-    desc: 'Verified live GPS fleet telemetry requiring explicit, unrevoked owner consent under DPDP privacy rules.',
-    action: 'Check Consent Gate →',
+    badge: 'Business & Fleet',
+    badgeCls: 'etn-pill--gated',
+    title: 'Cargo & Fleet Tracking',
+    desc: 'Verified GPS tracking for commercial shipments and enterprise logistics partners.',
+    cta: 'Explore Fleet Status →',
   },
 ] as const;
 
-const TRUST_LABELS = [
+const POPULAR_JOURNEYS = [
   {
-    id: 'VERIFIED_LIVE_GPS',
-    cls: 'etn-trust-badge--gps',
-    live: true,
-    note: 'Direct verified GPS telemetry within freshness limit.',
+    title: 'Aluva → M. G. Road',
+    mode: 'Kochi Metro · Line 1',
+    meta: '14 stops · Direct corridor',
+    badge: 'Timetable Verified',
+    badgeCls: 'etn-trust-badge--scheduled',
+    href: '/metro/kochi/route?from=aluva&to=mg-road',
   },
   {
-    id: 'OFFICIAL_API',
-    cls: 'etn-trust-badge--official',
-    live: true,
-    note: 'Authorised operator API feed within freshness limit.',
+    title: 'Mumbai Central → New Delhi',
+    mode: '12951 Mumbai Rajdhani Express',
+    meta: '1,384 km · Major corridor',
+    badge: 'Schedule Ready',
+    badgeCls: 'etn-trust-badge--official',
+    href: '/rail?train=12951',
   },
   {
-    id: 'OPERATOR_REPORTED',
-    cls: 'etn-trust-badge--operator',
-    live: true,
-    note: 'Reported by operator dispatch; freshness enforced.',
-  },
-  {
-    id: 'THIRD_PARTY_CROWDSOURCED',
-    cls: 'etn-trust-badge--crowd',
-    live: true,
-    note: 'Third-party or crowdsourced signal; never upgraded to official.',
-  },
-  {
-    id: 'SCHEDULED',
-    cls: 'etn-trust-badge--scheduled',
-    live: false,
-    note: 'Timetable-derived only. Never shown as live.',
-  },
-  {
-    id: 'PREDICTED',
-    cls: 'etn-trust-badge--predicted',
-    live: false,
-    note: 'Modelled AI/ETA estimate. Never shown as live.',
-  },
-  {
-    id: 'DATA_UNAVAILABLE',
-    cls: 'etn-trust-badge--unavailable',
-    live: false,
-    note: 'Too old or unverified; no position is displayed.',
+    title: 'Live Corridor Radar Demo',
+    mode: 'Multi-Mode Live Tracking',
+    meta: 'GPS · Official Feed · Freshness Decay',
+    badge: '● Live Demo',
+    badgeCls: 'etn-trust-badge--gps',
+    href: '/live',
   },
 ] as const;
 
 export default function HomePage() {
   return (
     <div>
-      <section className="etn-hero">
+      <section className="etn-hero etn-hero--consumer">
         <div className="etn-hero-top">
           <p className="etn-eyebrow">ANYTIME · ANYWHERE</p>
-          <span className="etn-hero-status">7-Label Trust Contract Active</span>
+          <span className="etn-hero-status">● Verified Live Accuracy</span>
         </div>
         <h1>Track Anything. Anytime. Anywhere.</h1>
         <p className="etn-hero-sub">
-          Global multimodal tracking across Metro, Railways, Flights, Buses, and Logistics — where
-          every position and arrival time proves its exact source and freshness.
+          Plan your journey and track Metro, Trains, Flights, Buses, and Shipments in one calm,
+          fast app — with honest live status on every arrival.
         </p>
 
         <SmartSearchBar />
 
-        <div className="etn-kpi-grid">
-          <div className="etn-kpi-tile">
-            <span className="etn-kpi-val">5 Modes</span>
-            <span className="etn-kpi-lbl">Metro, Rail, Flights, Buses, Logistics</span>
-          </div>
-          <div className="etn-kpi-tile">
-            <span className="etn-kpi-val">7 Trust Labels</span>
-            <span className="etn-kpi-lbl">Source &amp; freshness verified</span>
-          </div>
-          <div className="etn-kpi-tile">
-            <span className="etn-kpi-val">100% Gated</span>
-            <span className="etn-kpi-lbl">Zero unconfirmed API calls</span>
-          </div>
-          <div className="etn-kpi-tile">
-            <span className="etn-kpi-val">DPDP Ready</span>
-            <span className="etn-kpi-lbl">On-device privacy by default</span>
-          </div>
+        <div className="etn-trust-strip">
+          <span>✓ Real live GPS vs. timetable clearly marked</span>
+          <span>✓ Zero pop-up ads or fake urgency</span>
+          <span>✓ No account needed to search</span>
         </div>
       </section>
 
       <section className="etn-section">
         <div className="etn-section-head">
           <div>
-            <h2 className="etn-section-title">Transport Command Modules</h2>
-            <p className="etn-section-sub">
-              Colour-coded, licence-honest access to every travel and tracking mode.
-            </p>
+            <h2 className="etn-section-title">Popular Routes &amp; Live Tracking</h2>
+            <p className="etn-section-sub">Jump straight into active corridors and live tracking views.</p>
           </div>
-          <Link href="/status" className="etn-section-link">
-            View Provider Health →
+          <Link href="/live" className="etn-section-link">
+            Open Live Map →
           </Link>
         </div>
 
-        <div className="etn-mode-grid">
-          {MODES.map((m) => (
-            <Link key={m.title} href={m.href} className={`etn-mode-card ${m.cls}`}>
-              <span className={`etn-pill ${m.pillCls}`}>{m.pill}</span>
-              <h3>{m.title}</h3>
-              <p>{m.desc}</p>
-              <span className="etn-mode-action">{m.action}</span>
+        <div className="etn-popular-grid">
+          {POPULAR_JOURNEYS.map((j) => (
+            <Link key={j.title} href={j.href} className="etn-journey-card">
+              <div className="etn-journey-top">
+                <span className={`etn-trust-badge ${j.badgeCls}`}>{j.badge}</span>
+                <span className="etn-journey-arrow">→</span>
+              </div>
+              <h3>{j.title}</h3>
+              <p className="etn-journey-mode">{j.mode}</p>
+              <div className="etn-journey-meta">{j.meta}</div>
             </Link>
           ))}
         </div>
       </section>
 
       <section className="etn-section">
-        <h2 className="etn-section-title">The Trust Contract (7 Honest Labels)</h2>
-        <p className="etn-section-sub">
-          Unlike black-box trackers, EasyTrackNow never disguises a timetable or AI guess as live GPS.
-        </p>
-        <ul className="etn-trust-grid">
-          {TRUST_LABELS.map((item) => (
-            <li key={item.id} className="etn-trust-card">
-              <span className={`etn-trust-badge ${item.cls}`}>{item.id}</span>
-              <div className="etn-trust-rule">
-                {item.live ? 'Live claim allowed (when fresh)' : 'Never shown as live'}
-              </div>
-              <div className="etn-trust-note">{item.note}</div>
-            </li>
+        <div className="etn-section-head">
+          <div>
+            <h2 className="etn-section-title">Explore All Transport Modes</h2>
+            <p className="etn-section-sub">
+              One unified platform for daily city commutes, intercity travel, and live shipments.
+            </p>
+          </div>
+        </div>
+
+        <div className="etn-mode-grid">
+          {TRAVEL_MODES.map((m) => (
+            <Link key={m.title} href={m.href} className={`etn-mode-card ${m.cls}`}>
+              <span className={`etn-pill ${m.badgeCls}`}>{m.badge}</span>
+              <h3>{m.title}</h3>
+              <p>{m.desc}</p>
+              <span className="etn-mode-action">{m.cta}</span>
+            </Link>
           ))}
-        </ul>
+        </div>
       </section>
 
-      <section className="etn-promise-band" aria-label="Zero Dark Patterns Promise">
-        <div>
-          <span className="etn-promise-eyebrow">Our Global Standard</span>
-          <h2>Zero Dark Patterns. Total Price &amp; Data Honesty.</h2>
-          <p>
-            No pop-up ads, no fake countdown timers, no pre-ticked insurance boxes, and no hidden
-            background location tracking. When ticketing activates, you see total price upfront.
-          </p>
-        </div>
-        <div className="etn-promise-actions">
-          <Link href="/account" className="etn-promise-btn">
-            Privacy &amp; Consent Controls
-          </Link>
+      <section className="etn-section">
+        <h2 className="etn-section-title">Why Travelers Choose EasyTrackNow</h2>
+        <p className="etn-section-sub">
+          Built for clarity, speed, and complete honesty — never clutter or guesswork.
+        </p>
+        <div className="etn-benefits-grid">
+          <div className="etn-benefit-card">
+            <span className="etn-benefit-icon" aria-hidden="true">●</span>
+            <h3>Honest Live Status</h3>
+            <p>
+              We clearly label whether an arrival is Live GPS, Official Feed, or Timetable — and
+              hide outdated positions instead of guessing.
+            </p>
+            <Link href="/live" className="etn-benefit-link">
+              See how accuracy works →
+            </Link>
+          </div>
+
+          <div className="etn-benefit-card">
+            <span className="etn-benefit-icon" aria-hidden="true">✓</span>
+            <h3>Zero Dark Patterns</h3>
+            <p>
+              No annoying pop-ups, no fake countdown timers, and no pre-ticked add-ons. Just fast
+              routes and transparent information.
+            </p>
+            <Link href="/status" className="etn-benefit-link">
+              View platform status →
+            </Link>
+          </div>
+
+          <div className="etn-benefit-card">
+            <span className="etn-benefit-icon" aria-hidden="true">◎</span>
+            <h3>Privacy Built In</h3>
+            <p>
+              Search routes without signing up. Your location is never tracked in the background,
+              and saved trips stay private on your device.
+            </p>
+            <Link href="/account" className="etn-benefit-link">
+              Manage your preferences →
+            </Link>
+          </div>
         </div>
       </section>
     </div>

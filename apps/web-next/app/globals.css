@@ -1369,3 +1369,433 @@
     color: #f8fafc;
   }
 }
+
+/* =====================================================================
+   MNC Consumer UI Polish — Header CTA, From/To Search Widget, Popular Routes & Account Toggles
+   ===================================================================== */
+.etn-header-account {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: rgba(45, 212, 191, 0.16);
+  border: 1px solid rgba(94, 234, 212, 0.5);
+  color: #ccfbf1;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.etn-header-account:hover {
+  background: rgba(45, 212, 191, 0.28);
+  color: #ffffff;
+}
+
+.etn-csearch-card {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 20px;
+  padding: 1.2rem 1.35rem;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.26);
+  margin-bottom: 1.25rem;
+}
+
+.etn-csearch-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 1rem;
+}
+
+.etn-cmode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.etn-cmode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 38px;
+}
+
+.etn-cmode-tab:hover {
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.etn-cmode-tab--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.etn-cmode-soon {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.etn-cmode-tab--active .etn-cmode-soon {
+  background: rgba(45, 212, 191, 0.22);
+  color: #5eead4;
+}
+
+.etn-intent-toggle {
+  display: inline-flex;
+  background: #f1f5f9;
+  padding: 0.22rem;
+  border-radius: 999px;
+  gap: 0.2rem;
+}
+
+.etn-intent-btn {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.etn-intent-btn--active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+
+.etn-route-inputs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.etn-track-inputs {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.etn-input-box {
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.95rem;
+  border-radius: 14px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+}
+
+.etn-input-box:focus-within {
+  border-color: #0d9488;
+  background: #ffffff;
+}
+
+.etn-input-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 0.15rem;
+}
+
+.etn-input-box input {
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #0f172a;
+  width: 100%;
+}
+
+.etn-swap-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.etn-swap-btn:hover {
+  background: #f1f5f9;
+  border-color: #0d9488;
+}
+
+.etn-csearch-cta {
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #0d9488 100%);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 800;
+  padding: 0 1.6rem;
+  min-height: 54px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(13, 148, 136, 0.32);
+}
+
+.etn-csearch-cta:hover {
+  filter: brightness(1.06);
+}
+
+.etn-popular-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.95rem;
+}
+
+.etn-popular-lbl {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.etn-popular-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #0f172a;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.etn-popular-chip:hover {
+  border-color: #0d9488;
+  background: #f0fdfa;
+}
+
+.etn-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+/* Popular Journeys Grid */
+.etn-popular-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.15rem;
+}
+
+.etn-journey-card {
+  display: block;
+  background: var(--etn-surface, #ffffff);
+  border: 1px solid var(--etn-border, #e2e8f0);
+  border-radius: 16px;
+  padding: 1.25rem 1.35rem;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.etn-journey-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
+}
+
+.etn-journey-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+
+.etn-journey-top .etn-trust-badge {
+  margin-bottom: 0;
+}
+
+.etn-journey-arrow {
+  font-weight: 800;
+  color: #1d4ed8;
+}
+
+.etn-journey-card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.12rem;
+  color: #0f172a;
+}
+
+.etn-journey-mode {
+  margin: 0 0 0.55rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.etn-journey-meta {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* Why Travelers Choose EasyTrackNow (3-Column Benefits) */
+.etn-benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.15rem;
+}
+
+.etn-benefit-card {
+  background: var(--etn-surface, #ffffff);
+  border: 1px solid var(--etn-border, #e2e8f0);
+  border-radius: 16px;
+  padding: 1.4rem 1.5rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.etn-benefit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #f0fdfa;
+  color: #0d9488;
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 0.7rem;
+}
+
+.etn-benefit-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.08rem;
+  color: #0f172a;
+}
+
+.etn-benefit-card p {
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.etn-benefit-link {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+.etn-benefit-link:hover {
+  text-decoration: underline;
+}
+
+/* Consumer Account Console Toggles & Privacy Actions */
+.etn-inline-notice {
+  margin: 0.85rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #115e59;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.etn-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.etn-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+}
+
+.etn-toggle-row strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #0f172a;
+}
+
+.etn-toggle-row span {
+  display: block;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 0.15rem;
+}
+
+.etn-toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #0d9488;
+  flex-shrink: 0;
+}
+
+.etn-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.etn-btn-sm--danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.etn-privacy-footnote {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .etn-route-inputs,
+  .etn-track-inputs {
+    grid-template-columns: 1fr;
+  }
+  .etn-swap-btn {
+    justify-self: center;
+  }
+}
