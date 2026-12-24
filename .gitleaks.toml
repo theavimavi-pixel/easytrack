@@ -1,0 +1,10 @@
+title = "EasyTrackNow gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore auto-generated Next.js local dev build artifacts accidentally committed in 648d2b1 and 0055645 (untracked now and ignored via .gitignore). Never add real source paths here."
+paths = [
+  '''(^|/)apps/web-next/\.next/''',
+]
