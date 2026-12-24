@@ -1,0 +1,13 @@
+{
+  "name": "easytracknow",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test \"packages/**/*.test.ts\" \"apps/**/*.test.ts\" \"db/**/*.test.ts\"",
+    "dev": "node apps/api/src/main.ts",
+    "typecheck": "tsc -p .",
+    "browser-check": "node scripts/browser-check.mjs"
+  },
+  "devDependencies": { "typescript": "^5.8.0", "@types/node": "^22.0.0" }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account · EasyTrackNow</title>
+  <link rel="stylesheet" href="/ui/tokens.css">
+  <link rel="stylesheet" href="/ui/components.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="etn-page">
+  <main>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/metro">Metro</a>
+      <a href="/live">Live demo</a>
+      <a href="/status">Status</a>
+      <a href="/account" aria-current="page">Account</a>
+    </nav>
+    <h1>Account</h1>
+    <p id="devnote" class="banner" role="note" hidden>Development version: sign-in codes are printed on the server console instead of being emailed.</p>
+
+    <section id="signed-out" aria-labelledby="in-h" hidden>
+      <h2 id="in-h">Sign in</h2>
+      <p class="etn-hint">No password. We send a 6-digit code to your email.</p>
+      <form id="email-form" class="metro-form" novalidate>
+        <div class="etn-field">
+          <label for="email">Email address</label>
+          <input id="email" class="etn-input" type="email" autocomplete="email" required>
+        </div>
+        <div class="etn-row"><button class="etn-btn" type="submit">Send code</button></div>
+      </form>
+      <form id="code-form" class="metro-form" novalidate hidden>
+        <div class="etn-field">
+          <label for="code">6-digit code</label>
+          <input id="code" class="etn-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+        </div>
+        <div class="etn-row"><button class="etn-btn" type="submit">Sign in</button></div>
+      </form>
+    </section>
+
+    <section id="signed-in" aria-labelledby="out-h" hidden>
+      <h2 id="out-h">You are signed in</h2>
+      <p>Signed in as <strong id="who"></strong>.</p>
+      <p id="role"></p>
+      <p id="admin-link" hidden><a href="/status">Data sources status</a></p>
+      <div class="etn-row"><button id="signout" type="button" class="etn-btn etn-btn--quiet">Sign out</button></div>
+    </section>
+
+    <p id="msg" class="etn-hint" role="status"></p>
+  </main>
+  <script type="module" src="/account.js"></script>
+</body>
+</html>

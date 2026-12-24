@@ -1,0 +1,161 @@
+// Sign-in over HTTP. The session lives in an HttpOnly, SameSite=Strict cookie that page scripts cannot read.
+// Defences, in order: per-IP request limit, cross-site refusal (Origin / Sec-Fetch-Site), JSON-only bodies of at most 2 KB,
+// generic errors, and the per-email code limits in packages/identity. Admin pages and endpoints ask for requireAdmin().
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+export interface AuthService {
+  requestCode(email: string): void;
+  verifyCode(email: string, code: string): string;
+  authenticate(token: unknown): { userId: string; email: string } | null;
+  signOut(token: string): void;
+}
+export interface AccountsOptions {
+  auth: AuthService;
+  adminEmails?: readonly string[];
+  secureCookies?: boolean; // production: true (HTTPS only; also switches to the __Host- cookie prefix)
+  dev?: boolean; // development build: the account page explains that codes are printed on the server console
+  now?: () => number;
+  ipLimit?: { perWindow: number; windowMs: number };
+  clientIp?: (req: IncomingMessage) => string; // behind a proxy, read the proxy's trusted header here
+}
+export interface Session { userId: string; email: string; admin: boolean }
+export interface Accounts {
+  handle(req: IncomingMessage, res: ServerResponse, path: string): Promise<boolean>;
+  sessionOf(req: IncomingMessage): Session | null;
+  requireAdmin(req: IncomingMessage, res: ServerResponse): boolean;
+}
+
+const SESSION_S = 12 * 3600; // keep equal to the session lifetime in packages/identity
+const TOKEN = /^[A-Za-z0-9_-]{43}$/; // 32 random bytes, base64url
+const MAX_BODY = 2048;
+type Extra = Record<string, string | number>;
+type Body = { ok: true; value: unknown } | { ok: false; status: number; error: string };
+
+function readJson(req: IncomingMessage): Promise<Body> {
+  return new Promise((resolve) => {
+    const type = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+    if (type !== 'application/json') { req.resume(); resolve({ ok: false, status: 415, error: 'json_required' }); return; }
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let settled = false;
+    const finish = (b: Body) => { if (!settled) { settled = true; resolve(b); } };
+    req.on('data', (c: Buffer) => {
+      size += c.length;
+      if (size > MAX_BODY) { finish({ ok: false, status: 413, error: 'too_large' }); return; }
+      if (!settled) chunks.push(c);
+    });
+    req.on('end', () => {
+      try { finish({ ok: true, value: JSON.parse(Buffer.concat(chunks).toString('utf8')) }); } catch { finish({ ok: false, status: 400, error: 'invalid_json' }); }
+    });
+    req.on('error', () => finish({ ok: false, status: 400, error: 'invalid_request' }));
+  });
+}
+
+function createIpLimiter(limit: number, windowMs: number, now: () => number) {
+  const hits = new Map<string, number[]>();
+  return {
+    check(ip: string): { ok: true } | { ok: false; retryAfterS: number } {
+      const t = now();
+      const list = (hits.get(ip) ?? []).filter((x) => t - x < windowMs);
+      if (list.length >= limit) { hits.set(ip, list); return { ok: false, retryAfterS: Math.max(1, Math.ceil((windowMs - (t - list[0])) / 1000)) }; }
+      list.push(t);
+      hits.set(ip, list);
+      if (hits.size > 10_000) { // memory guard: forget idle clients, then the oldest ones
+        for (const [k, v] of hits) if (v.every((x) => t - x >= windowMs)) hits.delete(k);
+        for (const k of hits.keys()) { if (hits.size <= 5_000) break; hits.delete(k); }
+      }
+      return { ok: true };
+    },
+  };
+}
+
+export function createAccounts(opts: AccountsOptions): Accounts {
+  const now = opts.now ?? Date.now;
+  const secure = opts.secureCookies === true;
+  const cookieName = secure ? '__Host-etn_session' : 'etn_session';
+  const admins = new Set((opts.adminEmails ?? []).map((e) => e.trim().toLowerCase()));
+  const limiter = createIpLimiter(opts.ipLimit?.perWindow ?? 10, opts.ipLimit?.windowMs ?? 60_000, now);
+  const clientIp = opts.clientIp ?? ((req: IncomingMessage) => req.socket.remoteAddress ?? 'unknown');
+
+  const send = (res: ServerResponse, status: number, body: unknown, extra: Extra = {}) => {
+    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra });
+    res.end(JSON.stringify(body));
+  };
+  const cookieHeader = (value: string, maxAgeS: number) => `${cookieName}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeS}${secure ? '; Secure' : ''}`;
+
+  function tokenOf(req: IncomingMessage): string | null {
+    for (const part of (req.headers.cookie ?? '').split(';')) {
+      const i = part.indexOf('=');
+      if (i > 0 && part.slice(0, i).trim() === cookieName) { const v = part.slice(i + 1).trim(); return TOKEN.test(v) ? v : null; }
+    }
+    return null;
+  }
+  function sessionOf(req: IncomingMessage): Session | null {
+    const token = tokenOf(req);
+    const s = token ? opts.auth.authenticate(token) : null;
+    return s ? { userId: s.userId, email: s.email, admin: admins.has(s.email) } : null;
+  }
+  // A browser always sends Origin on a cross-site POST, so a foreign or missing Origin on a request that carries a session is refused.
+  function originAllowed(req: IncomingMessage): boolean {
+    const site = req.headers['sec-fetch-site'];
+    if (site !== undefined && site !== 'same-origin' && site !== 'none') return false;
+    const origin = req.headers.origin;
+    if (origin !== undefined) { try { return new URL(origin).host === req.headers.host; } catch { return false; } }
+    return tokenOf(req) === null; // no Origin: fine only for non-browser clients that carry no session
+  }
+
+  const methods: Record<string, string> = { me: 'GET', 'request-code': 'POST', 'verify-code': 'POST', 'sign-out': 'POST' };
+
+  return {
+    sessionOf,
+    requireAdmin(req, res) {
+      const s = sessionOf(req);
+      if (!s) { send(res, 401, { error: 'sign_in_required' }); return false; }
+      if (!s.admin) { send(res, 403, { error: 'admin_only' }); return false; }
+      return true;
+    },
+    async handle(req, res, path) {
+      if (!path.startsWith('/v1/auth/')) return false;
+      const route = path.slice('/v1/auth/'.length);
+      const want = methods[route];
+      if (!want) { send(res, 404, { error: 'not_found' }); return true; }
+      if (req.method !== want) { req.resume(); send(res, 405, { error: 'method_not_allowed' }, { Allow: want }); return true; }
+      if (route === 'me') {
+        const s = sessionOf(req);
+        send(res, 200, { user: s ? { email: s.email, admin: s.admin } : null, dev: opts.dev === true });
+        return true;
+      }
+      const lim = limiter.check(clientIp(req));
+      if (!lim.ok) { req.resume(); send(res, 429, { error: 'too_many_requests' }, { 'Retry-After': lim.retryAfterS }); return true; }
+      if (!originAllowed(req)) { req.resume(); send(res, 403, { error: 'cross_site_request_refused' }); return true; }
+      if (route === 'sign-out') {
+        req.resume();
+        const token = tokenOf(req);
+        if (token) opts.auth.signOut(token);
+        send(res, 200, { ok: true }, { 'Set-Cookie': cookieHeader('', 0) });
+        return true;
+      }
+      const body = await readJson(req);
+      if (!body.ok) { send(res, body.status, { error: body.error }); return true; }
+      const v = (body.value ?? {}) as { email?: unknown; code?: unknown };
+      const email = typeof v.email === 'string' ? v.email : '';
+      if (route === 'request-code') {
+        try { opts.auth.requestCode(email); } catch (e) {
+          const m = e instanceof Error ? e.message : '';
+          if (m === 'invalid_email') send(res, 400, { error: 'invalid_email' });
+          else if (m === 'rate_limited') send(res, 429, { error: 'rate_limited' }, { 'Retry-After': 900 });
+          else send(res, 500, { error: 'internal_error' });
+          return true;
+        }
+        send(res, 202, { ok: true }); // the code itself is never part of the response
+        return true;
+      }
+      try {
+        const token = opts.auth.verifyCode(email, typeof v.code === 'string' ? v.code : '');
+        const s = opts.auth.authenticate(token);
+        send(res, 200, { ok: true, user: { email: s?.email ?? '', admin: s ? admins.has(s.email) : false } }, { 'Set-Cookie': cookieHeader(token, SESSION_S) });
+      } catch { send(res, 401, { error: 'invalid_code' }); } // one generic answer for every failure
+      return true;
+    },
+  };
+}

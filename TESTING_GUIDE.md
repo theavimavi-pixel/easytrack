@@ -1,0 +1,19 @@
+# Testing guide
+- `npm test` runs every suite with Node's built-in runner. `npm run typecheck` runs `tsc`.
+- Suites: `packages/contracts` (Trust Contract), `packages/identity` (sign-in, roles, tenancy), `packages/ui` (WCAG contrast, label coverage), `apps/api` (endpoints, stream, hardening, assets), `db/tests` (Row-Level Security and Trust Contract DB `CHECK` constraints, needs Postgres + PostGIS).
+- Database tests: `DATABASE_URL=... ETN_TEST_DB_RESET=1 npm test` (needs `psql`). They drop schemas, so use a throwaway database. Without those variables the 4 database tests are skipped, and the report says so. Verified locally on PostgreSQL 15.20 + PostGIS 3.3.2 (24 Dec 2026); mutation-checked by temporarily removing `ENABLE ROW LEVEL SECURITY` and confirming all 3 RLS tests fail.
+- Evidence policy: every result is labelled **run here**, **run in CI** or **not run**. A skipped test is never reported as passed.
+- CI security gates configured in `.github/workflows/ci.yml`: Postgres + PostGIS test run, `npm audit --audit-level=moderate` (run here: 0 vulnerabilities), `gitleaks` secret scan (run here: 0 leaks), and CodeQL (not run yet; requires GitHub push).
+- Not automated yet: browser tests in CI, axe/Lighthouse, load tests.
+
+- `packages/metro`: data validation, routing (including a synthetic network built to force the shortest-versus-fewest-interchanges choice), search, fare gating. Slab examples from third-party sites are a consistency check, not verification.
+- `apps/api/test/metro.test.ts`: input validation, fare withholding, HTTP wiring.
+
+## Real-browser check (not part of `npm test`)
+`npm run browser-check` drives headless Chromium at phone width, in light and dark: loads `/`, `/styleguide` and `/metro`, runs the metro flow (ambiguous station suggestions, alias search, alternatives), and fails on horizontal overflow, wrong route text, focus not moving to the results, or any unexpected console error (this includes Content-Security-Policy violations). It needs Playwright and a Chromium binary (`PLAYWRIGHT_PATH`, `CHROMIUM_PATH`); if `AXE_PATH` points at axe-core it also runs an accessibility audit. Screenshots go to `/tmp/shots`. axe-core was not available when this was written, so no automated accessibility audit has been run yet.
+- `packages/metro/test/gtfs.test.ts`: CSV parsing, GTFS import (parent stations, interchanges, distance units, fares, validity dates, warnings) on a synthetic feed. The importer has not yet been run on a real operator feed.
+- `packages/providers`: licence gating, label authority, retry/backoff, failover, breaker, limits, budgets, invalid data, timeouts (all on a fake clock with scripted adapters; no network).
+- `apps/api/test/live.test.ts`: hub-to-store flow, staleness, quiet sources, licence gate end to end, simulated-refusal outside dev, overlapping rounds, health endpoints.
+- `apps/web/test/status-view.test.ts`: status page helpers.
+- `apps/web/test/metro-device.test.ts`: distance, nearest stations, share-link parsing, saved routes, hostile or blocked storage. `apps/api/test/headers.test.ts`: Permissions-Policy and CSP on every page. The browser check also covers the home page, live demo, nearby stations, save, reload through the share link, clear, the privacy assertion (no coordinates in any request) and the denied-location path.
+- `apps/api/test/accounts.test.ts`: sign-in over real HTTP (limits, cookie flags, generic errors, admin gating, cross-site refusal, sign-out, expiry, production cookie settings). Mutation-checked: removing the cross-site check, the admin check, HttpOnly, the body limit, the IP limit or the server-side sign-out each makes a test fail. The browser check signs in through the real account page, opens the status page as administrator, proves `document.cookie` is empty, signs out and proves the provider detail is gone.

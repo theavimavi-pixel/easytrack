@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data sources status · EasyTrackNow</title>
+  <link rel="stylesheet" href="/ui/tokens.css">
+  <link rel="stylesheet" href="/ui/components.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="etn-page">
+  <main>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/metro">Metro</a>
+      <a href="/live">Live demo</a>
+      <a href="/status" aria-current="page">Status</a>
+      <a href="/account">Account</a>
+    </nav>
+    <h1>Data sources status</h1>
+    <p class="etn-hint">Internal view for administrators: it shows vendor names and usage.</p>
+    <p id="overall" class="status-overall">Loading…</p>
+    <h2>Data sources</h2>
+    <div id="providers"></div>
+    <h2>Live data right now</h2>
+    <ul id="counts" class="status-counts"></ul>
+    <p id="updated" class="etn-hint"></p>
+  </main>
+  <script type="module" src="/status.js"></script>
+</body>
+</html>

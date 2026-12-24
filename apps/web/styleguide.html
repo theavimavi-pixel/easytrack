@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyTrackNow style guide</title>
+  <link rel="stylesheet" href="/ui/tokens.css">
+  <link rel="stylesheet" href="/ui/components.css">
+</head>
+<body class="etn-page">
+  <main>
+    <h1>EasyTrackNow style guide</h1>
+    <h2>Trust badges</h2>
+    <p>Every position and time shows how we know it. The meter shows confidence.</p>
+    <div id="badges"></div>
+    <h2>Card with a trust rule</h2>
+    <div id="card"></div>
+    <h2>Form field</h2>
+    <div class="etn-field">
+      <label for="train">Train number</label>
+      <input id="train" class="etn-input" value="1295" aria-invalid="true" aria-describedby="train-err">
+      <p id="train-err" class="etn-error">Enter a train number with 5 digits.</p>
+    </div>
+    <h2>Buttons and toast</h2>
+    <p><button id="save" class="etn-btn" type="button">Save journey</button>
+       <button class="etn-btn etn-btn--quiet" type="button">Cancel</button>
+       <button class="etn-btn" type="button" disabled>Book ticket</button></p>
+    <h2>Map shell</h2>
+    <div class="etn-map" role="img" aria-label="Map placeholder"><span class="etn-map__flag">Simulated data</span><span class="etn-map__attr">Map data attribution goes here</span></div>
+  </main>
+  <script type="module" src="/styleguide.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# System architecture (as built through Milestone 1d)
+
+**Built** = exists and is tested here. **Planned** = decided, not built.
+
+## Layers
+1. **Clients.** Built: dependency-free dev pages (`apps/web`). Planned: Next.js web app, React Native apps.
+2. **Edge.** Planned: Cloudflare (CDN, WAF, DDoS).
+3. **API.** Built: `apps/api`, a thin `node:http` adapter with `GET /v1/health`, `/v1/entities`, `/v1/stream` (SSE), a fixed static-file whitelist and a strict CSP. Planned: NestJS on Fastify calling the same functions.
+4. **Core logic.** Built: `packages/contracts` (Trust Contract), `packages/identity` (email sign-in, roles, organisation tenancy).
+5. **UI.** Built: `packages/ui` (tokens, six base components, contrast tests).
+6. **Data.** Today everything is in memory. Planned: PostgreSQL + PostGIS. `db/migrations` are written but not yet run here.
+
+## The Trust Contract
+A label is decided by how the data was obtained, never by the UI. Seven labels, each tied to exactly one method (`METHOD_FOR_LABEL`). Scheduled and predicted data can never be GPS. Stale live data loses its "live" claim; very old data becomes DATA_UNAVAILABLE and carries no position. Scheduled and predicted records are refused by the live store. The same rules exist as CHECK constraints in `db/migrations/0001`.
+
+## Four kinds of data
+Master, live, historical and predicted data stay in separate schemas. Only `live` and `identity`/`tenant` exist as migrations so far.
+
+## Not built yet
+Real data providers, worker and queue, NestJS controllers and sign-in routes, database-backed repositories, notifications, mobile apps, booking and payments.
+
+## Added in Phase 6 (metro)
+- `packages/metro` BUILT: data model with validation, route engine (shortest, fewest interchanges, alternatives), station search, versioned fare engine.
+- `packages/metro/data/kochi.ts` DEV SEED: stations from a secondary source, fares unverified. `data/fixture.ts` is a synthetic test network and is never served.
+- `apps/api/src/metro-api.ts` BUILT: GET `/v1/metro/networks`, `/v1/metro/stations`, `/v1/metro/route` (pure handler, wrapped by the HTTP adapter).
+- PLANNED: more cities from official feeds, interactive map, journey history, walking directions, ticketing via ONDC (Phase 8).
+- `apps/web/metro.html`, `metro.js`, `metro-view.js` BUILT: metro journey planner at `/metro` (station pickers with aliases, route type, alternatives, per-leg station lists, schematic SVG map, data-quality notices). Pure helpers live in `metro-view.js` and are unit-tested; the page needs `GET /v1/metro/network` for geometry.
+- `packages/providers` BUILT (no real adapters yet): manifests with licence gating, circuit breaker, per-minute limiter, monthly budget, retry with backoff, timeouts, failover, health snapshot. `data/manifests.ts` holds licence records for RailRadar (display-only), OpenSky (blocked) and the simulator.
+- `apps/api/src/live.ts` and `dev-stack.ts` BUILT: provider hub -> poller -> live store -> API. In dev, three simulated providers (GPS, crowdsourced, official API) stand in for real sources. `/status` shows provider health and what screens may currently claim.
+- `apps/web` pages: `/` home (what works today, not-yet list, data-label legend), `/metro`, `/live` (the simulated tracking demo, formerly the home page), `/status`, `/styleguide`; one shared main navigation. The metro page also does nearby stations, saved routes, recent searches and share links, all on the device (`metro-device.js`).
+- `apps/api/src/accounts.ts` BUILT: `/v1/auth/me`, `/v1/auth/request-code`, `/v1/auth/verify-code`, `/v1/auth/sign-out` with cookie sessions, cross-site refusal, per-IP limits and an administrator check (`requireAdmin`). `/account` is the sign-in page; `/status` and `/v1/health/providers` are administrator-only. Users and sessions are still in memory.

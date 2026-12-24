@@ -1,0 +1,35 @@
+# EasyTrackNow (Milestones 1a to 1d, Phase 6 started)
+Tracking-engine core (Trust Contract), sign-in and tenancy core, design system, and a dependency-free dev server with simulated vehicles.
+Needs Node >= 22.18 (runs TypeScript directly, no build step).
+
+    npm test            # all suites (database tests are skipped without DATABASE_URL)
+    npm run dev         # http://127.0.0.1:3000 (SIMULATED DATA, 10 s stale limits); components at /styleguide
+    npm install         # only needed for the typecheck tools
+    npm run typecheck
+
+Docs: SYSTEM_ARCHITECTURE.md, TECHNICAL_DECISIONS.md, ENVIRONMENT_VARIABLES.md, TESTING_GUIDE.md, SECURITY.md.
+
+Database test (needs Postgres + PostGIS and the psql CLI; it DROPS the live, identity and tenant schemas):
+
+    DATABASE_URL=postgres://etn:etn_local_only@localhost:5432/etn ETN_TEST_DB_RESET=1 npm test
+
+In production the app must connect as the non-owner role etn_app (LOGIN) and set app.org_id per transaction.
+Not yet built: NestJS/Fastify and Next.js/MapLibre wiring, worker, database-backed repositories, HTTP sign-in routes, CI evidence.
+
+Live pipeline (dev): provider hub -> poller -> store -> API; `/status` page shows provider health.
+
+Provider framework: packages/providers (licence-gated, rate-limited, budgeted; no real adapters yet).
+
+Official metro data: see METRO_DATA_SOURCES.md and scripts/import-gtfs.ts.
+
+Metro (dev seed: Kochi, stations from a secondary source, fares unverified and withheld):
+
+    curl "http://127.0.0.1:3000/v1/metro/route?network=kochi&from=aluva&to=town%20hall"
+
+Browser check (needs Playwright + Chromium): `npm run browser-check`. Metro planner page: `/metro`.
+
+Pages: `/` home, `/metro` journey planner, `/live` tracking demo, `/status` data sources, `/styleguide` components.
+
+Sign in (development): open /account, enter your email, and read the 6-digit code in the terminal where `npm run dev` runs. Administrators (the status page): `ETN_ADMIN_EMAILS=you@example.com npm run dev`.
+
+To continue with another AI assistant, see GEMINI_BUILD_PROMPT.md.

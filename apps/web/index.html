@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyTrackNow</title>
+  <link rel="stylesheet" href="/ui/tokens.css">
+  <link rel="stylesheet" href="/ui/components.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="etn-page">
+  <main>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/" aria-current="page">Home</a>
+      <a href="/metro">Metro</a>
+      <a href="/live">Live demo</a>
+      <a href="/status">Status</a>
+      <a href="/account">Account</a>
+    </nav>
+    <h1>EasyTrackNow</h1>
+    <p class="home-tag">One platform. Every journey. Everything connected.</p>
+    <p class="banner" role="note">Early preview. Metro data is a demo for one city, and live tracking uses simulated vehicles.</p>
+
+    <h2>What works today</h2>
+    <ul class="home-cards">
+      <li class="etn-card"><h3><a href="/metro">Metro journey planner</a></h3><p>Routes, stops and distance on Kochi Metro. Fares and journey times appear only once they are verified with the operator.</p></li>
+      <li class="etn-card"><h3><a href="/live">Live tracking demo</a></h3><p>Simulated vehicles that show how every position carries a trust label and loses its “live” claim when data stops.</p></li>
+      <li class="etn-card"><h3><a href="/status">Data sources status</a></h3><p>Which data providers are healthy and how much of their allowance is used. Internal view.</p></li>
+    </ul>
+
+    <h2>Not available yet</h2>
+    <p>Railways, flights, buses and logistics. We add each one only when we have permission to use its data.</p>
+
+    <h2>How to read our data</h2>
+    <p>Every position or time carries a label that says where it comes from.</p>
+    <ul id="legend" class="legend"></ul>
+  </main>
+  <script type="module" src="/home.js"></script>
+</body>
+</html>
