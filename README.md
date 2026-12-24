@@ -69,3 +69,6 @@ To continue with another AI assistant, see GEMINI_BUILD_PROMPT.md.
 ### Step 9 — Mobile Apps (Native Expo Skeleton)
 - Added `packages/mobile` (no-WebView guard, single-shot DPDP location guard, secure storage allow-list, consent-gated push notification service, 5 unit tests).
 - Added `apps/mobile` (Expo SDK 52 React Native native UI skeleton with 4 tabs: Home/Trust Legend, Metro, Rail, Privacy).
+
+### Step 10 — Enterprise & AI
+- Added `packages/enterprise` (multi-tenant SHA-256 hashed API keys, fail-closed usage metering & idempotent INR paise billing snapshots, `use: 'b2b_api'` licence-gated B2B gateway, and Trust Contract `PREDICTED` guard for AI predictions, 5 unit tests).

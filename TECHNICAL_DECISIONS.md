@@ -101,3 +101,14 @@ Format: decision, why, alternative, consequence. All approved by the Founder on 
   3. **Secure Storage (`packages/mobile/src/secure-storage.ts`)**: Sensitive keys (`etn_session_token`, `etn_push_token`, `etn_device_salt`) require OS keychain/keystore backends (`expo-secure-store`, `ios-keychain`, `android-keystore`); plaintext backends (`AsyncStorage`, `localStorage`, `sessionStorage`, unencrypted `MMKV`) are rejected.
   4. **Consent-Gated Push Notifications (`packages/mobile/src/push.ts`)**: `createPushRegistrationService` requires explicit `pushConsentGranted: true` and valid timestamp before saving a push token, deduplicates subscriptions, strips PII/coordinates via `buildSanitizedPushPayload`, and supports instant `revokePushToken()`.
 - **Consequences**: Expo simulator/device builds, store signing, and live FCM/APNs delivery remain explicitly marked `not run` until mobile dependencies are installed and Apple/Google developer accounts exist.
+
+
+## ADR-027 — Step 10 Enterprise & AI (Tenants, Hashed API Keys, Usage Billing, B2B Licence Gate & PREDICTED Guard)
+
+- **Status**: Accepted (Step 10 — domain core verified locally; NO live B2B endpoints or billing gateway enabled yet)
+- **Decision**:
+  1. **Tenants & API Keys (`packages/enterprise/src/tenants.ts`)**: Multi-tenant API keys use `etn_b2b_` prefix with 24 random bytes, stored ONLY as SHA-256 hashes and verified with `crypto.timingSafeEqual`. Revocation enforces strict tenant ownership (`cross_tenant_access_denied`).
+  2. **Usage Metering & Billing (`packages/enterprise/src/billing.ts`)**: Per-tenant monthly quotas fail closed (`429 monthly_quota_exceeded`). Billing uses integer INR paise arithmetic with idempotent, frozen `InvoiceSnapshot` records (configurable per-tenant rates; no invented commercial pricing).
+  3. **B2B API Licence Gate (`packages/enterprise/src/b2b-gateway.ts`)**: Hard-codes `use: 'b2b_api'` on every provider hub query so display-only or unconfirmed providers (`RAILRADAR_DEVELOPER`, `FLIGHTAWARE_AEROAPI_STANDARD`, `DELHI_OTD_BUS_GTFS_RT`, `LOGISTICS_AIS140_OWNER_CONSENT`, `OPENSKY_BLOCKED`) are never called. Only owned or explicitly B2B-licensed data may be redistributed.
+  4. **AI Predictions (`packages/enterprise/src/predictions.ts`)**: `createPredictionObservation` enforces `label: 'PREDICTED'`, `method: 'model'`, `isLive === false`, and `confidence <= 0.95`, validated through `validateObservation`.
+- **Consequences**: Enterprise B2B auth, quota metering, licence enforcement, and AI prediction invariants are verified offline. Live B2B billing, Postgres persistence for API keys/invoices, and commercial B2B data licences remain `not run` until company registration and written redistribution agreements exist.

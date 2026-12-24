@@ -66,3 +66,8 @@ A security contact will be published before any public launch.
 - Background location blocked at both manifest (`apps/mobile/app.json`) and policy (`assertSingleShotLocation`) layers.
 - Sensitive tokens restricted to `expo-secure-store` / OS Keychain / Android Keystore with strict key allow-list (`ALLOWED_SECURE_KEYS`); `AsyncStorage` and `localStorage` rejected.
 - Push registration requires explicit DPDP consent; `buildSanitizedPushPayload` strips `email`, `otp`, `code`, `totp`, `token`, `secret`, `cookie`, `authorization`, `phone`, `lat`, `lon`, `coord`, `password`.
+
+### Step 10 — Enterprise B2B & AI Controls
+- B2B API keys are generated with `crypto.randomBytes(24)`, stored only as SHA-256 hashes, compared via `crypto.timingSafeEqual`, and scoped strictly to their owning tenant.
+- B2B gateway hard-codes `use: 'b2b_api'` and enforces monthly quotas fail-closed before calling upstream adapters.
+- AI predictions cannot be emitted with any live label (`assertPredictionLabel` + `validateObservation`).

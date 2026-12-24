@@ -70,3 +70,9 @@ Real data providers, worker and queue, NestJS controllers and sign-in routes, da
 - `packages/mobile/src/secure-storage.ts` enforces OS keychain/keystore (`expo-secure-store`) with an explicit key allow-list.
 - `packages/mobile/src/push.ts` enforces DPDP push consent, topic deduplication, payload PII stripping, and instant revocation.
 - `apps/mobile/` is an Expo SDK 52 React Native native UI skeleton (`Home`, `Metro`, `Rail`, `Privacy` tabs) with zero WebView wrappers and background location blocked in `app.json`.
+
+### Step 10 — Enterprise & AI (`packages/enterprise`)
+- `packages/enterprise/src/tenants.ts` manages tenants and SHA-256 hashed, revocable B2B API keys with timing-safe verification and cross-tenant isolation.
+- `packages/enterprise/src/billing.ts` meters per-tenant usage, enforces monthly quotas fail-closed, and produces idempotent frozen INR paise invoice snapshots.
+- `packages/enterprise/src/b2b-gateway.ts` authenticates API keys, checks quotas, and calls the provider hub strictly with `use: 'b2b_api'`.
+- `packages/enterprise/src/predictions.ts` enforces Trust Contract `PREDICTED` / `model` labelling (never live) on all AI/model predictions.

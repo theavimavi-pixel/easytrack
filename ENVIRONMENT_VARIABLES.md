@@ -48,3 +48,6 @@ Never commit secrets. `.env` files are git-ignored. Production secrets come from
 ### Step 9 — Mobile (Expo / Push)
 - No mobile secrets committed to git.
 - Future live push setup (not configured yet): `EXPO_PUBLIC_API_BASE_URL` (public API base URL only — never store server secrets in `EXPO_PUBLIC_*`).
+
+### Step 10 — Enterprise B2B
+- No B2B API keys or tenant secrets are committed to git; keys are generated at runtime and stored only as SHA-256 hashes.

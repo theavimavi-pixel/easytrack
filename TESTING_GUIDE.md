@@ -60,3 +60,6 @@
 ### Step 9 — Mobile Policy, Storage & Push Tests
 - Run `npm test` to execute `packages/mobile/test/mobile.test.ts` (5 unit tests covering no-WebView guard, single-shot location privacy, trust badges, secure storage allow-list, and consent-gated push notifications).
 - Note: `apps/mobile` Expo simulator/device build and live FCM/APNs push delivery are `not run` in this environment.
+
+### Step 10 — Enterprise B2B, Billing & AI Prediction Tests
+- Run `npm test` to execute `packages/enterprise/test/enterprise.test.ts` (5 unit tests covering hashed API keys & tenant isolation, quota metering & idempotent INR invoices, B2B licence gate blocking all display-only/unconfirmed manifests, quota exhaustion before upstream call, and `PREDICTED` label enforcement).
