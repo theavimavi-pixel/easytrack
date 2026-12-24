@@ -1,8 +1,15 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+
+interface RecentSearchItem {
+  label: string;
+  href: string;
+}
+
+const RECENT_SEARCHES_KEY = 'etn_recent_searches_v1';
 
 type TravelVertical =
   | 'flights'
@@ -159,9 +166,41 @@ export function SmartSearchBar() {
   const [dateVal, setDateVal] = useState('');
   const [guestsVal, setGuestsVal] = useState('2');
   const [trackVal, setTrackVal] = useState('');
+  const [recentSearches, setRecentSearches] = useState<RecentSearchItem[]>([]);
 
   const activeMode = VERTICAL_OPTIONS.find((m) => m.id === mode) ?? VERTICAL_OPTIONS[0];
   const isStayMode = Boolean(activeMode.isStay);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(RECENT_SEARCHES_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setRecentSearches(
+          parsed
+            .filter((item): item is RecentSearchItem => Boolean(item && typeof item.label === 'string' && typeof item.href === 'string'))
+            .slice(0, 3),
+        );
+      }
+    } catch {
+      // Ignore unavailable storage in private browsing
+    }
+  }, []);
+
+  function saveRecentSearch(label: string, href: string) {
+    const cleanLabel = label.trim();
+    if (!cleanLabel) return;
+    setRecentSearches((prev) => {
+      const next = [{ label: cleanLabel, href }, ...prev.filter((item) => item.href !== href)].slice(0, 3);
+      try {
+        window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  }
 
   function handleSwap() {
     setFromVal(toVal);
@@ -170,25 +209,31 @@ export function SmartSearchBar() {
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const cleanFrom = fromVal.trim();
+    const cleanTo = toVal.trim();
+    const cleanTrack = trackVal.trim();
 
     if (intent === 'track') {
       if (mode === 'trains') {
-        router.push(trackVal.trim() ? `/rail?q=${encodeURIComponent(trackVal.trim())}` : '/rail');
+        const href = cleanTrack ? `/rail?q=${encodeURIComponent(cleanTrack)}` : '/rail';
+        if (cleanTrack) saveRecentSearch(`Track ${cleanTrack}`, href);
+        router.push(href);
         return;
       }
       if (mode === 'metro') {
         router.push('/metro');
         return;
       }
+      if (cleanTrack) saveRecentSearch(`Live ${cleanTrack}`, '/live');
       router.push('/live');
       return;
     }
 
     if (mode === 'metro') {
-      if (fromVal.trim() && toVal.trim()) {
-        router.push(
-          `/metro/kochi/route?from=${encodeURIComponent(fromVal.trim().toLowerCase())}&to=${encodeURIComponent(toVal.trim().toLowerCase())}`,
-        );
+      if (cleanFrom && cleanTo) {
+        const href = `/metro/kochi/route?from=${encodeURIComponent(cleanFrom.toLowerCase())}&to=${encodeURIComponent(cleanTo.toLowerCase())}`;
+        saveRecentSearch(`${cleanFrom} → ${cleanTo} (Metro)`, href);
+        router.push(href);
       } else {
         router.push('/metro');
       }
@@ -196,8 +241,10 @@ export function SmartSearchBar() {
     }
 
     if (mode === 'trains') {
-      if (fromVal.trim() && toVal.trim()) {
-        router.push(`/rail?from=${encodeURIComponent(fromVal.trim())}&to=${encodeURIComponent(toVal.trim())}`);
+      if (cleanFrom && cleanTo) {
+        const href = `/rail?from=${encodeURIComponent(cleanFrom)}&to=${encodeURIComponent(cleanTo)}`;
+        saveRecentSearch(`${cleanFrom} → ${cleanTo} (Train)`, href);
+        router.push(href);
       } else {
         router.push('/rail');
       }
@@ -206,22 +253,34 @@ export function SmartSearchBar() {
 
     if (mode === 'hotels' || mode === 'vacations' || mode === 'flights' || mode === 'buses') {
       const params = new URLSearchParams();
-      if (fromVal.trim()) params.set('from', fromVal.trim());
-      if (toVal.trim()) params.set('to', toVal.trim());
+      if (cleanFrom) params.set('from', cleanFrom);
+      if (cleanTo) params.set('to', cleanTo);
       if (dateVal.trim()) params.set('date', dateVal.trim());
       if (guestsVal.trim()) params.set('guests', guestsVal.trim());
       const qs = params.toString();
-      router.push(qs ? `/${mode}?${qs}` : `/${mode}`);
+      const href = qs ? `/${mode}?${qs}` : `/${mode}`;
+      if (cleanFrom && cleanTo) {
+        saveRecentSearch(`${cleanFrom} → ${cleanTo} (${activeMode.label})`, href);
+      } else if (cleanTo) {
+        saveRecentSearch(`${cleanTo} (${activeMode.label})`, href);
+      }
+      router.push(href);
       return;
     }
 
     const params = new URLSearchParams();
     params.set('tab', mode === 'trip-planner' ? 'flights' : mode);
-    if (fromVal.trim()) params.set('from', fromVal.trim());
-    if (toVal.trim()) params.set('to', toVal.trim());
+    if (cleanFrom) params.set('from', cleanFrom);
+    if (cleanTo) params.set('to', cleanTo);
     if (dateVal.trim()) params.set('date', dateVal.trim());
     if (guestsVal.trim()) params.set('guests', guestsVal.trim());
-    router.push(`/trip-planner?${params.toString()}`);
+    const href = `/trip-planner?${params.toString()}`;
+    if (cleanFrom && cleanTo) {
+      saveRecentSearch(`${cleanFrom} → ${cleanTo}`, href);
+    } else if (cleanTo) {
+      saveRecentSearch(`${cleanTo} Trip`, href);
+    }
+    router.push(href);
   }
 
   return (
@@ -278,13 +337,25 @@ export function SmartSearchBar() {
             <div className="etn-stay-inputs">
               <div className="etn-input-box etn-input-box--wide">
                 <span className="etn-input-label">Destination</span>
-                <input
-                  type="text"
-                  value={toVal}
-                  onChange={(e) => setToVal(e.target.value)}
-                  placeholder={activeMode.toPlaceholder}
-                  aria-label="Destination city"
-                />
+                <div className="etn-input-field-row">
+                  <input
+                    type="text"
+                    value={toVal}
+                    onChange={(e) => setToVal(e.target.value)}
+                    placeholder={activeMode.toPlaceholder}
+                    aria-label="Destination city"
+                  />
+                  {toVal && (
+                    <button
+                      type="button"
+                      className="etn-input-clear"
+                      onClick={() => setToVal('')}
+                      aria-label="Clear destination"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="etn-input-box">
@@ -321,13 +392,25 @@ export function SmartSearchBar() {
             <div className="etn-route-inputs">
               <div className="etn-input-box">
                 <span className="etn-input-label">From</span>
-                <input
-                  type="text"
-                  value={fromVal}
-                  onChange={(e) => setFromVal(e.target.value)}
-                  placeholder={activeMode.fromPlaceholder}
-                  aria-label="Origin"
-                />
+                <div className="etn-input-field-row">
+                  <input
+                    type="text"
+                    value={fromVal}
+                    onChange={(e) => setFromVal(e.target.value)}
+                    placeholder={activeMode.fromPlaceholder}
+                    aria-label="Origin"
+                  />
+                  {fromVal && (
+                    <button
+                      type="button"
+                      className="etn-input-clear"
+                      onClick={() => setFromVal('')}
+                      aria-label="Clear origin"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               </div>
 
               <button
@@ -342,13 +425,25 @@ export function SmartSearchBar() {
 
               <div className="etn-input-box">
                 <span className="etn-input-label">To</span>
-                <input
-                  type="text"
-                  value={toVal}
-                  onChange={(e) => setToVal(e.target.value)}
-                  placeholder={activeMode.toPlaceholder}
-                  aria-label="Destination"
-                />
+                <div className="etn-input-field-row">
+                  <input
+                    type="text"
+                    value={toVal}
+                    onChange={(e) => setToVal(e.target.value)}
+                    placeholder={activeMode.toPlaceholder}
+                    aria-label="Destination"
+                  />
+                  {toVal && (
+                    <button
+                      type="button"
+                      className="etn-input-clear"
+                      onClick={() => setToVal('')}
+                      aria-label="Clear destination"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               </div>
 
               <button type="submit" className="etn-csearch-cta">
@@ -360,13 +455,25 @@ export function SmartSearchBar() {
           <div className="etn-track-inputs">
             <div className="etn-input-box etn-input-box--wide">
               <span className="etn-input-label">Train, Flight, Bus or Metro Corridor</span>
-              <input
-                type="search"
-                value={trackVal}
-                onChange={(e) => setTrackVal(e.target.value)}
-                placeholder={activeMode.trackPlaceholder}
-                aria-label="Track by number or name"
-              />
+              <div className="etn-input-field-row">
+                <input
+                  type="search"
+                  value={trackVal}
+                  onChange={(e) => setTrackVal(e.target.value)}
+                  placeholder={activeMode.trackPlaceholder}
+                  aria-label="Track by number or name"
+                />
+                {trackVal && (
+                  <button
+                    type="button"
+                    className="etn-input-clear"
+                    onClick={() => setTrackVal('')}
+                    aria-label="Clear tracking query"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
             </div>
             <button type="submit" className="etn-csearch-cta">
               Track Live
@@ -376,7 +483,12 @@ export function SmartSearchBar() {
       </form>
 
       <div className="etn-popular-row">
-        <span className="etn-popular-lbl">Quick Start:</span>
+        <span className="etn-popular-lbl">{recentSearches.length > 0 ? 'Recent & Quick:' : 'Quick Start:'}</span>
+        {recentSearches.map((item) => (
+          <Link key={item.href} href={item.href} className="etn-popular-chip etn-recent-chip">
+            ↺ {item.label}
+          </Link>
+        ))}
         <Link href="/trip-planner?from=Delhi&to=Goa&tab=flights" className="etn-popular-chip">
           Delhi → Goa Trip &amp; Hotels
         </Link>

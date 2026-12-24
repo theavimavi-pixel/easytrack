@@ -1429,6 +1429,7 @@ img, svg, canvas, video {
   border-radius: 999px;
   cursor: pointer;
   min-height: 38px;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
 .etn-cmode-tab:hover {
@@ -1436,7 +1437,14 @@ img, svg, canvas, video {
   color: #0f172a;
 }
 
-.etn-cmode-tab--active {
+.etn-cmode-tab:active {
+  transform: scale(0.97);
+}
+
+.etn-cmode-tab--active,
+.etn-cmode-tab--active:hover,
+.etn-cmode-tab--active:focus,
+.etn-cmode-tab--active:active {
   background: #0f172a;
   color: #ffffff;
   border-color: #0f172a;
@@ -1519,6 +1527,18 @@ img, svg, canvas, video {
   margin-bottom: 0.15rem;
 }
 
+.etn-input-field-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.etn-input-box input,
+.etn-input-box select {
+  color-scheme: light;
+}
+
 .etn-input-box input {
   border: 0;
   outline: none;
@@ -1527,6 +1547,40 @@ img, svg, canvas, video {
   font-weight: 600;
   color: #0f172a;
   width: 100%;
+  min-width: 0;
+}
+
+.etn-input-box input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.78;
+  cursor: pointer;
+  filter: none;
+}
+
+.etn-input-clear {
+  appearance: none;
+  border: 0;
+  background: #e2e8f0;
+  color: #334155;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  font-size: 1rem;
+  line-height: 1;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.etn-input-clear:hover {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+.etn-input-clear:active {
+  transform: scale(0.92);
 }
 
 .etn-swap-btn {
@@ -1595,6 +1649,12 @@ img, svg, canvas, video {
 .etn-popular-chip:hover {
   border-color: #0d9488;
   background: #f0fdfa;
+}
+
+.etn-recent-chip {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: #0f766e;
 }
 
 .etn-trust-strip {
@@ -2486,18 +2546,59 @@ img, svg, canvas, video {
   cursor: pointer;
 }
 
+.etn-mmenu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
 .etn-mmenu-drawer {
   position: fixed;
   left: 0;
   right: 0;
   top: 60px;
-  bottom: 0;
-  z-index: 65;
-  background: rgba(255, 255, 255, 0.98);
+  z-index: 90;
+  background: rgba(255, 255, 255, 0.99);
   backdrop-filter: saturate(180%) blur(18px);
   -webkit-backdrop-filter: saturate(180%) blur(18px);
-  padding: 0.9rem;
+  padding: 0.85rem 0.9rem 1.25rem;
+  border-bottom: 1px solid #e5e7eb;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
+  max-height: calc(100vh - 60px);
   overflow-y: auto;
+}
+
+.etn-mmenu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 480px;
+  margin: 0 auto 0.7rem;
+}
+
+.etn-mmenu-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6e6e73;
+}
+
+.etn-mmenu-close {
+  appearance: none;
+  border: 0;
+  background: #f5f5f7;
+  color: #0d9488;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
 }
 
 .etn-mmenu-grid {
@@ -2741,6 +2842,10 @@ img, svg, canvas, video {
     border-radius: 11px;
   }
 
+  .etn-route-inputs .etn-input-box {
+    padding-right: 2.95rem;
+  }
+
   .etn-input-label {
     font-size: 0.64rem;
     margin-bottom: 0;
@@ -2806,11 +2911,28 @@ img, svg, canvas, video {
 
   .etn-section-head {
     margin-bottom: 0.55rem;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .etn-section-head a {
+    white-space: nowrap;
+    font-size: 0.82rem;
+    flex-shrink: 0;
   }
 
   .etn-section-title {
-    font-size: 1.08rem;
-    margin-bottom: 0.1rem;
+    font-size: 1rem;
+    margin-bottom: 0;
+  }
+
+  .etn-csearch-cta:active,
+  .etn-swap-btn:active,
+  .etn-mmenu-tile:active,
+  .etn-mobile-nav-item:active {
+    transform: scale(0.97);
   }
 
   .etn-section-sub {
