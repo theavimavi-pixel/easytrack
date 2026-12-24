@@ -80,3 +80,13 @@ Format: decision, why, alternative, consequence. All approved by the Founder on 
   2. **Buses (`packages/buses`)**: Add `DELHI_OTD_BUS_GTFS_RT` manifest (`OPERATOR_REPORTED`, `monthlyCap: 30_000`, `display_own_app` only) and HTTPS GTFS-Realtime JSON vehicle position adapter.
   3. **Logistics (`packages/logistics`)**: Add `LOGISTICS_AIS140_OWNER_CONSENT` manifest (`VERIFIED_LIVE_GPS`, `monthlyCap: 10_000`, `display_own_app` only). `createAis140Adapter` enforces `hasActiveOwnerConsent(consent)` before any outbound request (DPDP Act); missing or revoked consent fails closed.
 - **Consequences**: All three modules are contract-tested and licence-gated on recorded fixtures without live vendor keys.
+
+
+## ADR-025 — Step 8 Booking & Payments Core (ONDC Policy Guard, Razorpay HMAC-SHA256, Idempotency & Append-Only Ledger)
+
+- **Status**: Accepted (Step 8 — pure domain core verified locally; NO live payments enabled)
+- **Decision**:
+  1. **Regulatory Policy Guards (`packages/booking/src/policy.ts`)**: Metro ticket booking as an ONDC buyer app requires `companyRegistered: true` and `ondcParticipantApproved: true`. IRCTC railway booking is hard-blocked unless `irctcAuthorisedPartner: true`.
+  2. **Razorpay Server-Side Verification (`packages/booking/src/razorpay.ts`)**: Verify payment and webhook signatures with HMAC-SHA256 and `crypto.timingSafeEqual`. Server always uses `verifiedFarePaise` rather than client-sent amounts.
+  3. **Idempotency & Append-Only Ledger (`packages/booking/src/ledger.ts`)**: Every order requires an `idempotencyKey` (same key + same payload replays safely; conflicting payload throws). Every webhook event is deduplicated by `eventId`, validates exact `amountPaise`, and records frozen INR double-entry ledger entries.
+- **Consequences**: Booking logic is fully tested offline with zero live payment calls or secrets; enabling live checkout remains blocked until company registration, ONDC approval, and Razorpay production KYC are complete.

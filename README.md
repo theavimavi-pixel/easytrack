@@ -60,3 +60,8 @@ To continue with another AI assistant, see GEMINI_BUILD_PROMPT.md.
 - `packages/flights/`: FlightAware AeroAPI Standard adapter (hard monthly cap, `OFFICIAL_API`, `display_own_app` only; OpenSky blocked).
 - `packages/buses/`: Delhi Open Transit Data GTFS-RT adapter (`OPERATOR_REPORTED`, `display_own_app` only).
 - `packages/logistics/`: AIS-140 adapter (`VERIFIED_LIVE_GPS`) enforcing explicit, unrevoked owner consent before polling.
+
+
+## Step 8 — Booking & Payments Core (No Live Payments Enabled)
+
+- `packages/booking/`: ONDC metro buyer-app policy guard, IRCTC authorised-partner block, Razorpay timing-safe HMAC-SHA256 payment/webhook verification, idempotent order manager, and frozen append-only INR double-entry ledger.

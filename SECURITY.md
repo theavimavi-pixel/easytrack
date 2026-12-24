@@ -53,3 +53,10 @@ A security contact will be published before any public launch.
 - **FlightAware Hard Monthly Cap**: Enforced in `packages/providers` via `FLIGHTAWARE_AEROAPI_STANDARD.limits.monthlyCap`.
 - **AIS-140 Owner Consent (DPDP Act)**: `createAis140Adapter` throws `owner_consent_required` before any network call if consent is missing, not granted, or revoked.
 - **HTTPS-Only Adapters**: FlightAware, Delhi OTD, and AIS-140 adapters refuse non-HTTPS URLs at construction time.
+
+
+## Step 8 — Payment Verification & Ledger Security
+
+- **Timing-Safe Signatures**: `packages/booking/src/razorpay.ts` uses `crypto.timingSafeEqual` for HMAC-SHA256 payment and webhook verification.
+- **Amount & Replay Protection**: Webhooks must match server-stored `order.amountPaise` exactly and are deduplicated by `eventId`.
+- **Policy Fail-Closed**: ONDC metro checkout refuses unregistered companies, and IRCTC booking refuses non-authorised callers.

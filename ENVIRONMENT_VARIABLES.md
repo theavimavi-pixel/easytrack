@@ -38,3 +38,9 @@ Never commit secrets. `.env` files are git-ignored. Production secrets come from
 - `FLIGHTAWARE_API_KEY`: Commercial FlightAware AeroAPI Standard key (hard monthly cap in manifest).
 - `DELHI_OTD_API_KEY`: Registered Delhi Open Transit Data API key.
 - `AIS140_API_KEY` / `AIS140_BASE_URL`: Owner-consented AIS-140 telematics API (HTTPS required).
+
+
+## Step 8 — Booking & Payments (Future Live Enablement Only)
+
+- `RAZORPAY_KEY_SECRET`: Server-side HMAC secret for payment signature verification (never commit to git).
+- `RAZORPAY_WEBHOOK_SECRET`: Server-side HMAC secret for signed Razorpay webhooks (never commit to git).

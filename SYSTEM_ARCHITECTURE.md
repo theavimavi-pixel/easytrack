@@ -57,3 +57,10 @@ Real data providers, worker and queue, NestJS controllers and sign-in routes, da
 - **`packages/flights`**: FlightAware AeroAPI Standard adapter (`OFFICIAL_API`, hard monthly cap, `display_own_app` only). OpenSky remains blocked (`monthlyCap: 0`).
 - **`packages/buses`**: Delhi Open Transit Data GTFS-Realtime adapter (`OPERATOR_REPORTED`, `display_own_app` only).
 - **`packages/logistics`**: AIS-140 telematics adapter (`VERIFIED_LIVE_GPS`) with mandatory explicit, unrevoked owner-consent check (`hasActiveOwnerConsent`) before every request.
+
+
+## Step 8 — Booking & Payments Core (`packages/booking`)
+
+- `policy.ts`: ONDC metro buyer-app gating (`companyRegistered`, `ondcParticipantApproved`) and IRCTC authorised-partner hard block.
+- `razorpay.ts`: Constant-time HMAC-SHA256 payment and webhook signature verification.
+- `ledger.ts`: Idempotent order creation, webhook `eventId` replay protection, amount mismatch check, and frozen append-only INR double-entry ledger. No live payment credentials or HTTP checkout endpoints are enabled yet.

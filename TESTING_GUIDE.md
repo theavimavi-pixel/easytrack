@@ -51,3 +51,8 @@
 - `packages/flights/test/flights.test.ts` (2 tests): HTTPS guard, OpenSky blocked, B2B/`store_history` refused, hard monthly cap enforced.
 - `packages/buses/test/buses.test.ts` (1 test): HTTPS guard, B2B refused, `OPERATOR_REPORTED` manifest label verified.
 - `packages/logistics/test/logistics.test.ts` (1 test): missing/revoked owner consent refused before HTTP call; active consent yields `VERIFIED_LIVE_GPS`.
+
+
+## Step 8 — Booking & Payments Tests
+
+- `packages/booking/test/booking.test.ts` (4 tests): ONDC company/approval gate and IRCTC hard block, order idempotency & conflict refusal, Razorpay timing-safe signature verification, signed webhook replay/amount-mismatch protection, and zero-sum append-only INR ledger balance check.
