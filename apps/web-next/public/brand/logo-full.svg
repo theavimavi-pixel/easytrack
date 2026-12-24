@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 58" width="264" height="58" role="img" aria-label="EasyTrackNow — Anytime, Anywhere">
   <defs>
-    <linearGradient id="etnLightT" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F766E"/>
-      <stop offset="100%" stop-color="#0D9488"/>
+    <linearGradient id="etnCrimsonPin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#BE123C"/>
     </linearGradient>
   </defs>
   <g transform="translate(0,1) scale(0.54)">
     <g transform="translate(60,60) rotate(-20) translate(-60,-60)">
       <path d="M 42 36 L 22 36 C 17.5 36 14 39.5 14 44 L 14 52 A 8 8 0 0 1 14 68 L 14 76 C 14 80.5 17.5 84 22 84 L 98 84 C 102.5 84 106 80.5 106 76 L 106 68 A 8 8 0 0 1 106 52 L 106 44 C 106 39.5 102.5 36 98 36 L 78 36"
-            fill="none" stroke="url(#etnLightT)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <line x1="35" y1="39" x2="35" y2="81" stroke="url(#etnLightT)" stroke-width="4" stroke-dasharray="5.5 6" stroke-linecap="round"/>
-      <path d="M 27 61 C 36 53, 44 54, 52 63" fill="none" stroke="#0F766E" stroke-width="4" stroke-linecap="round"/>
-      <path d="M 65 65 C 74 64, 79 53, 86 49" fill="none" stroke="#0D9488" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="58" cy="65" r="4.8" fill="#0F766E"/>
-      <circle cx="91" cy="47" r="4.8" fill="#0D9488"/>
+            fill="none" stroke="#1D1D1F" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="35" y1="39" x2="35" y2="81" stroke="#CBD5E1" stroke-width="4" stroke-dasharray="5.5 6" stroke-linecap="round"/>
+      <path d="M 27 61 C 36 53, 44 54, 52 63" fill="none" stroke="#E11D48" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M 65 65 C 74 64, 79 53, 86 49" fill="none" stroke="#0D9488" stroke-width="4.2" stroke-linecap="round"/>
+      <circle cx="58" cy="65" r="5" fill="#E11D48"/>
+      <circle cx="91" cy="47" r="5" fill="#0D9488"/>
     </g>
     <path d="M 59 10 C 46.5 10 37 19.6 37 31.8 C 37 46.5 55.2 61.5 58.1 63.8 C 58.6 64.2 59.4 64.2 59.9 63.8 C 62.8 61.5 81 46.5 81 31.8 C 81 19.6 71.5 10 59 10 Z"
-          fill="#0D9488" stroke="#0F172A" stroke-width="4.8" stroke-linejoin="round"/>
-    <circle cx="59" cy="31.5" r="9.4" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.6"/>
+          fill="url(#etnCrimsonPin)" stroke="#1D1D1F" stroke-width="4.5" stroke-linejoin="round"/>
+    <circle cx="59" cy="31.5" r="9.4" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="3.4"/>
   </g>
   <text x="68" y="33" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="27" letter-spacing="-0.8">
-    <tspan font-weight="500" fill="#1D1D1F">Easy</tspan><tspan font-weight="800" fill="#1D1D1F">Track</tspan><tspan font-weight="700" fill="#0D9488">Now</tspan>
+    <tspan font-weight="500" fill="#1D1D1F">Easy</tspan><tspan font-weight="800" fill="#1D1D1F">Track</tspan><tspan font-weight="800" fill="#E11D48">Now</tspan>
   </text>
   <text x="69" y="49" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.3" fill="#6E6E73">ANYTIME · ANYWHERE</text>
 </svg>
