@@ -36,3 +36,9 @@ Real data providers, worker and queue, NestJS controllers and sign-in routes, da
 - **`apps/api-nest` (NestJS 11 on Fastify 5)**: Thin HTTP controller layer delegating directly to existing pure functions (`createLatestStore`, `viewOf`, `handleMetro`, `accounts.handle`, `accounts.requireAdmin`). Enforces identical CSP, `Permissions-Policy`, `nosniff`, `no-store`, and 2 KB body limit.
 - **`apps/web-next` (Next.js App Router + TypeScript)**: Shares `packages/ui/src/tokens.css` and `packages/ui/src/components.css`. Server-renders `/metro`, `/metro/[network]/[station]`, and `/metro/[network]/route` on demand while preserving the Trust Contract and unverified-fare withholding policy.
 - **MapLibre GL + PMTiles (`packages/ui/src/map-config.ts`, `apps/web-next/app/components/MetroMap.tsx`)**: Enforces commercial HTTPS vector style URLs or self-hosted `.pmtiles` archives with mandatory `© OpenStreetMap contributors` attribution; refuses community OpenStreetMap tile servers and falls back cleanly when unconfigured.
+
+
+## Step 5 — Railways Module (`packages/rail`, `/v1/rail/*`, `/rail`)
+
+- **`packages/rail`**: Domain model with timetable licence guard (`validateTimetableCatalogue`), dev fixture timetable (`FIXTURE_RAIL_CATALOGUE`, `verification: 'unverified'`), search by train number/name/station (`searchTrains`), trains between stations (`trainsBetweenStations`), RailRadar HTTPS adapter (`createRailRadarAdapter`, blocking PNR/seat/availability/fare endpoints), and watched-train shared-cache service (`createWatchedRailService`).
+- **HTTP & SSR UI**: `/v1/rail/trains`, `/v1/rail/between`, `/v1/rail/status` wired in both `apps/api` and `apps/api-nest`; SSR search & trust-labelled running-status page at `apps/web-next/app/rail/page.tsx` with `bookingAvailable: false`.

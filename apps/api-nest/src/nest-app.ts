@@ -9,9 +9,12 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { createLatestStore, viewOf } from '../../../packages/contracts/src/trust.ts';
 import type { Mode, Observation } from '../../../packages/contracts/src/trust.ts';
 import { KOCHI, KOCHI_FARES } from '../../../packages/metro/data/kochi.ts';
+import { FIXTURE_RAIL_CATALOGUE } from '../../../packages/rail/data/fixture-timetable.ts';
 import type { Hub } from '../../../packages/providers/src/hub.ts';
 import { handleMetro } from '../../api/src/metro-api.ts';
 import type { MetroCatalogue } from '../../api/src/metro-api.ts';
+import { handleRail } from '../../api/src/rail-api.ts';
+import type { RailApiDeps } from '../../api/src/rail-api.ts';
 import type { Accounts } from '../../api/src/accounts.ts';
 
 export const ETN_DEPS = Symbol('ETN_DEPS');
@@ -29,6 +32,7 @@ export interface NestApiOptions {
   limits?: Record<Mode, number>;
   streamEveryMs?: number;
   metro?: MetroCatalogue;
+  rail?: RailApiDeps;
   hub?: Hub;
   accounts?: Accounts;
 }
@@ -36,6 +40,7 @@ export interface NestApiOptions {
 interface InternalDeps {
   now: () => number;
   metro: MetroCatalogue;
+  rail: RailApiDeps;
   hub?: Hub;
   accounts?: Accounts;
   streamEveryMs: number;
@@ -122,6 +127,14 @@ class ApiController {
     sendJson(reply, result.status, result.body);
   }
 
+  @Get('rail/*')
+  async rail(@Req() req: FastifyRequest, @Res() reply: FastifyReply): Promise<void> {
+    const parsed = new URL(req.url, 'http://localhost');
+    const result = await handleRail(parsed.pathname, parsed.searchParams, this.deps.rail);
+    if (!result) return sendJson(reply, 404, { error: 'not_found' });
+    sendJson(reply, result.status, result.body);
+  }
+
   @All('auth/*')
   async auth(@Req() req: FastifyRequest, @Res() reply: FastifyReply): Promise<void> {
     if (!this.deps.accounts) return sendJson(reply, 404, { error: 'not_found' });
@@ -146,6 +159,7 @@ export async function createNestApi(opts: NestApiOptions = {}) {
   const now = opts.now ?? Date.now;
   const store = createLatestStore();
   const metro: MetroCatalogue = opts.metro ?? { networks: [KOCHI], fareTables: [KOCHI_FARES] };
+  const rail: RailApiDeps = opts.rail ?? { catalogue: FIXTURE_RAIL_CATALOGUE };
 
   const entities = () =>
     store.all().map((o) => {
@@ -169,6 +183,7 @@ export async function createNestApi(opts: NestApiOptions = {}) {
   const deps: InternalDeps = {
     now,
     metro,
+    rail,
     hub: opts.hub,
     accounts: opts.accounts,
     streamEveryMs: opts.streamEveryMs ?? 1000,
@@ -184,8 +199,6 @@ export async function createNestApi(opts: NestApiOptions = {}) {
   const adapter = new FastifyAdapter({ bodyLimit: 2048, requestTimeout: 15_000 });
   const fastify = adapter.getInstance();
 
-  // Apply security headers to every response and delegate /v1/auth/* before Fastify parses body
-  // so accounts.handle() preserves exact 415/413/400 semantics.
   fastify.addHook('onRequest', async (req, reply) => {
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
       reply.header(k, v);

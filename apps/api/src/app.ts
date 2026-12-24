@@ -8,10 +8,21 @@ import type { Mode, Observation } from '../../../packages/contracts/src/trust.ts
 import { handleMetro } from './metro-api.ts';
 import type { MetroCatalogue } from './metro-api.ts';
 import { KOCHI, KOCHI_FARES } from '../../../packages/metro/data/kochi.ts';
+import { handleRail } from './rail-api.ts';
+import type { RailApiDeps } from './rail-api.ts';
+import { FIXTURE_RAIL_CATALOGUE } from '../../../packages/rail/data/fixture-timetable.ts';
 import type { Hub } from '../../../packages/providers/src/hub.ts';
 import type { Accounts } from './accounts.ts';
 
-export interface AppOptions { now?: () => number; limits?: Record<Mode, number>; streamEveryMs?: number; metro?: MetroCatalogue; hub?: Hub; accounts?: Accounts }
+export interface AppOptions {
+  now?: () => number;
+  limits?: Record<Mode, number>;
+  streamEveryMs?: number;
+  metro?: MetroCatalogue;
+  rail?: RailApiDeps;
+  hub?: Hub;
+  accounts?: Accounts;
+}
 
 const HTML = 'text/html; charset=utf-8', JS = 'text/javascript; charset=utf-8', CSS = 'text/css; charset=utf-8';
 // Fixed whitelist (paths relative to this file). No user-controlled file path is ever read.
@@ -44,6 +55,7 @@ export function createApp(opts: AppOptions = {}) {
   const now = opts.now ?? Date.now;
   const store = createLatestStore();
   const metro: MetroCatalogue = opts.metro ?? { networks: [KOCHI], fareTables: [KOCHI_FARES] };
+  const rail: RailApiDeps = opts.rail ?? { catalogue: FIXTURE_RAIL_CATALOGUE };
 
   const entities = () => store.all().map((o) => {
     const v = viewOf(o, now(), opts.limits);
@@ -61,7 +73,8 @@ export function createApp(opts: AppOptions = {}) {
   };
 
   const route = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+    const parsedUrl = new URL(req.url ?? '/', 'http://localhost');
+    const path = parsedUrl.pathname;
     if (opts.accounts && (await opts.accounts.handle(req, res, path))) return;
     if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
     if (path === '/v1/health') {
@@ -77,7 +90,11 @@ export function createApp(opts: AppOptions = {}) {
     }
     if (path === '/v1/entities') return json(res, 200, { asOf: now(), entities: entities() });
     if (path.startsWith('/v1/metro/')) {
-      const r = handleMetro(path, new URL(req.url ?? '/', 'http://localhost').searchParams, metro, new Date(now()).toISOString().slice(0, 10));
+      const r = handleMetro(path, parsedUrl.searchParams, metro, new Date(now()).toISOString().slice(0, 10));
+      if (r) return json(res, r.status, r.body);
+    }
+    if (path.startsWith('/v1/rail/')) {
+      const r = await handleRail(path, parsedUrl.searchParams, rail);
       if (r) return json(res, r.status, r.body);
     }
     if (path === '/v1/stream') {

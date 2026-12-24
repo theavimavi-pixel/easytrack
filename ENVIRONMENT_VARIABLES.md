@@ -18,3 +18,9 @@ Never commit secrets. `.env` files are git-ignored. Production secrets come from
 
 - `NEXT_PUBLIC_MAP_STYLE_URL` (optional): Commercial HTTPS MapLibre vector style JSON URL (e.g., from a licensed commercial vector-tile provider). Community OpenStreetMap tile servers are refused at runtime.
 - `NEXT_PUBLIC_PMTILES_URL` (optional): Self-hosted HTTPS or relative `.pmtiles` archive URL (e.g., `https://tiles.example.com/india.pmtiles` or `/tiles/india.pmtiles`). Takes precedence over `NEXT_PUBLIC_MAP_STYLE_URL` when set. If neither is configured, the map renders a clean schematic fallback with `© OpenStreetMap contributors` attribution.
+
+
+## Step 5 — Railways (RailRadar)
+
+- `RAILRADAR_API_KEY` (optional until Developer plan purchased): API key for RailRadar Developer plan (`display_own_app` only, 30,000 req/month cap). Never commit to git.
+- `RAILRADAR_BASE_URL` (optional, default `https://api.railradar.in`): Must be HTTPS.

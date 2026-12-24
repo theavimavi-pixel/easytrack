@@ -33,3 +33,9 @@ A security contact will be published before any public launch.
 - **NestJS on Fastify (`apps/api-nest`)**: Applies the exact `Content-Security-Policy`, `Permissions-Policy`, `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, and `bodyLimit: 2048` on every request via a Fastify `onRequest` hook, and delegates `/v1/auth/*` raw streams directly to `accounts.handle()` so cross-site refusal (`Origin` / `Sec-Fetch-Site`), 415/413/400 checks, and admin TOTP MFA gating remain identical.
 - **Next.js (`apps/web-next`)**: Configures `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=()` globally in `next.config.ts`.
 - **Map Tile Policy (`packages/ui/src/map-config.ts`)**: Hard-blocks OpenStreetMap community tile servers (`tile.openstreetmap.org`, `a/b/c.tile.openstreetmap.org`, `tile.osm.org`, `tile.openstreetmap.fr`, `tile.opentopomap.org`) and non-HTTPS URLs, and enforces `© OpenStreetMap contributors` attribution.
+
+
+## Step 5 — Railway Licence & Endpoint Hardening
+
+- **Blocked RailRadar Endpoints**: `validateRailRadarPath` in `packages/rail/src/railradar-adapter.ts` rejects `/pnr`, `/seat`, `/seats`, `/availability`, `/fare`, and `/fares` paths and enforces HTTPS base URLs.
+- **Display-Only Licence Gate**: `b2b_api` and `store_history` requests bypass the display cache and are blocked by `packages/providers` before any outbound RailRadar HTTP request is made.

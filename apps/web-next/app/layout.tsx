@@ -17,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               EasyTrackNow
             </Link>
             <Link href="/metro">Metro</Link>
+            <Link href="/rail">Rail</Link>
             <Link href="/live">Live</Link>
             <Link href="/status">Status</Link>
             <Link href="/account">Account</Link>

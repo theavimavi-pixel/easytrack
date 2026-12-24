@@ -39,3 +39,9 @@ To continue with another AI assistant, see GEMINI_BUILD_PROMPT.md.
 
 - `apps/api-nest/`: NestJS 11 + Fastify 5 adapter wrapping the existing pure API, metro, provider, and account functions with identical security headers and 2 KB body limits.
 - `apps/web-next/`: Next.js App Router TypeScript frontend sharing `packages/ui` design tokens, with server-rendered station (`/metro/[network]/[station]`) and route (`/metro/[network]/route`) pages and MapLibre GL + PMTiles map (`packages/ui/src/map-config.ts`).
+
+
+## Step 5 — Railways (Fixture-Verified, Licence-Gated, No Booking)
+
+- `packages/rail/`: Train search (number, name, station), trains between stations, watched-train shared-cache poller, and RailRadar adapter (`THIRD_PARTY_CROWDSOURCED`, display-only, PNR/seat/fare endpoints blocked).
+- `/v1/rail/trains`, `/v1/rail/between`, `/v1/rail/status` in both `apps/api` and `apps/api-nest`, plus SSR `/rail` page in `apps/web-next`.

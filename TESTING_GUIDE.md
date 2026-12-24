@@ -31,3 +31,9 @@
   `cd apps/api-nest && npm install && npm run build && npm test` (verifies `/v1/health`, `/v1/entities`, `/v1/metro/*`, security headers, 405/404, sign-in, cross-site refusal, 2 KB body limit, admin TOTP MFA, and DPDP export/delete).
 - **Next.js App Router Production Build**:
   `cd apps/web-next && npm install && npm run build` (verifies TypeScript + webpack build and on-demand SSR for `/metro`, `/metro/[network]/[station]`, and `/metro/[network]/route`).
+
+
+## Step 5 — Railways Contract & Licence-Gate Tests
+
+- `packages/rail/test/rail.test.ts` (5 tests): timetable licence guard, search by number/name/station, trains between stations, blocked RailRadar PNR/seat/availability/fare endpoints & HTTPS enforcement, B2B/`store_history` licence-gate refusal, watched-train shared cache, and staleness/unavailability downgrade.
+- `apps/api/test/rail-api.test.ts` (1 test): end-to-end HTTP `/v1/rail/trains`, `/v1/rail/between`, `/v1/rail/status` (display vs. B2B refusal), and 405 on POST.
