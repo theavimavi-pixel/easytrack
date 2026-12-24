@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import './globals.css';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
+import { MobileBottomNav } from './components/MobileBottomNav';
 
 export const viewport: Viewport = {
   themeColor: '#0f172a',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export const metadata: Metadata = {
@@ -99,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
 
+        <MobileBottomNav />
         <PwaInstallBanner />
       </body>
     </html>
