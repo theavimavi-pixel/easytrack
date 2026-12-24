@@ -189,6 +189,17 @@ export function SmartSearchBar() {
       return;
     }
 
+    if (mode === 'hotels' || mode === 'vacations') {
+      const params = new URLSearchParams();
+      if (fromVal.trim()) params.set('from', fromVal.trim());
+      if (toVal.trim()) params.set('to', toVal.trim());
+      if (dateVal.trim()) params.set('date', dateVal.trim());
+      if (guestsVal.trim()) params.set('guests', guestsVal.trim());
+      const qs = params.toString();
+      router.push(qs ? `/${mode}?${qs}` : `/${mode}`);
+      return;
+    }
+
     const params = new URLSearchParams();
     params.set('tab', mode === 'trip-planner' ? 'flights' : mode);
     if (fromVal.trim()) params.set('from', fromVal.trim());

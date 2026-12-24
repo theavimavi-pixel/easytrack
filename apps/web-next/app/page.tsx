@@ -12,7 +12,7 @@ const TRAVEL_MODES = [
     cta: 'Start Planning →',
   },
   {
-    href: '/trip-planner?tab=hotels',
+    href: '/hotels',
     cls: 'etn-mode-card--flight',
     badge: 'Partner Booking',
     badgeCls: 'etn-pill--live',
@@ -21,7 +21,7 @@ const TRAVEL_MODES = [
     cta: 'Browse Hotels →',
   },
   {
-    href: '/trip-planner?tab=vacations',
+    href: '/vacations',
     cls: 'etn-mode-card--bus',
     badge: 'Partner Booking',
     badgeCls: 'etn-pill--live',

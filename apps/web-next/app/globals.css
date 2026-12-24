@@ -2167,3 +2167,110 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================================
+   Track 1 Step 2 — Hotels & Vacations Destination Cards
+   ===================================================================== */
+
+.etn-hero--hotels {
+  background: linear-gradient(135deg, #0b162c 0%, #172554 55%, #0f766e 100%);
+}
+
+.etn-hero--vacations {
+  background: linear-gradient(135deg, #0b162c 0%, #1e3a5f 55%, #0d9488 100%);
+}
+
+.etn-partner-grid--spaced {
+  margin-top: 1.15rem;
+}
+
+.etn-dest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.etn-dest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.2rem 1.3rem;
+}
+
+.etn-dest-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.etn-dest-region {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #0f766e;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.etn-dest-cat {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.etn-dest-card h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: #0f172a;
+}
+
+.etn-dest-highlights {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.etn-dest-meta {
+  font-size: 0.8rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.etn-dest-meta strong {
+  color: #0f172a;
+}
+
+.etn-dest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
+}
+
+.etn-btn-sm--saved {
+  background: #f0fdfa;
+  border-color: #2dd4bf;
+  color: #0f766e;
+}
+
+.etn-btn-sm--link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.etn-btn-sm--link:hover {
+  background: #0d9488;
+  border-color: #0d9488;
+}
