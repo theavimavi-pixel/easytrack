@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "EasyTrackNow",
+    "slug": "easytracknow",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.easytracknow.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Used once when you tap Find Nearby Station. Never sent to our servers or tracked in the background."
+      }
+    },
+    "android": {
+      "package": "in.easytracknow.mobile",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-notifications"
+    ]
+  }
+}

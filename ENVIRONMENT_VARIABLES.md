@@ -44,3 +44,7 @@ Never commit secrets. `.env` files are git-ignored. Production secrets come from
 
 - `RAZORPAY_KEY_SECRET`: Server-side HMAC secret for payment signature verification (never commit to git).
 - `RAZORPAY_WEBHOOK_SECRET`: Server-side HMAC secret for signed Razorpay webhooks (never commit to git).
+
+### Step 9 — Mobile (Expo / Push)
+- No mobile secrets committed to git.
+- Future live push setup (not configured yet): `EXPO_PUBLIC_API_BASE_URL` (public API base URL only — never store server secrets in `EXPO_PUBLIC_*`).

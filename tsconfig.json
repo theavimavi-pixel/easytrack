@@ -6,5 +6,5 @@
     "verbatimModuleSyntax": true, "types": ["node"]
   },
   "include": ["packages/**/*.ts", "apps/**/*.ts", "db/**/*.ts"],
-  "exclude": ["node_modules", "apps/api-nest/**", "apps/web-next/**"]
+  "exclude": ["node_modules", "apps/api-nest/**", "apps/web-next/**", "apps/mobile/**"]
 }

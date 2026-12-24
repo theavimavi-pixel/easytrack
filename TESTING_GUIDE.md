@@ -56,3 +56,7 @@
 ## Step 8 — Booking & Payments Tests
 
 - `packages/booking/test/booking.test.ts` (4 tests): ONDC company/approval gate and IRCTC hard block, order idempotency & conflict refusal, Razorpay timing-safe signature verification, signed webhook replay/amount-mismatch protection, and zero-sum append-only INR ledger balance check.
+
+### Step 9 — Mobile Policy, Storage & Push Tests
+- Run `npm test` to execute `packages/mobile/test/mobile.test.ts` (5 unit tests covering no-WebView guard, single-shot location privacy, trust badges, secure storage allow-list, and consent-gated push notifications).
+- Note: `apps/mobile` Expo simulator/device build and live FCM/APNs push delivery are `not run` in this environment.

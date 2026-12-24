@@ -64,3 +64,9 @@ Real data providers, worker and queue, NestJS controllers and sign-in routes, da
 - `policy.ts`: ONDC metro buyer-app gating (`companyRegistered`, `ondcParticipantApproved`) and IRCTC authorised-partner hard block.
 - `razorpay.ts`: Constant-time HMAC-SHA256 payment and webhook signature verification.
 - `ledger.ts`: Idempotent order creation, webhook `eventId` replay protection, amount mismatch check, and frozen append-only INR double-entry ledger. No live payment credentials or HTTP checkout endpoints are enabled yet.
+
+### Step 9 — Mobile Architecture (`packages/mobile`, `apps/mobile`)
+- `packages/mobile/src/policy.ts` enforces no-WebView screens, single-shot on-device location privacy, and Trust Contract badge semantics.
+- `packages/mobile/src/secure-storage.ts` enforces OS keychain/keystore (`expo-secure-store`) with an explicit key allow-list.
+- `packages/mobile/src/push.ts` enforces DPDP push consent, topic deduplication, payload PII stripping, and instant revocation.
+- `apps/mobile/` is an Expo SDK 52 React Native native UI skeleton (`Home`, `Metro`, `Rail`, `Privacy` tabs) with zero WebView wrappers and background location blocked in `app.json`.

@@ -60,3 +60,9 @@ A security contact will be published before any public launch.
 - **Timing-Safe Signatures**: `packages/booking/src/razorpay.ts` uses `crypto.timingSafeEqual` for HMAC-SHA256 payment and webhook verification.
 - **Amount & Replay Protection**: Webhooks must match server-stored `order.amountPaise` exactly and are deduplicated by `eventId`.
 - **Policy Fail-Closed**: ONDC metro checkout refuses unregistered companies, and IRCTC booking refuses non-authorised callers.
+
+### Step 9 — Mobile Security & Privacy Controls
+- No WebView wrappers permitted (`assertNativeOnlyScreen`).
+- Background location blocked at both manifest (`apps/mobile/app.json`) and policy (`assertSingleShotLocation`) layers.
+- Sensitive tokens restricted to `expo-secure-store` / OS Keychain / Android Keystore with strict key allow-list (`ALLOWED_SECURE_KEYS`); `AsyncStorage` and `localStorage` rejected.
+- Push registration requires explicit DPDP consent; `buildSanitizedPushPayload` strips `email`, `otp`, `code`, `totp`, `token`, `secret`, `cookie`, `authorization`, `phone`, `lat`, `lon`, `coord`, `password`.

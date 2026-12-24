@@ -90,3 +90,14 @@ Format: decision, why, alternative, consequence. All approved by the Founder on 
   2. **Razorpay Server-Side Verification (`packages/booking/src/razorpay.ts`)**: Verify payment and webhook signatures with HMAC-SHA256 and `crypto.timingSafeEqual`. Server always uses `verifiedFarePaise` rather than client-sent amounts.
   3. **Idempotency & Append-Only Ledger (`packages/booking/src/ledger.ts`)**: Every order requires an `idempotencyKey` (same key + same payload replays safely; conflicting payload throws). Every webhook event is deduplicated by `eventId`, validates exact `amountPaise`, and records frozen INR double-entry ledger entries.
 - **Consequences**: Booking logic is fully tested offline with zero live payment calls or secrets; enabling live checkout remains blocked until company registration, ONDC approval, and Razorpay production KYC are complete.
+
+
+## ADR-026 — Step 9 Mobile Apps (Native Expo Skeleton, No WebView, Secure Storage & Consent-Gated Push)
+
+- **Status**: Accepted (Step 9 — policy/security core verified via unit tests; native Expo build NOT yet run on iOS/Android simulators or devices)
+- **Decision**:
+  1. **Native-Only UI (`apps/mobile`, `packages/mobile/src/policy.ts`)**: React Native / Expo SDK 52 skeleton using native components (`View`, `Text`, `Pressable`, `ScrollView`, `SafeAreaView`). `assertNativeOnlyScreen` hard-blocks `WebView`, `react-native-webview`, `WKWebView`, `android.webkit.WebView`, and `iframe`.
+  2. **DPDP Location Privacy (`apps/mobile/app.json`, `packages/mobile/src/policy.ts`)**: Manifest explicitly blocks `android.permission.ACCESS_BACKGROUND_LOCATION` and omits iOS `NSLocationAlways*` keys. `assertSingleShotLocation` allows only `single_shot_tap` foreground location with `uploadToServer: false`.
+  3. **Secure Storage (`packages/mobile/src/secure-storage.ts`)**: Sensitive keys (`etn_session_token`, `etn_push_token`, `etn_device_salt`) require OS keychain/keystore backends (`expo-secure-store`, `ios-keychain`, `android-keystore`); plaintext backends (`AsyncStorage`, `localStorage`, `sessionStorage`, unencrypted `MMKV`) are rejected.
+  4. **Consent-Gated Push Notifications (`packages/mobile/src/push.ts`)**: `createPushRegistrationService` requires explicit `pushConsentGranted: true` and valid timestamp before saving a push token, deduplicates subscriptions, strips PII/coordinates via `buildSanitizedPushPayload`, and supports instant `revokePushToken()`.
+- **Consequences**: Expo simulator/device builds, store signing, and live FCM/APNs delivery remain explicitly marked `not run` until mobile dependencies are installed and Apple/Google developer accounts exist.

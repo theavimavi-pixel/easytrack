@@ -65,3 +65,7 @@ To continue with another AI assistant, see GEMINI_BUILD_PROMPT.md.
 ## Step 8 — Booking & Payments Core (No Live Payments Enabled)
 
 - `packages/booking/`: ONDC metro buyer-app policy guard, IRCTC authorised-partner block, Razorpay timing-safe HMAC-SHA256 payment/webhook verification, idempotent order manager, and frozen append-only INR double-entry ledger.
+
+### Step 9 — Mobile Apps (Native Expo Skeleton)
+- Added `packages/mobile` (no-WebView guard, single-shot DPDP location guard, secure storage allow-list, consent-gated push notification service, 5 unit tests).
+- Added `apps/mobile` (Expo SDK 52 React Native native UI skeleton with 4 tabs: Home/Trust Legend, Metro, Rail, Privacy).
