@@ -4136,3 +4136,404 @@ img, svg, canvas, video {
   font-size: 0.72rem;
   color: #5A5A60;
 }
+
+/* Ready-to-Track Quota-Safe Idle Card & Interactive Colorful Stop Timeline */
+.etn-rail-idle-card {
+  padding: 1.05rem 1rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #F5E6EA 0%, #F5F5F5 100%);
+  border: 1.5px solid #E3C2CB;
+  margin-bottom: 0.85rem;
+}
+
+.etn-rail-idle-title {
+  margin: 0.45rem 0 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1D1D1F;
+}
+
+.etn-rail-idle-sub {
+  margin: 0 0 0.8rem;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: #4A4A50;
+}
+
+.etn-rail-idle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+  align-items: center;
+}
+
+.etn-tl-shell {
+  margin-top: 0.35rem;
+  margin-bottom: 0.9rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.etn-tl-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.etn-tl-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #1D1D1F;
+}
+
+.etn-tl-sub {
+  margin: 0.14rem 0 0;
+  font-size: 0.76rem;
+  color: #5A5A60;
+}
+
+.etn-tl-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.38rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.1rem;
+}
+
+.etn-tl-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.etn-tl-tab {
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid #D6D6DB;
+  background: #F5F5F5;
+  color: #3A3A40;
+  cursor: pointer;
+}
+
+.etn-tl-tab--active {
+  background: #800020;
+  border-color: #800020;
+  color: #F7F7F7;
+}
+
+.etn-mystop-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: 12px;
+  background: #1E3A5F;
+  color: #F7F7F7;
+  margin-bottom: 0.7rem;
+}
+
+.etn-mystop-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #D7E6FA;
+}
+
+.etn-mystop-name {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 800;
+  margin-top: 0.1rem;
+}
+
+.etn-mystop-meta {
+  display: block;
+  font-size: 0.76rem;
+  color: #E8F0FA;
+  margin-top: 0.1rem;
+}
+
+.etn-mystop-clear {
+  background: rgba(255, 255, 255, 0.18);
+  border: none;
+  color: #F7F7F7;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.etn-itl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.etn-itl-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.etn-itl-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0.75rem;
+}
+
+.etn-itl-node {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.etn-itl-node--departed {
+  background: #137333;
+  border: 2px solid #E6F4EA;
+}
+
+.etn-itl-node--current {
+  width: 16px;
+  height: 16px;
+  background: #800020;
+  border: 2.5px solid #F5E6EA;
+}
+
+.etn-itl-node--upcoming {
+  background: #F5F5F5;
+  border: 2.5px solid #800020;
+}
+
+.etn-itl-pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 2px solid #800020;
+  animation: etnPulseRing 1.6s ease-out infinite;
+}
+
+@keyframes etnPulseRing {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.etn-itl-line {
+  width: 2.5px;
+  flex: 1;
+  min-height: 18px;
+  margin-top: 3px;
+}
+
+.etn-itl-line--done {
+  background: #137333;
+}
+
+.etn-itl-line--ahead {
+  border-left: 2.5px dashed #C58B99;
+}
+
+.etn-itl-card {
+  background: #F5F5F5;
+  border: 1px solid #DFDFE4;
+  border-radius: 12px;
+  padding: 0.62rem 0.78rem;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.etn-itl-row--current .etn-itl-card {
+  background: #F5E6EA;
+  border: 1.5px solid #800020;
+}
+
+.etn-itl-row--departed .etn-itl-card {
+  opacity: 0.8;
+}
+
+.etn-itl-row--mystop .etn-itl-card {
+  border: 1.5px solid #1E3A5F;
+}
+
+.etn-itl-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.etn-itl-station {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.etn-itl-code {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  background: #ECECEC;
+  color: #1D1D1F;
+}
+
+.etn-itl-row--current .etn-itl-code {
+  background: #800020;
+  color: #F7F7F7;
+}
+
+.etn-itl-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1D1D1F;
+  overflow-wrap: anywhere;
+}
+
+.etn-itl-star {
+  color: #B06000;
+  font-size: 0.85rem;
+}
+
+.etn-itl-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.etn-itl-pf {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.12rem 0.44rem;
+  border-radius: 6px;
+  background: #EBF1F8;
+  color: #1E3A5F;
+  border: 1px solid #C8D9EE;
+}
+
+.etn-itl-status {
+  font-size: 0.71rem;
+  font-weight: 800;
+  padding: 0.12rem 0.46rem;
+  border-radius: 999px;
+}
+
+.etn-itl-status--ontime {
+  background: #E6F4EA;
+  color: #137333;
+}
+
+.etn-itl-status--amber {
+  background: #FEF7E0;
+  color: #B06000;
+}
+
+.etn-itl-status--late {
+  background: #800020;
+  color: #F7F7F7;
+}
+
+.etn-itl-status--neutral {
+  background: #ECECEC;
+  color: #5A5A60;
+}
+
+.etn-itl-times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.48rem;
+  padding-top: 0.42rem;
+  border-top: 1px dashed #DFDFE4;
+}
+
+.etn-itl-time-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.etn-itl-time-cell--right {
+  align-items: flex-end;
+}
+
+.etn-itl-time-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #6B6B73;
+  letter-spacing: 0.04em;
+}
+
+.etn-itl-time-val {
+  font-size: 0.82rem;
+  color: #1D1D1F;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: baseline;
+}
+
+.etn-itl-old-time {
+  font-size: 0.72rem;
+  color: #7A7A82;
+}
+
+.etn-itl-drawer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid #E3C2CB;
+}
+
+.etn-itl-drawer-meta {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #5A5A60;
+}
+
+.etn-itl-mark-btn {
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid #1E3A5F;
+  background: #F5F5F5;
+  color: #1E3A5F;
+  cursor: pointer;
+}
+
+.etn-itl-mark-btn--on {
+  background: #1E3A5F;
+  color: #F7F7F7;
+}
