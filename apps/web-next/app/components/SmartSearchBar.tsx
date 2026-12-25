@@ -59,9 +59,9 @@ const VERTICAL_OPTIONS: Array<{
   {
     id: 'metro',
     label: 'Metro',
-    fromPlaceholder: 'From station (e.g. Aluva)',
-    toPlaceholder: 'To station (e.g. M. G. Road)',
-    trackPlaceholder: 'Search metro station or corridor...',
+    fromPlaceholder: 'From station (e.g. Rajiv Chowk)',
+    toPlaceholder: 'To station (e.g. Kashmere Gate)',
+    trackPlaceholder: 'Search Delhi, Kochi or RRTS station...',
   },
   {
     id: 'hotels',
@@ -137,18 +137,20 @@ const SUGGESTIONS_BY_MODE: Record<TravelVertical, readonly SuggestionOption[]> =
     { value: 'Agra', sub: 'ISBT Agra' },
   ],
   metro: [
+    { value: 'Rajiv Chowk', sub: 'Delhi Metro · Yellow & Blue Line' },
+    { value: 'Kashmere Gate', sub: 'Delhi Metro · Red, Yellow & Violet' },
+    { value: 'New Delhi', sub: 'Delhi Metro · Yellow & Airport Express' },
+    { value: 'IGI Airport', sub: 'Delhi Metro · Airport Express Line' },
+    { value: 'Huda City Centre', sub: 'Delhi Metro · Yellow Line' },
+    { value: 'Noida Electronic City', sub: 'Delhi Metro · Blue Line' },
+    { value: 'Hauz Khas', sub: 'Delhi Metro · Yellow & Magenta' },
+    { value: 'Botanical Garden', sub: 'Delhi Metro · Blue & Magenta' },
     { value: 'Aluva', sub: 'Kochi Metro · Line 1' },
-    { value: 'M. G. Road', sub: 'Kochi Metro · Line 1' },
+    { value: 'MG Road', sub: 'Kochi Metro · Line 1' },
     { value: 'Edapally', sub: 'Kochi Metro · Line 1' },
     { value: 'Vyttila', sub: 'Kochi Metro · Line 1' },
-    { value: 'Pettah', sub: 'Kochi Metro · Line 1' },
-    { value: 'Kaloor', sub: 'Kochi Metro · Line 1' },
-    { value: 'Palarivattom', sub: 'Kochi Metro · Line 1' },
-    { value: 'Ernakulam South', sub: 'Kochi Metro · Line 1' },
-    { value: 'Kalamassery', sub: 'Kochi Metro · Line 1' },
-    { value: 'J. L. N. Stadium', sub: 'Kochi Metro · Line 1' },
-    { value: 'Kadavanthra', sub: 'Kochi Metro · Line 1' },
-    { value: 'Town Hall', sub: 'Kochi Metro · Line 1' },
+    { value: 'Sahibabad', sub: 'Namo Bharat RRTS · Delhi–Meerut' },
+    { value: 'Modinagar North', sub: 'Namo Bharat RRTS · Delhi–Meerut' },
   ],
   hotels: [
     { value: 'Delhi', sub: 'New Delhi · Connaught Place & Aerocity' },
@@ -335,7 +337,11 @@ export function SmartSearchBar() {
 
     if (mode === 'metro') {
       if (cleanFrom && cleanTo) {
-        const href = `/metro/kochi/route?from=${encodeURIComponent(cleanFrom.toLowerCase())}&to=${encodeURIComponent(cleanTo.toLowerCase())}`;
+        const combined = `${cleanFrom} ${cleanTo}`.toLowerCase();
+        const isKochi = /(aluva|edapally|vyttila|pettah|kaloor|palarivattom|ernakulam|kalamassery|kadavanthra|thrippunithura)/.test(combined);
+        const isNcrtc = /(sahibabad|modinagar|ghaziabad|duhai|guldhar|murad nagar)/.test(combined);
+        const netId = isKochi ? 'kochi' : isNcrtc ? 'ncrtc' : 'delhi';
+        const href = `/metro/${netId}/route?from=${encodeURIComponent(cleanFrom)}&to=${encodeURIComponent(cleanTo)}`;
         saveRecentSearch(`${cleanFrom} → ${cleanTo} (Metro)`, href);
         router.push(href);
       } else {

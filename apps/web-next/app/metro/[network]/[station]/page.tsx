@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { KOCHI } from '../../../../../../packages/metro/data/kochi.ts';
+import {
+  POPULAR_CORRIDORS_BY_NETWORK,
+  getOfficialMetroNetwork,
+} from '../../../../../../packages/metro/data/catalogue.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,59 +13,106 @@ interface StationPageProps {
 
 export default async function StationPage({ params }: StationPageProps) {
   const { network, station } = await params;
-  if (network !== KOCHI.id) notFound();
+  const net = getOfficialMetroNetwork(network);
+  if (!net) notFound();
 
-  const st = KOCHI.stations.find((s) => s.id === station);
+  const decodedStation = decodeURIComponent(station);
+  const st = net.stations.find((s) => s.id === decodedStation);
   if (!st) notFound();
 
-  const line = KOCHI.lines.find((l) => l.stationIds.includes(st.id));
-  const idx = line ? line.stationIds.indexOf(st.id) : -1;
-  const prevId = line && idx > 0 ? line.stationIds[idx - 1] : null;
-  const nextId = line && idx >= 0 && idx < line.stationIds.length - 1 ? line.stationIds[idx + 1] : null;
-  const prevStation = prevId ? KOCHI.stations.find((s) => s.id === prevId) : null;
-  const nextStation = nextId ? KOCHI.stations.find((s) => s.id === nextId) : null;
+  const servingLines = net.lines
+    .filter((l) => l.stationIds.includes(st.id))
+    .map((line) => {
+      const idx = line.stationIds.indexOf(st.id);
+      const prevId = idx > 0 ? line.stationIds[idx - 1] : null;
+      const nextId = idx >= 0 && idx < line.stationIds.length - 1 ? line.stationIds[idx + 1] : null;
+      return {
+        line,
+        idx,
+        prev: prevId ? net.stations.find((s) => s.id === prevId) ?? null : null,
+        next: nextId ? net.stations.find((s) => s.id === nextId) ?? null : null,
+      };
+    });
+
+  const popularHubId = POPULAR_CORRIDORS_BY_NETWORK[net.id]?.[0]?.from ?? net.stations[0]?.id;
+  const popularHub = net.stations.find((s) => s.id === popularHubId && s.id !== st.id);
 
   return (
-    <section>
-      <p>
-        <Link href="/metro">← Back to {KOCHI.name}</Link>
-      </p>
-      <h1 style={{ marginTop: '0.5rem' }}>{st.name}</h1>
-      <p>
-        Network: <strong>{KOCHI.name}</strong> ({KOCHI.operator})
-      </p>
-      {line && (
-        <p style={{ marginTop: '0.4rem' }}>
-          Line: <strong>{line.name}</strong> (Stop {idx + 1} of {line.stationIds.length})
-        </p>
-      )}
-      {st.aliases && st.aliases.length > 0 && (
-        <p style={{ marginTop: '0.4rem' }}>Also known as: {st.aliases.join(', ')}</p>
-      )}
-      <p style={{ marginTop: '0.4rem' }}>
-        Coordinates:{' '}
-        {st.lat !== null && st.lon !== null ? `${st.lat}, ${st.lon}` : 'Not published in current dataset'}
-      </p>
-      <p style={{ marginTop: '0.6rem', fontSize: '0.9rem', opacity: 0.85 }}>
-        Schedule status: Verified timetable (scheduled timings are never labelled as live GPS).
-      </p>
-
-      <div style={{ display: 'flex', gap: '1rem', marginTop: '1.25rem', flexWrap: 'wrap' }}>
-        {prevStation && (
-          <Link href={`/metro/${KOCHI.id}/${prevStation.id}`}>← Previous: {prevStation.name}</Link>
-        )}
-        {nextStation && (
-          <Link href={`/metro/${KOCHI.id}/${nextStation.id}`}>Next: {nextStation.name} →</Link>
-        )}
-      </div>
-
-      {st.id !== 'mg-road' && (
-        <p style={{ marginTop: '1rem' }}>
-          <Link href={`/metro/${KOCHI.id}/route?from=${st.id}&to=mg-road`}>
-            Plan Route from {st.name} to M. G. Road →
+    <div className="etn-page-stack">
+      <section className="etn-mode-banner etn-mode-banner--metro">
+        <div className="etn-mode-banner-top">
+          <Link href={`/metro?network=${net.id}`} className="etn-banner-chip">
+            ← {net.name}
           </Link>
+          <span className="etn-trust-badge etn-trust-badge--official">
+            {servingLines.length > 1 ? 'INTERCHANGE STATION' : 'OPERATOR GTFS VERIFIED'}
+          </span>
+        </div>
+        <h1>{st.name}</h1>
+        <p className="etn-mode-banner-sub">
+          <strong>{net.name}</strong> ({net.operator}) · Served by{' '}
+          <strong>
+            {servingLines.length} {servingLines.length === 1 ? 'corridor' : 'corridors'}
+          </strong>
+          {st.lat !== null && st.lon !== null
+            ? ` · Coordinates ${st.lat.toFixed(4)}, ${st.lon.toFixed(4)}`
+            : ''}
         </p>
-      )}
-    </section>
+      </section>
+
+      <section className="etn-panel-card">
+        <div className="etn-panel-head">
+          <div>
+            <h2>Connected Metro Lines</h2>
+            <p>Adjacent stops along every corridor serving {st.name}.</p>
+          </div>
+        </div>
+
+        <div className="etn-station-grid">
+          {servingLines.map(({ line, idx, prev, next }) => (
+            <div key={line.id} className="etn-station-card" style={{ cursor: 'default' }}>
+              <div className="etn-station-card-top">
+                <span className="etn-station-num">
+                  Stop #{idx + 1} of {line.stationIds.length}
+                </span>
+                <span className="etn-station-line">{line.name.split(' (')[0]}</span>
+              </div>
+              <strong>{line.name}</strong>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.5rem' }}>
+                {prev && (
+                  <Link href={`/metro/${net.id}/${encodeURIComponent(prev.id)}`} className="etn-result-link">
+                    ← Previous: {prev.name}
+                  </Link>
+                )}
+                {next && (
+                  <Link href={`/metro/${net.id}/${encodeURIComponent(next.id)}`} className="etn-result-link">
+                    Next: {next.name} →
+                  </Link>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="etn-preset-links" style={{ marginTop: '1.25rem' }}>
+          {popularHub && (
+            <Link
+              href={`/metro/${net.id}/route?from=${encodeURIComponent(st.id)}&to=${encodeURIComponent(popularHub.id)}`}
+              className="etn-btn-primary"
+            >
+              Plan Route from {st.name} to {popularHub.name} →
+            </Link>
+          )}
+          <Link href={`/metro?network=${net.id}`} className="etn-preset-chip">
+            All {net.name} Stations
+          </Link>
+        </div>
+
+        <div className="etn-honest-callout" style={{ marginTop: '1rem' }}>
+          <strong>Schedule Transparency:</strong> Station order and corridor positions come from the
+          official {net.operator} timetable. Scheduled timings are never labelled as live GPS.
+        </div>
+      </section>
+    </div>
   );
 }

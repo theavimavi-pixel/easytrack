@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
+import { OFFICIAL_BUS_NETWORKS, type CompactBusRouteTuple } from '../../../../packages/buses/data/official-buses.ts';
 
 type BusCoachType = 'All' | 'Volvo / Multi-Axle' | 'AC Sleeper' | 'State RTC';
 
@@ -74,6 +75,27 @@ export function BusesClient() {
   const [departDate, setDepartDate] = useState(searchParams.get('date') ?? '');
   const [guests, setGuests] = useState(Number(searchParams.get('guests') ?? '1') || 1);
   const [coachFilter, setCoachFilter] = useState<BusCoachType>('All');
+  const [activeBusNetId, setActiveBusNetId] = useState<string>(OFFICIAL_BUS_NETWORKS[0]?.id ?? 'delhi-dtc');
+  const [busRouteQuery, setBusRouteQuery] = useState('');
+
+  const activeBusNetwork = useMemo(
+    () => OFFICIAL_BUS_NETWORKS.find((n) => n.id === activeBusNetId) ?? OFFICIAL_BUS_NETWORKS[0],
+    [activeBusNetId],
+  );
+
+  const officialBusMatches = useMemo((): { total: number; items: readonly CompactBusRouteTuple[] } => {
+    if (!activeBusNetwork) return { total: 0, items: [] };
+    const q = busRouteQuery.trim().toLowerCase();
+    if (!q) {
+      return { total: activeBusNetwork.routes.length, items: activeBusNetwork.routes.slice(0, 18) };
+    }
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const matched = activeBusNetwork.routes.filter(([code, agency, from, to]) => {
+      const hay = `${code} ${agency} ${from} ${to}`.toLowerCase();
+      return tokens.every((tok) => hay.includes(tok));
+    });
+    return { total: matched.length, items: matched.slice(0, 24) };
+  }, [activeBusNetwork, busRouteQuery]);
 
   const filteredRoutes = useMemo(
     () =>
@@ -252,6 +274,83 @@ export function BusesClient() {
           ))}
         </div>
       </section>
+
+      {activeBusNetwork && (
+        <section className="etn-planner-card" aria-label="Official City and State Bus Directory">
+          <div className="etn-planner-section-head">
+            <div>
+              <h2 className="etn-planner-card-title">
+                Official City &amp; State Bus Routes ({activeBusNetwork.routes.length.toLocaleString()} Routes)
+              </h2>
+              <p className="etn-section-sub">
+                Verified operator GTFS directory for <strong>{activeBusNetwork.name}</strong> ·{' '}
+                {activeBusNetwork.totalStops.toLocaleString()} official bus stops.
+              </p>
+            </div>
+            <span className="etn-trust-badge etn-trust-badge--official">OPERATOR GTFS VERIFIED</span>
+          </div>
+
+          <div className="etn-filter-row" role="group" aria-label="Select Official Bus Network">
+            {OFFICIAL_BUS_NETWORKS.map((net) => (
+              <button
+                key={net.id}
+                type="button"
+                className={`etn-filter-chip ${net.id === activeBusNetwork.id ? 'etn-filter-chip--active' : ''}`}
+                onClick={() => {
+                  setActiveBusNetId(net.id);
+                  setBusRouteQuery('');
+                }}
+              >
+                {net.city} · {net.routes.length.toLocaleString()} Routes
+              </button>
+            ))}
+          </div>
+
+          <div className="etn-planner-form-grid" style={{ marginTop: '0.85rem' }}>
+            <label className="etn-planner-field" style={{ gridColumn: '1 / -1' }}>
+              <span>Search by Bus Route Number or Stop / Area</span>
+              <input
+                type="search"
+                value={busRouteQuery}
+                onChange={(e) => setBusRouteQuery(e.target.value)}
+                placeholder={
+                  activeBusNetwork.id === 'delhi-dtc'
+                    ? 'e.g. 534, 764, Kashmere Gate, Rohini, Dwarka, Nehru Place, AIIMS...'
+                    : 'e.g. Panaji, Mapusa, Margao, Vasco, Calangute, Airport...'
+                }
+              />
+            </label>
+          </div>
+
+          <p className="etn-section-sub" style={{ marginTop: '0.65rem' }}>
+            Showing <strong>{officialBusMatches.items.length}</strong> of{' '}
+            <strong>{officialBusMatches.total.toLocaleString()}</strong> official routes
+            {busRouteQuery.trim() ? ` matching "${busRouteQuery.trim()}"` : ''}.
+          </p>
+
+          <div className="etn-dest-grid" style={{ marginTop: '0.75rem' }}>
+            {officialBusMatches.items.map(([code, agency, from, to, stops], idx) => (
+              <article key={`${code}-${from}-${to}-${idx}`} className="etn-dest-card">
+                <div className="etn-dest-card-top">
+                  <span className="etn-dest-region">Route {code}</span>
+                  <span className="etn-dest-cat">{agency}</span>
+                </div>
+                <h3>
+                  {from} → {to}
+                </h3>
+                <div className="etn-dest-meta">
+                  <strong>Scheduled Stops:</strong> {stops > 0 ? `${stops} stops` : 'Official corridor'}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="etn-honest-callout" style={{ marginTop: '1rem' }}>
+            <strong>Official Operator Attribution:</strong> {activeBusNetwork.licence}.
+            {activeBusNetwork.validUntil ? ` Feed schedule window: up to ${activeBusNetwork.validUntil}.` : ''}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

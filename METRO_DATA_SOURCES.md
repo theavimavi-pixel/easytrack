@@ -1,18 +1,40 @@
-# Metro data sources: status per city (checked 24 December 2026)
-[P] = operator or authority page, [S] = secondary source, [U] = not verified. Nothing here is a licence opinion; read each operator's terms.
+# Official Metro & Bus GTFS Data Sources (Updated 25 December 2026)
 
-## How official data gets in
-1. Download the operator's GTFS-static zip and unzip it.
-2. `node scripts/import-gtfs.ts <dir> --id <id> --name "<name>" --operator "<operator>" --url <page> --licence "<attribution text>" --retrieved <YYYY-MM-DD> --official --distance-unit km`
-3. Read the warnings, import the generated file in `packages/metro/data/catalogue` and commit it.
-The importer refuses bad data, needs a stated distance unit, builds fares only from an INR station-pair table, marks fares and timings official only for `--official` feeds, and a feed only vouches for its own validity dates.
+Every transit network served in EasyTrackNow production comes **exclusively from official operator or government authority GTFS Static feeds**. Community/scraped feeds are not bundled in production.
 
-## Cities
-- **Kochi.** KMRL publishes GTFS-static (routes, schedules, fares) on `corporate.kochimetro.org/open-data` [P]. Official Terms of Use (`kochimetro.org/opendata/TermsOfUse.pdf`) [P] grant a free, non-exclusive worldwide licence for commercial and non-commercial applications (reproduce, store, display, transmit, redistribute) with required attribution `"Contains data provided by Kochi Metro Rail Limited"`, no implied endorsement, and no guarantee of updates. A Transitland archive covered 2024-08-12 to 2025-12-31 [S], so download the current zip from KMRL before importing.
-- **Bengaluru.** BMRCL and BMTC opened GTFS on the DULT website in 2024 [S]; lines opened since then (for example the Pink Line) may be missing [U]. An unofficial community GTFS (June 2026) exists, built from OpenStreetMap and published timetable images with approximate times [S]; not official, licence unchecked. Waiting for Founder to upload the official DULT zip.
-- **Chennai.** CMRL publishes an official station-to-station fare table (standard + 20% discounted fare) on `chennaimetrorail.org/cmrl-fare-table/` [P], last updated **09 October 2026**. Single-journey fares range from INR 10 to INR 50 [S]. No official CMRL-published GTFS-static zip was found on `chennaimetrorail.org` [U]. A community-repackaged CUMTA-derived GTFS exists on GitHub (`ungalsoththu/ChennaiGTFS`) [S], but its calendar is stale (2021 — structural only) and it is not an official operator feed. Do not invent station-pair fares; download/export the official CMRL table directly before importing.
-- **Hyderabad.** GTFS available on request from the operator [S from Phase 0]; not yet requested.
-- **Delhi.** DMRC partnered with IIIT-Delhi on Open Transit Data (OTD) via **Delhi Transport Stack** (`delhi.transportstack.in`) [P] (announced in DMRC press release on `delhimetrorail.com`, 10 Aug 2023 [P]). Mobility Database (`mobilitydatabase.org/feeds/gtfs/mdb-3668`) [S] catalogues an official DMRC static GTFS feed (`dmrc_static_gtfs_v1.zip`) served from Delhi Transport Stack with an accompanying licence document. **Caveat:** its catalogued service date range is `2019-01-01` to `2025-12-31` (fetched 2026-11-23) [S], which is expired in 2026. Under ADR-014, importing an expired feed will trigger the "out of date" notice and withhold fares until DMRC publishes a current feed; verify the licence document before commercial use.
+## Active Official GTFS Integrations (Imported & Validated)
 
-## Known data errors we found
-- The unverified Kochi slab table disagrees with a third-party copy of the official chart at the 2 km edge (see `packages/metro/data/kochi.ts` and its test). Fares stay withheld until replaced by official KMRL GTFS data.
+1. **Delhi Metro (DMRC)** — `packages/metro/data/delhi.official.ts`
+   - **Coverage**: 262 stations across 14 canonical bidirectional corridors (Red, Yellow, Blue Main & Vaishali, Green Inderlok & Kirti Nagar, Violet, Pink, Magenta, Grey, Airport Express, Rapid Metro Gurugram, Aqua Line Noida).
+   - **Official Source**: Delhi Transport Stack (`https://delhi.transportstack.in/data-services/datadetails/2`, `dmrc_static_gtfs_v1.zip`, Mobility Database `mdb-3668`).
+   - **Licence**: Delhi Transport Stack License Agreement v1.0 (DMRC / GNCTD / IIIT-Delhi Open Transit Data).
+   - **Retrieved**: 2026-12-25. Fares remain withheld until DMRC publishes an official fare matrix.
+
+2. **Kochi Metro (KMRL)** — `packages/metro/data/kochi.official.ts`
+   - **Coverage**: 25 stations on Line 1 (Aluva – Thrippunithura) + official INR station-pair Fare Matrix.
+   - **Official Source**: Kochi Metro Rail Limited Open Data (`https://corporate.kochimetro.org/open-data`, `https://kochimetro.org/opendata/KMRLOpenData.zip`).
+   - **Licence**: Contains data provided by Kochi Metro Rail Limited (KMRL Open Data Terms of Use).
+   - **Retrieved**: 2026-12-25.
+
+3. **Namo Bharat Rapid Rail (NCRTC — Delhi–Ghaziabad–Meerut RRTS)** — `packages/metro/data/ncrtc.official.ts`
+   - **Coverage**: 7 active RRTS corridor stations (Sahibabad ↔ Modinagar North), feed valid `2024-01-01` to `2029-01-01`.
+   - **Official Source**: Delhi Transport Stack (`https://delhi.transportstack.in/data-services`, `ncrtc_static_gtfs_v1.zip`, Mobility Database `mdb-3665`).
+   - **Licence**: Delhi Transport Stack License Agreement v1.0 (NCRTC / GNCTD / IIIT-Delhi Open Transit Data).
+   - **Retrieved**: 2026-12-25.
+
+4. **Delhi Buses (DTC & DIMTS Cluster)** — `packages/buses/data/official-buses.ts`
+   - **Coverage**: 1,997 deduplicated official routes across 6,862 stops, feed valid `2025-01-01` to `2040-01-01`.
+   - **Official Source**: Delhi Transport Stack (`https://delhi.transportstack.in/data-services`, `delhi_buses_static_gtfs_v1.zip`, Mobility Database `mdb-3666`).
+   - **Licence**: Delhi Transport Stack License Agreement v1.0 (DTC / DIMTS / GNCTD Open Transit Data).
+   - **Retrieved**: 2026-12-25.
+
+5. **Goa State Buses (KTCL)** — `packages/buses/data/official-buses.ts`
+   - **Coverage**: 476 official routes across 3,255 stops.
+   - **Official Source**: Kadamba Transport Corporation Limited (`https://mobilitydatabase.org/feeds/gtfs/mdb-3630`).
+   - **Licence**: Creative Commons Attribution 4.0 International (CC BY 4.0).
+   - **Retrieved**: 2026-12-25.
+
+## Other Indian Cities (Pending Direct Official Operator GTFS)
+- **Hyderabad Metro (HMRL)**: Official Google Drive link listed in Mobility Database (`mdb-2457`) currently requires authenticated Google sign-in; awaiting direct public download or Founder upload.
+- **Telangana TGSRTC Bus**: OpenCity download link (`mdb-3361`) returned an HTML redirect instead of a ZIP; pending direct public archive.
+- **Bengaluru (BMRCL / BMTC)** & **Chennai (CMRL / MTC)**: Only unofficial community GTFS feeds are publicly hosted on GitHub; waiting for direct official operator GTFS ZIPs from DULT/BMRCL and CMRL.

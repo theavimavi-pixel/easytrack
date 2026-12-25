@@ -1,0 +1,7 @@
+// GENERATED from official operator GTFS on 2026-12-25.
+// Official NCRTC Namo Bharat Rapid Rail GTFS Static feed (Delhi Transport Stack).
+import type { Network } from '../src/model.ts';
+import type { FareTable } from '../src/fare.ts';
+
+export const NCRTC_NETWORK: Network = {"id":"ncrtc","name":"Namo Bharat Rapid Rail (Delhi\u2013Meerut RRTS)","operator":"National Capital Region Transport Corporation (NCRTC)","stations":[{"id":"60E166B8","name":"Duhai","lat":28.727022,"lon":77.471466},{"id":"9131472A","name":"Ghaziabad","lat":28.672497,"lon":77.413788},{"id":"F153E97D","name":"Guldhar","lat":28.699528,"lon":77.445717},{"id":"C2F18E17","name":"Modinagar North","lat":28.843395,"lon":77.583199},{"id":"B8F44562","name":"Modinagar South","lat":28.817732,"lon":77.556747},{"id":"DF2B7C96","name":"Murad Nagar","lat":28.770382,"lon":77.510704},{"id":"89558A18","name":"Sahibabad","lat":28.667658,"lon":77.368172}],"lines":[{"id":"91C19067","name":"Delhi \u2013 Ghaziabad \u2013 Meerut RRTS","colour":"#800020","stationIds":["89558A18","9131472A","F153E97D","60E166B8","DF2B7C96","B8F44562","C2F18E17"],"segmentKm":[6.565,4.346,3.949,6.192,6.941,3.856],"segmentMinutes":[4.48,4.32,3.95,6.13,6.9,3.83]}],"source":{"sourceUrl":"https://delhi.transportstack.in/data-services","retrievedOn":"2026-12-25","licence":"Delhi Transport Stack License Agreement v1.0 (NCRTC / GNCTD / IIIT-Delhi Open Transit Data)"},"dataValidUntil":"2029-01-01","verification":{"stations":"official","fares":"unverified","timings":"official"}};
+export const NCRTC_FARES: FareTable | null = null;
