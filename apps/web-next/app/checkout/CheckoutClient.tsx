@@ -45,7 +45,7 @@ export function CheckoutClient() {
     <div className="etn-page-stack">
       <section className="etn-planner-hero etn-hero--checkout">
         <div className="etn-planner-hero-top">
-          <span className="etn-banner-chip">DIRECT CHECKOUT · PHASE 2</span>
+          <span className="etn-banner-chip">DIRECT CHECKOUT · COMING SOON</span>
           <span className="etn-trust-badge etn-trust-badge--scheduled">LIVE PAYMENTS PAUSED</span>
         </div>
         <h1>Fast, Zero-Clutter Direct Checkout</h1>
@@ -70,7 +70,7 @@ export function CheckoutClient() {
             </div>
             <div className="etn-checkout-row">
               <span>Verified Operator Fare</span>
-              <strong>Shown live once operator API connects</strong>
+              <strong>Shown live once partner checkout activates</strong>
             </div>
             <div className="etn-checkout-row">
               <span>Convenience Markup</span>

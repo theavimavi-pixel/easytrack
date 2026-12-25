@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <img
                 src="/brand/logo-full.svg"
                 alt="EasyTrackNow — Anytime, Anywhere"
-                width={210}
+                width={225}
                 height={46}
                 className="etn-brand-logo"
               />
@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <img
                 src="/brand/logo-full.svg"
                 alt="EasyTrackNow — Anytime, Anywhere"
-                width={186}
+                width={200}
                 height={41}
                 className="etn-footer-logo"
               />
@@ -90,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <li><Link href="/buses">Intercity &amp; City Buses</Link></li>
                 <li><Link href="/hotels">Hotels &amp; Stays</Link></li>
                 <li><Link href="/vacations">Vacation Packages</Link></li>
-                <li><Link href="/checkout">Direct Checkout (Phase 2)</Link></li>
+                <li><Link href="/checkout">Direct Checkout (Coming Soon)</Link></li>
               </ul>
             </div>
             <div className="etn-footer-col">

@@ -1464,7 +1464,7 @@ img, svg, canvas, video {
 }
 
 .etn-cmode-soon {
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
   padding: 0.12rem 0.42rem;
@@ -1532,7 +1532,7 @@ img, svg, canvas, video {
 }
 
 .etn-input-label {
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -2873,7 +2873,7 @@ img, svg, canvas, video {
   }
 
   .etn-input-label {
-    font-size: 0.64rem;
+    font-size: 0.72rem;
     margin-bottom: 0;
   }
 

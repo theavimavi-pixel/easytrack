@@ -147,7 +147,7 @@ export function HotelsClient() {
         <p className="etn-mode-banner-sub">
           Compare global hotels, resorts, and serviced apartments with transparent transit tips.
           Book directly on verified partner portals with zero hidden markup — direct in-app UPI
-          &amp; Razorpay checkout is coming in Phase 2.
+          &amp; Razorpay checkout is coming soon.
         </p>
       </section>
 

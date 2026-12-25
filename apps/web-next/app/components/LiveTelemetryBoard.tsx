@@ -246,7 +246,7 @@ export function LiveTelemetryBoard() {
             <rect width="760" height="280" rx="16" fill="url(#radarBg)" />
             {/* Subtle radar grid */}
             <line x1="60" y1="140" x2="700" y2="140" stroke="#334155" strokeWidth="6" strokeLinecap="round" />
-            <line x1="60" y1="140" x2="700" y2="140" stroke="#0D9488" strokeWidth="2.5" strokeDasharray="8 8" />
+            <line x1="60" y1="140" x2="700" y2="140" stroke="#A31236" strokeWidth="2.5" strokeDasharray="8 8" />
 
             {[
               { x: 60, name: 'Aluva' },
@@ -274,7 +274,7 @@ export function LiveTelemetryBoard() {
               const cx = 60 + (vehicle.corridorPct / 100) * 640;
               const cy = idx % 2 === 0 ? 102 : 212;
               const color = trust.liveAllowed
-                ? '#2DD4BF'
+                ? '#E34C72'
                 : trust.effectiveLabel === 'SCHEDULED'
                   ? '#94A3B8'
                   : trust.effectiveLabel === 'PREDICTED'
@@ -289,7 +289,7 @@ export function LiveTelemetryBoard() {
                     x={cx}
                     y={cy - 14}
                     textAnchor="middle"
-                    fill="#FFFFFF"
+                    fill="#F5F5F5"
                     fontSize="11"
                     fontWeight="800"
                   >

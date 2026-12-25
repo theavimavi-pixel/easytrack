@@ -10,9 +10,9 @@ export default function LivePage() {
         </div>
         <h1>Live Telemetry &amp; Freshness Radar</h1>
         <p className="etn-mode-banner-sub">
-          Live positions stream from <code>/v1/stream</code> and <code>/v1/entities</code> through
-          the Trust Contract. Scheduled and predicted items are never shown as live, and expired
-          items automatically become <code>DATA_UNAVAILABLE</code> with coordinates withheld.
+          Live vehicle positions are verified for freshness in real time. Scheduled and predicted
+          arrivals are never shown as live GPS, and outdated signals are hidden automatically
+          instead of guessing.
         </p>
       </section>
 

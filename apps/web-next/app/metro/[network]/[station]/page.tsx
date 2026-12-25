@@ -44,8 +44,7 @@ export default async function StationPage({ params }: StationPageProps) {
         {st.lat !== null && st.lon !== null ? `${st.lat}, ${st.lon}` : 'Not published in current dataset'}
       </p>
       <p style={{ marginTop: '0.6rem', fontSize: '0.9rem', opacity: 0.85 }}>
-        Data verification: <code>{KOCHI.verification.stations}</code> | Timings:{' '}
-        <code>{KOCHI.verification.timings}</code> (never shown as live)
+        Schedule status: Verified timetable (scheduled timings are never labelled as live GPS).
       </p>
 
       <div style={{ display: 'flex', gap: '1rem', marginTop: '1.25rem', flexWrap: 'wrap' }}>
@@ -60,7 +59,7 @@ export default async function StationPage({ params }: StationPageProps) {
       {st.id !== 'mg-road' && (
         <p style={{ marginTop: '1rem' }}>
           <Link href={`/metro/${KOCHI.id}/route?from=${st.id}&to=mg-road`}>
-            Plan SSR Route from {st.name} to M. G. Road →
+            Plan Route from {st.name} to M. G. Road →
           </Link>
         </p>
       )}

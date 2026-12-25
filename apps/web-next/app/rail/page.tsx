@@ -82,7 +82,7 @@ export default async function RailPage({ searchParams }: RailPageProps) {
             <div className="etn-panel-head">
               <div>
                 <h2>Trains Between Stations</h2>
-                <p>Check direct corridors in the verified/fixture catalogue.</p>
+                <p>Check direct train corridors in the schedule directory.</p>
               </div>
             </div>
             <div className="etn-inline-form">

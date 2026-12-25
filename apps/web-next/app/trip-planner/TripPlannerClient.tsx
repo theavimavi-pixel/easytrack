@@ -170,7 +170,7 @@ export function TripPlannerClient() {
         <p className="etn-mode-banner-sub">
           Organize Flights, Trains, Buses, Metro Tickets, Hotels, and Vacation Packages in one
           workspace. Book directly on official partner sites with zero hidden markup — direct
-          in-app UPI &amp; Razorpay checkout is coming in Phase 2.
+          in-app UPI &amp; Razorpay checkout is coming soon.
         </p>
 
         <div className="etn-planner-presets">
@@ -279,7 +279,7 @@ export function TripPlannerClient() {
             </p>
           </div>
           <Link href="/checkout" className="etn-phase-pill">
-            Direct UPI / Razorpay Checkout (Phase 2) →
+            Direct UPI / Razorpay Checkout (Coming Soon) →
           </Link>
         </div>
 
