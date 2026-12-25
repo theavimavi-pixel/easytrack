@@ -24,7 +24,7 @@ export interface AppOptions {
   hub?: Hub;
   accounts?: Accounts;
   booking?: BookingApiHandler;
-  allowedOrigin?: string;
+  allowedOrigins?: string[];
 }
 
 const HTML = 'text/html; charset=utf-8', JS = 'text/javascript; charset=utf-8', CSS = 'text/css; charset=utf-8';
@@ -76,8 +76,9 @@ export function createApp(opts: AppOptions = {}) {
   };
 
   const route = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    if (opts.allowedOrigin && req.headers.origin === opts.allowedOrigin) {
-      res.setHeader('Access-Control-Allow-Origin', opts.allowedOrigin);
+    const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
+    if (reqOrigin && opts.allowedOrigins?.includes(reqOrigin)) {
+      res.setHeader('Access-Control-Allow-Origin', reqOrigin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Idempotency-Key');

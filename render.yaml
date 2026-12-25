@@ -17,7 +17,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: ETN_ALLOWED_ORIGIN
-        value: https://easytracknow-web.theavimavi.workers.dev
+        value: https://easytracknow.in,https://www.easytracknow.in,https://easytracknow-web.theavimavi.workers.dev
       - key: ETN_COMPANY_REGISTERED
         value: "false"
       - key: ETN_ONDC_PARTICIPANT_APPROVED
