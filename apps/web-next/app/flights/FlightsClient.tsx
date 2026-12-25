@@ -81,6 +81,14 @@ const POPULAR_FLIGHTS: readonly FlightCorridor[] = [
   },
 ];
 
+const FLIGHT_CHECKLIST_ITEMS = [
+  { id: 'id', label: 'DigiYatra / Original Govt Photo ID (Aadhaar / Passport)' },
+  { id: 'cabin', label: 'Cabin Bag ≤ 7 kg (Power bank & laptops inside cabin only)' },
+  { id: 'checkin', label: 'Check-In Bag ≤ 15 kg (Domestic India standard allowance)' },
+  { id: 'web', label: 'Web Check-In Boarding Pass saved offline on phone' },
+  { id: 'arrive', label: 'Reach Airport 2h before Domestic / 3h before International' },
+] as const;
+
 export function FlightsClient() {
   const searchParams = useSearchParams();
   const [fromCity, setFromCity] = useState(searchParams.get('from') ?? 'Delhi');
@@ -90,6 +98,27 @@ export function FlightsClient() {
   const [guests, setGuests] = useState(Number(searchParams.get('guests') ?? '1') || 1);
   const [cabin, setCabin] = useState<'Economy' | 'Premium Economy' | 'Business'>('Economy');
   const [region, setRegion] = useState<FlightRegion>('All');
+  const [checkedIds, setCheckedIds] = useState<string[]>([]);
+
+  function toggleChecklist(id: string) {
+    setCheckedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }
+
+  const webCheckInInfo = useMemo(() => {
+    if (!departDate) return 'Pick a departure date above to see your 48-hour web check-in window.';
+    const target = new Date(`${departDate}T09:00:00+05:30`);
+    if (Number.isNaN(target.getTime())) return 'Select a valid departure date.';
+    const diffHours = Math.round((target.getTime() - Date.now()) / (1000 * 60 * 60));
+    if (diffHours <= 0) return 'Flight date has arrived — check live airport terminal & gate.';
+    if (diffHours <= 48) return `Web Check-In is OPEN NOW (~${diffHours}h to departure).`;
+    const hoursUntilOpen = diffHours - 48;
+    const daysUntilOpen = Math.floor(hoursUntilOpen / 24);
+    return daysUntilOpen >= 1
+      ? `48h Web Check-In opens in ~${daysUntilOpen}d ${hoursUntilOpen % 24}h.`
+      : `48h Web Check-In opens in ~${hoursUntilOpen} hours.`;
+  }, [departDate]);
 
   const filteredCorridors = useMemo(
     () => (region === 'All' ? POPULAR_FLIGHTS : POPULAR_FLIGHTS.filter((f) => f.region === region)),
@@ -223,6 +252,40 @@ export function FlightsClient() {
           ))}
         </div>
       </section>
+
+      <details className="etn-collapse-card">
+        <summary className="etn-collapse-summary">
+          <div>
+            <h2 className="etn-collapse-summary-title">
+              Flight Day Smart Checklist &amp; Web Check-In ({checkedIds.length}/{FLIGHT_CHECKLIST_ITEMS.length})
+            </h2>
+            <p className="etn-collapse-summary-sub">{webCheckInInfo}</p>
+          </div>
+          <span className="etn-collapse-toggle">
+            <span className="etn-collapse-toggle-open">Open ▼</span>
+            <span className="etn-collapse-toggle-close">Hide ▲</span>
+          </span>
+        </summary>
+        <div className="etn-collapse-body">
+          <ul className="etn-flight-checklist">
+            {FLIGHT_CHECKLIST_ITEMS.map((item) => {
+              const done = checkedIds.includes(item.id);
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => toggleChecklist(item.id)}
+                    className={`etn-flight-check-item ${done ? 'etn-flight-check-item--done' : ''}`}
+                  >
+                    <span className="etn-flight-check-box">{done ? '✓' : ''}</span>
+                    <span>{item.label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </details>
 
       <section className="etn-planner-card">
         <div className="etn-planner-section-head">

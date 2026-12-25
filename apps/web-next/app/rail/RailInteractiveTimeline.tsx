@@ -176,6 +176,25 @@ export function RailInteractiveTimeline({
               ? Math.round(st.distanceKm - currentDistanceKm)
               : null;
 
+          const parseClockToMinutes = (label: string | null | undefined): number | null => {
+            if (!label) return null;
+            const m = label.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+            if (!m) return null;
+            let h = Number(m[1]) % 12;
+            const mins = Number(m[2]);
+            if (m[3]!.toUpperCase() === 'PM') h += 12;
+            return h * 60 + mins;
+          };
+
+          const arrMins = parseClockToMinutes(arrDisplay);
+          const depMins = parseClockToMinutes(depDisplay);
+          let haltMinutes: number | null = null;
+          if (arrMins !== null && depMins !== null) {
+            let diff = depMins - arrMins;
+            if (diff < 0) diff += 24 * 60;
+            if (diff >= 1 && diff <= 120) haltMinutes = diff;
+          }
+
           return (
             <li
               key={`${st.stationCode}-${st.sequence}`}
@@ -230,6 +249,15 @@ export function RailInteractiveTimeline({
                   </div>
                   <div className="etn-itl-badges">
                     {st.platform && <span className="etn-itl-pf">PF {st.platform}</span>}
+                    {haltMinutes !== null && (
+                      <span
+                        className={`etn-itl-halt ${
+                          haltMinutes >= 8 ? 'etn-itl-halt--food' : ''
+                        }`}
+                      >
+                        {haltMinutes >= 8 ? `${haltMinutes}m Food Stop` : `${haltMinutes}m Halt`}
+                      </span>
+                    )}
                     {isLive && (
                       <span className={`etn-itl-status etn-itl-status--${delayTone}`}>
                         {isCurrent

@@ -8,6 +8,7 @@ import {
 import MetroMap from '../components/MetroMap';
 import { MetroRouteForm } from './MetroRouteForm';
 import { MetroStationsExplorer, type CompactStationItem } from './MetroStationsExplorer';
+import { NearestMetroWidget } from './NearestMetroWidget';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,6 +86,12 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
         defaultFromId={defaultFrom}
         defaultToId={defaultTo}
         popular={popular}
+      />
+
+      <NearestMetroWidget
+        networkId={active.id}
+        networkName={active.name}
+        stations={compactStations}
       />
 
       <details className="etn-collapse-card">

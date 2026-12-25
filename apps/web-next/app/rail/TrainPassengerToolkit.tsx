@@ -24,6 +24,7 @@ interface TrainPassengerToolkitProps {
   originCode: string;
   destinationCode: string;
   destinationName: string;
+  liveSummary?: string | null;
   currentWeather?: StationWeatherInfo | null;
   weather: StationWeatherInfo | null;
   partnerOptions: readonly BookingPartnerOption[];
@@ -104,6 +105,7 @@ export function TrainPassengerToolkit({
   originCode,
   destinationCode,
   destinationName,
+  liveSummary,
   currentWeather,
   weather,
   partnerOptions,
@@ -156,6 +158,9 @@ export function TrainPassengerToolkit({
     const parts = [
       `Train ${trainNumber} — ${trainName} (${originCode} → ${destinationCode})`,
     ];
+    if (liveSummary) {
+      parts.push(`Live Status: ${liveSummary}`);
+    }
     if (card.coach || card.berth) {
       parts.push(
         `Coach/Seat: ${[card.coach.trim(), card.berth.trim()].filter(Boolean).join(' · ')}`,

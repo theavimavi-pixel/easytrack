@@ -4537,3 +4537,267 @@ img, svg, canvas, video {
   background: #1E3A5F;
   color: #F7F7F7;
 }
+
+/* Halt Duration Badge, Recent Trains, Nearest Metro, Home Active Trips & Flight Checklist */
+.etn-itl-halt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.11rem 0.42rem;
+  border-radius: 6px;
+  background: #ECECEC;
+  color: #4A4A50;
+}
+
+.etn-itl-halt--food {
+  background: #FEF7E0;
+  color: #B06000;
+  border: 1px solid #F1D38A;
+}
+
+.etn-recent-bar {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed #DFDFE4;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.etn-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.etn-recent-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #800020;
+  text-transform: uppercase;
+}
+
+.etn-recent-hint {
+  font-size: 0.72rem;
+  color: #5A5A60;
+}
+
+.etn-recent-chip-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.etn-recent-star {
+  background: #F5F5F5;
+  border: 1px solid #D8D8DC;
+  border-radius: 999px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: #7A7A82;
+  cursor: pointer;
+}
+
+.etn-recent-star--on {
+  background: #FEF7E0;
+  border-color: #E8C060;
+  color: #B06000;
+}
+
+.etn-nearby-card {
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: #F5F5F5;
+  border: 1px solid #DFDFE4;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.etn-nearby-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.etn-nearby-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #1D1D1F;
+}
+
+.etn-nearby-sub {
+  margin: 0.16rem 0 0;
+  font-size: 0.78rem;
+  color: #5A5A60;
+}
+
+.etn-nearby-error {
+  margin: 0.55rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #800020;
+}
+
+.etn-nearby-list {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.etn-nearby-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.6rem 0.78rem;
+  border-radius: 10px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  text-decoration: none;
+  color: #1D1D1F;
+}
+
+.etn-nearby-item:hover {
+  background: #F5E6EA;
+  border-color: #800020;
+}
+
+.etn-nearby-name {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.etn-nearby-lines {
+  display: block;
+  font-size: 0.74rem;
+  color: #5A5A60;
+}
+
+.etn-nearby-dist {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #800020;
+  white-space: nowrap;
+}
+
+.etn-active-trip-strip {
+  margin-top: 0.9rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  background: rgba(245, 245, 245, 0.95);
+  border: 1px solid #E3C2CB;
+  color: #1D1D1F;
+}
+
+.etn-active-trip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.etn-active-trip-more {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #800020;
+  text-decoration: none;
+}
+
+.etn-active-trip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem;
+}
+
+.etn-active-trip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0.58rem 0.72rem;
+  border-radius: 10px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  text-decoration: none;
+  color: #1D1D1F;
+}
+
+.etn-active-trip-card:hover {
+  background: #F5E6EA;
+  border-color: #800020;
+}
+
+.etn-active-trip-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #800020;
+}
+
+.etn-active-trip-sub {
+  font-size: 0.75rem;
+  color: #4A4A50;
+}
+
+.etn-flight-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.etn-flight-check-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: #F5F5F5;
+  border: 1px solid #DFDFE4;
+  color: #1D1D1F;
+  cursor: pointer;
+}
+
+.etn-flight-check-item--done {
+  background: #E6F4EA;
+  border-color: #B6DFC2;
+  color: #137333;
+  text-decoration: line-through;
+}
+
+.etn-flight-check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid #800020;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.etn-flight-check-item--done .etn-flight-check-box {
+  background: #137333;
+  border-color: #137333;
+  color: #F7F7F7;
+}

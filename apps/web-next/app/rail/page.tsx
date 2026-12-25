@@ -7,6 +7,7 @@ import { CoachPositionFinder } from './CoachPositionFinder';
 import { RailRouteMap, type RouteMapStop } from './RailRouteMap';
 import { RailSmartExtras, type UpcomingAlertStop } from './RailSmartExtras';
 import { RailInteractiveTimeline, type InteractiveStopItem } from './RailInteractiveTimeline';
+import { RailRecentTrains } from './RailRecentTrains';
 
 export const dynamic = 'force-dynamic';
 
@@ -663,6 +664,15 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                 Track
               </button>
             </div>
+            <RailRecentTrains
+              currentTrainNumber={activeTrainNumber || undefined}
+              currentTrainName={liveStatus.trainName ?? selectedTrain?.name}
+              currentRouteLabel={
+                effectiveOriginCode !== 'IN' && effectiveDestCode !== 'IN'
+                  ? `${effectiveOriginCode}→${effectiveDestCode}`
+                  : undefined
+              }
+            />
             {trimmedQ && !isDirectFiveDigitQuery && (
               <div className="etn-result-box">
                 {searchResults.length === 0 ? (
@@ -1050,6 +1060,26 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                 originCode={effectiveOriginCode}
                 destinationCode={effectiveDestCode}
                 destinationName={effectiveDestName}
+                liveSummary={
+                  liveStatus.state === 'live'
+                    ? [
+                        formatStatusLabel(liveStatus.statusText),
+                        liveStatus.delayMinutes !== null && liveStatus.delayMinutes !== undefined
+                          ? liveStatus.delayMinutes <= 0
+                            ? 'On Time'
+                            : `Delayed +${liveStatus.delayMinutes} min`
+                          : null,
+                        liveStatus.currentStationName
+                          ? `At ${liveStatus.currentStationName}${liveStatus.currentStationCode ? ` (${liveStatus.currentStationCode})` : ''}`
+                          : null,
+                        liveStatus.nextHalt
+                          ? `Next: ${liveStatus.nextHalt.stationName} (${liveStatus.nextHalt.stationCode})`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')
+                    : null
+                }
                 currentWeather={currentAreaWeather}
                 weather={destinationWeather}
                 partnerOptions={trainPartners}
