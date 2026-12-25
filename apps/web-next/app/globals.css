@@ -3903,3 +3903,143 @@ img, svg, canvas, video {
   border: 1px solid #E3C2CB;
   margin-left: 0.35rem;
 }
+
+/* Live Journey Progress Bar, Delay Trend & Run Days */
+.etn-progress-wrap {
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: #F5F5F5;
+  border: 1px solid #E3C2CB;
+}
+
+.etn-progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1D1D1F;
+}
+
+.etn-progress-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: #E3C2CB;
+  overflow: visible;
+  margin: 0.35rem 0 0.25rem;
+}
+
+.etn-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #800020;
+  transition: width 0.3s ease;
+}
+
+.etn-progress-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #800020;
+  color: #F7F7F7;
+  border: 2px solid #F5F5F5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(74, 0, 18, 0.28);
+}
+
+.etn-trend-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: #F5E6EA;
+  color: #800020;
+  border: 1px solid #E3C2CB;
+}
+
+.etn-trend-pill--slipping {
+  background: #800020;
+  color: #F7F7F7;
+  border-color: #800020;
+}
+
+.etn-rundays-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: 12px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  margin-bottom: 0.85rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.etn-rundays-row {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  flex-wrap: nowrap;
+}
+
+.etn-runday-pill {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #F5F5F5;
+  color: #7A7A82;
+  border: 1px solid #D8D8DC;
+}
+
+.etn-runday-pill--on {
+  background: #800020;
+  color: #F7F7F7;
+  border-color: #800020;
+}
+
+.etn-coach-pill {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.etn-coach-pill--selected {
+  background: #4A0012;
+  border-color: #4A0012;
+  color: #F7F7F7;
+  box-shadow: 0 0 0 2px #E3C2CB;
+}
+
+.etn-coach-callout {
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  background: #F5E6EA;
+  border: 1px solid #800020;
+  color: #1D1D1F;
+  font-size: 0.8rem;
+}
+
+.etn-departed-collapse {
+  margin-bottom: 0.65rem;
+}

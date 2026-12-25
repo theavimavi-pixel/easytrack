@@ -3,6 +3,7 @@ import { FIXTURE_RAIL_CATALOGUE } from '../../../../packages/rail/data/fixture-t
 import { searchTrains, trainsBetweenStations } from '../../../../packages/rail/src/search.ts';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners.ts';
 import { TrainPassengerToolkit, type StationWeatherInfo } from './TrainPassengerToolkit';
+import { CoachPositionFinder } from './CoachPositionFinder';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +59,11 @@ interface RailRadarLiveStatus {
   nextHalt?: RailRadarHaltRef | null;
   source?: RailRadarStationRef | null;
   destination?: RailRadarStationRef | null;
+  runDays?: boolean[] | null;
+  durationText?: string | null;
+  returnTrain?: string | null;
+  delayTrend?: 'recovering' | 'slipping' | 'steady' | null;
+  progressPercent?: number | null;
   coaches?: string[];
   exceptions?: string[];
   route?: RailRadarRouteStop[];
@@ -129,6 +135,86 @@ function parseHaltRef(val: unknown): RailRadarHaltRef | null {
     stationName,
     distance: asFiniteNumber(obj['distance']),
   };
+}
+
+function parseRunDays(val: unknown): boolean[] | null {
+  const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  if (typeof val === 'string') {
+    const clean = val.trim();
+    if (/^[01YNyn]{7}$/.test(clean)) {
+      return clean.split('').map((c) => c === '1' || c.toUpperCase() === 'Y');
+    }
+    const lower = clean.toLowerCase();
+    if (lower === 'daily' || lower === 'all' || lower === 'all days') {
+      return [true, true, true, true, true, true, true];
+    }
+    const flags = dayKeys.map((k) => lower.includes(k));
+    return flags.some(Boolean) ? flags : null;
+  }
+  if (Array.isArray(val) && val.length > 0) {
+    if (val.length === 7 && val.every((x) => typeof x === 'boolean' || x === 0 || x === 1)) {
+      return val.map((x) => Boolean(x));
+    }
+    const joined = val.map((x) => String(x).toLowerCase()).join(' ');
+    const flags = dayKeys.map((k) => joined.includes(k));
+    return flags.some(Boolean) ? flags : null;
+  }
+  const obj = asRecord(val);
+  if (obj) {
+    const flags = dayKeys.map((k) => {
+      for (const [ok, ov] of Object.entries(obj)) {
+        if (ok.toLowerCase().startsWith(k)) return Boolean(ov);
+      }
+      return false;
+    });
+    return flags.some(Boolean) ? flags : null;
+  }
+  return null;
+}
+
+function computeDelayTrend(
+  route: readonly RailRadarRouteStop[],
+): 'recovering' | 'slipping' | 'steady' | null {
+  const observedDelays: number[] = [];
+  for (const st of route) {
+    if (st.status === 'departed' || st.status === 'at-station' || st.provenance === 'observed') {
+      const d = st.delayDeparture ?? st.delayArrival;
+      if (d !== null && d !== undefined && Number.isFinite(d)) {
+        observedDelays.push(d);
+      }
+    }
+  }
+  if (observedDelays.length < 2) return null;
+  const latest = observedDelays[observedDelays.length - 1]!;
+  const earlier = observedDelays[Math.max(0, observedDelays.length - 3)]!;
+  const delta = latest - earlier;
+  if (delta <= -3) return 'recovering';
+  if (delta >= 3) return 'slipping';
+  return 'steady';
+}
+
+function computeProgressPercent(
+  distanceCoveredKm: number | null,
+  totalDistanceKm: number | null,
+  route: readonly RailRadarRouteStop[],
+): number | null {
+  if (
+    distanceCoveredKm !== null &&
+    totalDistanceKm !== null &&
+    totalDistanceKm > 0
+  ) {
+    const pct = Math.round((distanceCoveredKm / totalDistanceKm) * 100);
+    return Math.max(0, Math.min(100, pct));
+  }
+  if (route.length >= 2) {
+    const departedCount = route.filter((s) => s.status === 'departed').length;
+    const atStation = route.some((s) => s.status === 'at-station');
+    if (departedCount > 0 || atStation) {
+      const pct = Math.round((departedCount / (route.length - 1)) * 100);
+      return Math.max(0, Math.min(100, pct));
+    }
+  }
+  return null;
 }
 
 function describeWeatherCode(code: number): { label: string; alert: boolean } {
@@ -262,6 +348,24 @@ async function fetchRailRadarLiveStatus(trainNumber: string): Promise<RailRadarL
     const source = parseStationRef(trainMeta?.['source']);
     const destination = parseStationRef(trainMeta?.['destination']);
 
+    const returnTrainRaw = trainMeta?.['returnTrain'];
+    const returnTrain =
+      typeof returnTrainRaw === 'string' && /^\d{5}$/.test(returnTrainRaw.trim())
+        ? returnTrainRaw.trim()
+        : typeof returnTrainRaw === 'number' && Number.isFinite(returnTrainRaw)
+          ? String(returnTrainRaw)
+          : null;
+
+    const durationRaw = trainMeta?.['duration'];
+    const durationText =
+      typeof durationRaw === 'string' && durationRaw.trim()
+        ? durationRaw.trim()
+        : typeof durationRaw === 'number' && Number.isFinite(durationRaw) && durationRaw > 0
+          ? `${Math.floor(durationRaw / 60)}h ${Math.round(durationRaw % 60)}m`
+          : null;
+
+    const runDays = parseRunDays(trainMeta?.['runDays']);
+
     const coachPositionRaw = asNonEmptyString(trainMeta?.['coachPosition']);
     const coaches = coachPositionRaw
       ? coachPositionRaw
@@ -322,6 +426,9 @@ async function fetchRailRadarLiveStatus(trainNumber: string): Promise<RailRadarL
       asNonEmptyString(raw.meta?.timestamp) ??
       null;
 
+    const delayTrend = computeDelayTrend(route);
+    const progressPercent = computeProgressPercent(distanceCoveredKm, totalDistanceKm, route);
+
     return {
       state: 'live',
       trainName,
@@ -339,6 +446,11 @@ async function fetchRailRadarLiveStatus(trainNumber: string): Promise<RailRadarL
       nextHalt,
       source,
       destination,
+      runDays,
+      durationText,
+      returnTrain,
+      delayTrend,
+      progressPercent,
       coaches,
       exceptions,
       route,
@@ -677,6 +789,67 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                       </span>
                     </div>
                   </div>
+
+                  {liveStatus.progressPercent !== null && liveStatus.progressPercent !== undefined && (
+                    <div className="etn-progress-wrap" aria-label="Journey progress">
+                      <div className="etn-progress-head">
+                        <span>
+                          Journey {liveStatus.progressPercent}% complete
+                          {liveStatus.totalDistanceKm !== null &&
+                          liveStatus.totalDistanceKm !== undefined &&
+                          liveStatus.distanceCoveredKm !== null &&
+                          liveStatus.distanceCoveredKm !== undefined
+                            ? ` · ${Math.max(0, liveStatus.totalDistanceKm - liveStatus.distanceCoveredKm)} km left`
+                            : ''}
+                        </span>
+                        {liveStatus.delayTrend && (
+                          <span
+                            className={`etn-trend-pill ${
+                              liveStatus.delayTrend === 'slipping' ? 'etn-trend-pill--slipping' : ''
+                            }`}
+                          >
+                            {liveStatus.delayTrend === 'recovering'
+                              ? 'Recovering Time ↓'
+                              : liveStatus.delayTrend === 'slipping'
+                                ? 'Delay Rising ↑'
+                                : 'Holding Pace →'}
+                          </span>
+                        )}
+                      </div>
+                      <div className="etn-progress-track">
+                        <div
+                          className="etn-progress-fill"
+                          style={{ width: `${liveStatus.progressPercent}%` }}
+                        />
+                        <div
+                          className="etn-progress-marker"
+                          style={{ left: `${Math.min(96, Math.max(4, liveStatus.progressPercent))}%` }}
+                          aria-hidden="true"
+                        >
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="4" y="3" width="16" height="14" rx="3" />
+                            <path d="M4 11h16" />
+                            <path d="M12 3v8" />
+                            <path d="m8 19-2 3" />
+                            <path d="m16 19 2 3" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          color: '#5A5A60',
+                          marginTop: '0.25rem',
+                        }}
+                      >
+                        <span>{effectiveOriginCode}</span>
+                        <span>{effectiveDestCode}</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="etn-status-strip">
@@ -700,53 +873,42 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                 </div>
               )}
 
-              {liveStatus.coaches && liveStatus.coaches.length > 0 && (
-                <div className="etn-coach-card" aria-label="Coach Composition">
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.5rem',
-                      marginBottom: '0.45rem',
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: '0.76rem',
-                        fontWeight: 800,
-                        color: '#800020',
-                        textTransform: 'uppercase',
-                      }}
+              {(liveStatus.runDays || liveStatus.returnTrain || liveStatus.durationText) && (
+                <div className="etn-rundays-card" aria-label="Train Schedule Days and Return Train">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
+                    {liveStatus.runDays && (
+                      <div className="etn-rundays-row" aria-label="Running days">
+                        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((label, idx) => (
+                          <span
+                            key={`${label}-${idx}`}
+                            className={`etn-runday-pill ${
+                              liveStatus.runDays?.[idx] ? 'etn-runday-pill--on' : ''
+                            }`}
+                          >
+                            {label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {liveStatus.durationText && (
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#5A5A60' }}>
+                        Journey Time: {liveStatus.durationText}
+                      </span>
+                    )}
+                  </div>
+                  {liveStatus.returnTrain && (
+                    <Link
+                      href={`/rail?train=${liveStatus.returnTrain}`}
+                      className="etn-filter-chip etn-filter-chip--active"
                     >
-                      Coach Position ({liveStatus.coaches.length} units)
-                    </span>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#5A5A60' }}>
-                      Swipe →
-                    </span>
-                  </div>
-                  <div className="etn-coach-strip">
-                    {liveStatus.coaches.map((coach, idx) => {
-                      const upper = coach.toUpperCase();
-                      const isEngine = upper.startsWith('ENG') || upper.startsWith('LOCO');
-                      const isAc = /^(A|B|CC|EC|H|M|E)\d*$/i.test(upper);
-                      return (
-                        <span
-                          key={`${coach}-${idx}`}
-                          className={`etn-coach-pill ${
-                            isEngine
-                              ? 'etn-coach-pill--engine'
-                              : isAc
-                                ? 'etn-coach-pill--ac'
-                                : ''
-                          }`}
-                        >
-                          {coach}
-                        </span>
-                      );
-                    })}
-                  </div>
+                      Track Return {liveStatus.returnTrain} →
+                    </Link>
+                  )}
                 </div>
+              )}
+
+              {liveStatus.coaches && liveStatus.coaches.length > 0 && (
+                <CoachPositionFinder trainNumber={activeTrainNumber} coaches={liveStatus.coaches} />
               )}
 
               <TrainPassengerToolkit
@@ -760,18 +922,25 @@ export default async function RailPage({ searchParams }: RailPageProps) {
               />
 
               {liveStops ? (
-                <ol className="etn-rail-timeline" aria-label="Live Halting Stations">
-                  {liveStops.map((st, idx) => {
+                (() => {
+                  const firstActiveIdx = liveStops.findIndex(
+                    (st) =>
+                      st.status !== 'departed' ||
+                      (liveStatus.currentStationCode !== null &&
+                        liveStatus.currentStationCode === st.stationCode),
+                  );
+                  const splitIdx = firstActiveIdx > 0 ? firstActiveIdx : 0;
+                  const departedStops = splitIdx > 0 ? liveStops.slice(0, splitIdx) : [];
+                  const remainingStops = liveStops.slice(splitIdx);
+                  const renderLiveStop = (st: RailRadarRouteStop, absoluteIdx: number) => {
                     const isCurrent =
                       st.status === 'at-station' ||
                       (liveStatus.currentStationCode !== null &&
                         liveStatus.currentStationCode === st.stationCode);
-                    const isDeparted = st.status === 'departed';
-                    const delayVal =
-                      st.delayDeparture ?? st.delayArrival ?? null;
+                    const isDeparted = st.status === 'departed' && !isCurrent;
+                    const delayVal = st.delayDeparture ?? st.delayArrival ?? null;
                     const arrText = st.actualArrival ?? st.scheduledArrival;
                     const depText = st.actualDeparture ?? st.scheduledDeparture;
-
                     return (
                       <li
                         key={`${st.stationCode}-${st.sequence}`}
@@ -785,7 +954,7 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                       >
                         <span
                           className={`etn-rail-dot ${
-                            idx === 0 || idx === liveStops.length - 1
+                            absoluteIdx === 0 || absoluteIdx === liveStops.length - 1
                               ? 'etn-rail-dot--terminal'
                               : ''
                           }`}
@@ -807,13 +976,50 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                             {isCurrent ? 'At Station ●' : isDeparted ? 'Departed ✓' : 'Upcoming'}
                             {arrText ? ` · Arr ${arrText}` : ''}
                             {depText ? ` · Dep ${depText}` : ''}
-                            {delayVal !== null && delayVal > 0 ? ` · +${Math.round(delayVal)}m` : ''}
+                            {delayVal !== null && delayVal > 0
+                              ? ` · +${Math.round(delayVal)}m`
+                              : delayVal !== null && delayVal <= 0 && (isCurrent || isDeparted)
+                                ? ' · On Time'
+                                : ''}
                           </div>
                         </div>
                       </li>
                     );
-                  })}
-                </ol>
+                  };
+
+                  return (
+                    <>
+                      {departedStops.length > 0 && (
+                        <details className="etn-collapse-card etn-departed-collapse">
+                          <summary className="etn-collapse-summary">
+                            <div>
+                              <h3 className="etn-collapse-summary-title">
+                                {departedStops.length} Departed{' '}
+                                {departedStops.length === 1 ? 'Stop' : 'Stops'}
+                              </h3>
+                              <p className="etn-collapse-summary-sub">
+                                Tap to expand earlier stations ({departedStops[0]?.stationCode} →{' '}
+                                {departedStops[departedStops.length - 1]?.stationCode})
+                              </p>
+                            </div>
+                            <span className="etn-collapse-toggle">
+                              <span className="etn-collapse-toggle-open">Show ▼</span>
+                              <span className="etn-collapse-toggle-close">Hide ▲</span>
+                            </span>
+                          </summary>
+                          <div className="etn-collapse-body">
+                            <ol className="etn-rail-timeline" aria-label="Departed Stations">
+                              {departedStops.map((st, i) => renderLiveStop(st, i))}
+                            </ol>
+                          </div>
+                        </details>
+                      )}
+                      <ol className="etn-rail-timeline" aria-label="Current and Upcoming Halts">
+                        {remainingStops.map((st, i) => renderLiveStop(st, splitIdx + i))}
+                      </ol>
+                    </>
+                  );
+                })()
               ) : (
                 selectedTrain && (
                   <ol className="etn-rail-timeline">

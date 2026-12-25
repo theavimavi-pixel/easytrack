@@ -138,6 +138,11 @@ export function TrainPassengerToolkit({
     e.preventDefault();
     try {
       window.localStorage.setItem(storageKey(trainNumber), JSON.stringify(card));
+      window.dispatchEvent(
+        new CustomEvent('etn-coach-card-updated', {
+          detail: { trainNumber, coach: card.coach },
+        }),
+      );
       setSavedNotice('Saved offline on this device.');
       window.setTimeout(() => setSavedNotice(''), 2500);
     } catch {
