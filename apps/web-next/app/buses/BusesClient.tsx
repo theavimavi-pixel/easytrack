@@ -76,8 +76,10 @@ export function BusesClient() {
   const [guests, setGuests] = useState(Number(searchParams.get('guests') ?? '1') || 1);
   const [coachFilter, setCoachFilter] = useState<BusCoachType>('All');
   const [activeBusNetId, setActiveBusNetId] = useState<string>(OFFICIAL_BUS_NETWORKS[0]?.id ?? 'delhi-dtc');
-  const [busRouteQuery, setBusRouteQuery] = useState('');
-  const [selectedBusRoute, setSelectedBusRoute] = useState<CompactBusRouteTuple | null>(null);
+  const [busFromStop, setBusFromStop] = useState('');
+  const [busToStop, setBusToStop] = useState('');
+  const [busRouteCode, setBusRouteCode] = useState('');
+  const [expandedRouteKey, setExpandedRouteKey] = useState<string | null>(null);
   const [reverseBusDir, setReverseBusDir] = useState(false);
 
   const activeBusNetwork = useMemo(
@@ -87,17 +89,35 @@ export function BusesClient() {
 
   const officialBusMatches = useMemo((): { total: number; items: readonly CompactBusRouteTuple[] } => {
     if (!activeBusNetwork) return { total: 0, items: [] };
-    const q = busRouteQuery.trim().toLowerCase();
-    if (!q) {
+    const qFrom = busFromStop.trim().toLowerCase();
+    const qTo = busToStop.trim().toLowerCase();
+    const qCode = busRouteCode.trim().toLowerCase();
+
+    if (!qFrom && !qTo && !qCode) {
       return { total: activeBusNetwork.routes.length, items: activeBusNetwork.routes.slice(0, 18) };
     }
-    const tokens = q.split(/\s+/).filter(Boolean);
+
+    const fromTokens = qFrom ? qFrom.split(/\s+/).filter(Boolean) : [];
+    const toTokens = qTo ? qTo.split(/\s+/).filter(Boolean) : [];
+    const matchesTokens = (text: string, tokens: string[]) => tokens.every((tok) => text.includes(tok));
+
     const matched = activeBusNetwork.routes.filter(([code, agency, from, to]) => {
-      const hay = `${code} ${agency} ${from} ${to}`.toLowerCase();
-      return tokens.every((tok) => hay.includes(tok));
+      if (qCode && !`${code} ${agency}`.toLowerCase().includes(qCode)) return false;
+      const fLow = from.toLowerCase();
+      const tLow = to.toLowerCase();
+      const bothLow = `${fLow} ${tLow}`;
+      if (fromTokens.length > 0 && toTokens.length > 0) {
+        return (
+          (matchesTokens(fLow, fromTokens) && matchesTokens(tLow, toTokens)) ||
+          (matchesTokens(tLow, fromTokens) && matchesTokens(fLow, toTokens))
+        );
+      }
+      if (fromTokens.length > 0) return matchesTokens(bothLow, fromTokens);
+      if (toTokens.length > 0) return matchesTokens(bothLow, toTokens);
+      return true;
     });
     return { total: matched.length, items: matched.slice(0, 24) };
-  }, [activeBusNetwork, busRouteQuery]);
+  }, [activeBusNetwork, busFromStop, busToStop, busRouteCode]);
 
   const filteredRoutes = useMemo(
     () =>
@@ -300,8 +320,10 @@ export function BusesClient() {
                 className={`etn-filter-chip ${net.id === activeBusNetwork.id ? 'etn-filter-chip--active' : ''}`}
                 onClick={() => {
                   setActiveBusNetId(net.id);
-                  setBusRouteQuery('');
-                  setSelectedBusRoute(null);
+                  setBusFromStop('');
+                  setBusToStop('');
+                  setBusRouteCode('');
+                  setExpandedRouteKey(null);
                   setReverseBusDir(false);
                 }}
               >
@@ -311,186 +333,237 @@ export function BusesClient() {
           </div>
 
           <div className="etn-planner-form-grid" style={{ marginTop: '0.85rem' }}>
-            <label className="etn-planner-field" style={{ gridColumn: '1 / -1' }}>
-              <span>Search by Bus Route Number or Stop / Area</span>
+            <label className="etn-planner-field">
+              <span>From Stop / Terminal</span>
               <input
                 type="search"
-                value={busRouteQuery}
-                onChange={(e) => setBusRouteQuery(e.target.value)}
+                value={busFromStop}
+                onChange={(e) => setBusFromStop(e.target.value)}
                 placeholder={
                   activeBusNetwork.id === 'delhi-dtc'
-                    ? 'e.g. 534, 764, Kashmere Gate, Rohini, Dwarka, Nehru Place, AIIMS...'
-                    : 'e.g. Panaji, Mapusa, Margao, Vasco, Calangute, Airport...'
+                    ? 'e.g. ISBT Kashmere Gate, Rohini, Anand Vihar'
+                    : 'e.g. Panaji, Mapusa, Margao'
                 }
               />
             </label>
-          </div>
-
-          {selectedBusRoute && (() => {
-            const [selCode, selAgency, selFrom, selTo, selStops] = selectedBusRoute;
-            const startTerminal = reverseBusDir ? selTo : selFrom;
-            const endTerminal = reverseBusDir ? selFrom : selTo;
-            return (
-              <div
-                role="region"
-                aria-label={`Route ${selCode} Details`}
-                style={{
-                  marginTop: '1rem',
-                  padding: '1.1rem 1.25rem',
-                  borderRadius: '14px',
-                  background: '#F5F5F5',
-                  border: '2px solid #800020',
-                  boxShadow: '0 6px 20px rgba(128, 0, 32, 0.08)',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    <span className="etn-trust-badge etn-trust-badge--official">ROUTE {selCode}</span>
-                    <span className="etn-dest-cat">{selAgency}</span>
-                    <span className="etn-dest-region">{activeBusNetwork.city}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="etn-btn-sm"
-                    onClick={() => setSelectedBusRoute(null)}
-                    aria-label="Close route details"
-                  >
-                    ✕ Close
-                  </button>
-                </div>
-
-                <h3 style={{ margin: '0.75rem 0 0.35rem', fontSize: '1.15rem', color: '#1D1D1F' }}>
-                  {startTerminal} → {endTerminal}
-                </h3>
-                <p className="etn-section-sub" style={{ marginBottom: '0.85rem' }}>
-                  <strong>Operator:</strong> {activeBusNetwork.operator} ·{' '}
-                  <strong>Scheduled Stops:</strong> {selStops > 0 ? `${selStops} stops` : 'Official corridor'}
-                  {activeBusNetwork.validUntil ? ` · Schedule valid up to ${activeBusNetwork.validUntil}` : ''}
-                </p>
-
-                <ol className="etn-rail-timeline" style={{ marginBottom: '0.9rem' }}>
-                  <li className="etn-rail-stop">
-                    <span className="etn-rail-dot etn-rail-dot--terminal" aria-hidden="true" />
-                    <div className="etn-rail-stop-body">
-                      <div className="etn-rail-stop-head">
-                        <strong>{startTerminal}</strong>
-                        <span className="etn-rail-km">Origin Terminal</span>
-                      </div>
-                      <div className="etn-rail-stop-meta">Boarding point for Route {selCode} ({selAgency})</div>
-                    </div>
-                  </li>
-                  <li className="etn-rail-stop">
-                    <span className="etn-rail-dot" aria-hidden="true" />
-                    <div className="etn-rail-stop-body">
-                      <div className="etn-rail-stop-head">
-                        <strong>
-                          {selStops > 2 ? `${selStops - 2} Intermediate Official Stops` : 'Direct Official Corridor'}
-                        </strong>
-                        <span className="etn-rail-km">Scheduled</span>
-                      </div>
-                      <div className="etn-rail-stop-meta">
-                        Official GTFS corridor · Live GPS bus ETA shown only when operator live feed is active
-                      </div>
-                    </div>
-                  </li>
-                  <li className="etn-rail-stop">
-                    <span className="etn-rail-dot etn-rail-dot--terminal" aria-hidden="true" />
-                    <div className="etn-rail-stop-body">
-                      <div className="etn-rail-stop-head">
-                        <strong>{endTerminal}</strong>
-                        <span className="etn-rail-km">Final Terminal</span>
-                      </div>
-                      <div className="etn-rail-stop-meta">Destination terminal for Route {selCode}</div>
-                    </div>
-                  </li>
-                </ol>
-
-                <div className="etn-dest-actions" style={{ flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="etn-btn-sm"
-                    onClick={() => setReverseBusDir((prev) => !prev)}
-                  >
-                    ⇄ Reverse Direction
-                  </button>
+            <label className="etn-planner-field">
+              <span>To Stop / Terminal</span>
+              <input
+                type="search"
+                value={busToStop}
+                onChange={(e) => setBusToStop(e.target.value)}
+                placeholder={
+                  activeBusNetwork.id === 'delhi-dtc'
+                    ? 'e.g. Okhla, Dwarka, Nehru Place, AIIMS'
+                    : 'e.g. Vasco, Calangute, Ponda'
+                }
+              />
+            </label>
+            <label className="etn-planner-field">
+              <span>Route Number (Optional)</span>
+              <input
+                type="search"
+                value={busRouteCode}
+                onChange={(e) => setBusRouteCode(e.target.value)}
+                placeholder={activeBusNetwork.id === 'delhi-dtc' ? 'e.g. 044, 534, 764' : 'e.g. PNJ, PRV'}
+              />
+            </label>
+            <div className="etn-planner-field" style={{ justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="etn-btn-sm"
+                  onClick={() => {
+                    setBusFromStop(busToStop);
+                    setBusToStop(busFromStop);
+                  }}
+                >
+                  ⇄ Swap Stops
+                </button>
+                {(busFromStop || busToStop || busRouteCode) && (
                   <button
                     type="button"
                     className="etn-btn-sm"
                     onClick={() => {
-                      setFromCity(startTerminal);
-                      setToCity(endTerminal);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      setBusFromStop('');
+                      setBusToStop('');
+                      setBusRouteCode('');
+                      setExpandedRouteKey(null);
                     }}
                   >
-                    Use in Bus Search ↑
+                    ✕ Clear
                   </button>
-                  <Link
-                    href={`/trip-planner?from=${encodeURIComponent(startTerminal)}&to=${encodeURIComponent(endTerminal)}&tab=buses`}
-                    className="etn-btn-sm etn-btn-sm--link"
-                  >
-                    Plan Full Trip →
-                  </Link>
-                  <Link href="/live" className="etn-btn-sm etn-btn-sm--link">
-                    Live Bus Radar →
-                  </Link>
-                </div>
+                )}
               </div>
-            );
-          })()}
+            </div>
+          </div>
 
-          <p className="etn-section-sub" style={{ marginTop: '0.65rem' }}>
+          <div className="etn-filter-row" style={{ marginTop: '0.65rem' }} aria-label="Quick Bus Hubs">
+            {(activeBusNetwork.id === 'delhi-dtc'
+              ? ['ISBT Kashmere Gate', 'Anand Vihar', 'Nehru Place', 'Dwarka', 'Rohini', 'Old Delhi']
+              : ['Panaji', 'Mapusa', 'Margao', 'Vasco', 'Ponda']
+            ).map((hub) => (
+              <button
+                key={hub}
+                type="button"
+                className={`etn-filter-chip ${busFromStop.toLowerCase() === hub.toLowerCase() ? 'etn-filter-chip--active' : ''}`}
+                onClick={() => setBusFromStop(hub)}
+              >
+                {hub}
+              </button>
+            ))}
+          </div>
+
+          <p className="etn-section-sub" style={{ marginTop: '0.75rem' }}>
             Showing <strong>{officialBusMatches.items.length}</strong> of{' '}
-            <strong>{officialBusMatches.total.toLocaleString()}</strong> official routes
-            {busRouteQuery.trim() ? ` matching "${busRouteQuery.trim()}"` : ''} · Tap any route card to view full details.
+            <strong>{officialBusMatches.total.toLocaleString()}</strong> official routes · Tap any route card to open full details right inside.
           </p>
 
           <div className="etn-dest-grid" style={{ marginTop: '0.75rem' }}>
             {officialBusMatches.items.map((routeTuple, idx) => {
               const [code, agency, from, to, stops] = routeTuple;
-              const isSelected =
-                selectedBusRoute !== null &&
-                selectedBusRoute[0] === code &&
-                selectedBusRoute[2] === from &&
-                selectedBusRoute[3] === to;
+              const routeKey = `${code}|${from}|${to}|${idx}`;
+              const isExpanded = expandedRouteKey === routeKey;
+              const startTerminal = isExpanded && reverseBusDir ? to : from;
+              const endTerminal = isExpanded && reverseBusDir ? from : to;
+
               return (
                 <article
-                  key={`${code}-${from}-${to}-${idx}`}
+                  key={routeKey}
                   className="etn-dest-card"
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isSelected}
                   style={{
-                    cursor: 'pointer',
-                    borderColor: isSelected ? '#800020' : undefined,
-                    boxShadow: isSelected ? '0 0 0 2px rgba(128, 0, 32, 0.2)' : undefined,
-                  }}
-                  onClick={() => {
-                    setSelectedBusRoute(routeTuple);
-                    setReverseBusDir(false);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedBusRoute(routeTuple);
-                      setReverseBusDir(false);
-                    }
+                    borderColor: isExpanded ? '#800020' : undefined,
+                    boxShadow: isExpanded ? '0 6px 20px rgba(128, 0, 32, 0.12)' : undefined,
                   }}
                 >
                   <div className="etn-dest-card-top">
                     <span className="etn-dest-region">Route {code}</span>
                     <span className="etn-dest-cat">{agency}</span>
                   </div>
-                  <h3>
-                    {from} → {to}
-                  </h3>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.45rem',
+                      margin: '0.55rem 0',
+                      paddingLeft: '0.75rem',
+                      borderLeft: '2.5px solid #800020',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#800020' }}>
+                        From
+                      </div>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1D1D1F', lineHeight: 1.3 }}>
+                        {startTerminal}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#5A5A60' }}>
+                        To
+                      </div>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1D1D1F', lineHeight: 1.3 }}>
+                        {endTerminal}
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="etn-dest-meta">
                     <strong>Scheduled Stops:</strong> {stops > 0 ? `${stops} stops` : 'Official corridor'}
                   </div>
+
                   <div className="etn-dest-actions">
-                    <span className="etn-btn-sm etn-btn-sm--link">
-                      {isSelected ? 'Viewing Details ✓' : 'View Route Details →'}
-                    </span>
+                    <button
+                      type="button"
+                      className="etn-btn-sm etn-btn-sm--link"
+                      style={isExpanded ? { background: '#800020', color: '#F7F7F7', borderColor: '#800020' } : undefined}
+                      aria-expanded={isExpanded}
+                      onClick={() => {
+                        if (isExpanded) {
+                          setExpandedRouteKey(null);
+                        } else {
+                          setExpandedRouteKey(routeKey);
+                          setReverseBusDir(false);
+                        }
+                      }}
+                    >
+                      {isExpanded ? 'Hide Details ▲' : 'View Route Details ▼'}
+                    </button>
                   </div>
+
+                  {isExpanded && (
+                    <div
+                      role="region"
+                      aria-label={`Route ${code} Details`}
+                      style={{
+                        marginTop: '0.85rem',
+                        paddingTop: '0.85rem',
+                        borderTop: '1px solid #E3C2CB',
+                      }}
+                    >
+                      <p className="etn-section-sub" style={{ marginBottom: '0.75rem', fontSize: '0.82rem' }}>
+                        <strong>Operator:</strong> {activeBusNetwork.operator}
+                        {activeBusNetwork.validUntil ? ` · Schedule valid up to ${activeBusNetwork.validUntil}` : ''}
+                      </p>
+
+                      <ol className="etn-rail-timeline" style={{ marginBottom: '0.85rem' }}>
+                        <li className="etn-rail-stop">
+                          <span className="etn-rail-dot etn-rail-dot--terminal" aria-hidden="true" />
+                          <div className="etn-rail-stop-body">
+                            <div className="etn-rail-stop-head">
+                              <strong>{startTerminal}</strong>
+                              <span className="etn-rail-km">Start</span>
+                            </div>
+                            <div className="etn-rail-stop-meta">Boarding Terminal · Route {code}</div>
+                          </div>
+                        </li>
+                        <li className="etn-rail-stop">
+                          <span className="etn-rail-dot" aria-hidden="true" />
+                          <div className="etn-rail-stop-body">
+                            <div className="etn-rail-stop-head">
+                              <strong>
+                                {stops > 2 ? `${stops - 2} Intermediate Stops` : 'Direct Official Corridor'}
+                              </strong>
+                              <span className="etn-rail-km">GTFS</span>
+                            </div>
+                            <div className="etn-rail-stop-meta">
+                              Official scheduled corridor · Live GPS shown only when operator live feed is active
+                            </div>
+                          </div>
+                        </li>
+                        <li className="etn-rail-stop">
+                          <span className="etn-rail-dot etn-rail-dot--terminal" aria-hidden="true" />
+                          <div className="etn-rail-stop-body">
+                            <div className="etn-rail-stop-head">
+                              <strong>{endTerminal}</strong>
+                              <span className="etn-rail-km">End</span>
+                            </div>
+                            <div className="etn-rail-stop-meta">Final Terminal · {agency}</div>
+                          </div>
+                        </li>
+                      </ol>
+
+                      <div className="etn-dest-actions" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+                        <button
+                          type="button"
+                          className="etn-btn-sm"
+                          onClick={() => setReverseBusDir((prev) => !prev)}
+                        >
+                          ⇄ Reverse
+                        </button>
+                        <Link
+                          href={`/trip-planner?from=${encodeURIComponent(startTerminal)}&to=${encodeURIComponent(endTerminal)}&tab=buses`}
+                          className="etn-btn-sm etn-btn-sm--link"
+                        >
+                          Plan Trip →
+                        </Link>
+                        <Link href="/live" className="etn-btn-sm etn-btn-sm--link">
+                          Live Radar →
+                        </Link>
+                      </div>
+                    </div>
+                  )}
                 </article>
               );
             })}
