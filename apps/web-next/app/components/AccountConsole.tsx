@@ -17,6 +17,7 @@ interface SavedTripPlan {
 
 const TRIPS_KEY = 'etn_saved_trips_v1';
 const HOTELS_KEY = 'etn_hotel_shortlist_v1';
+const RECENT_SEARCHES_KEY = 'etn_recent_searches_v1';
 
 export function AccountConsole() {
   const [email, setEmail] = useState('');
@@ -99,10 +100,11 @@ export function AccountConsole() {
     try {
       window.localStorage.removeItem(TRIPS_KEY);
       window.localStorage.removeItem(HOTELS_KEY);
+      window.localStorage.removeItem(RECENT_SEARCHES_KEY);
     } catch {
       // ignore
     }
-    setSignInNotice('Cleared all saved trips and hotel shortlists from this device.');
+    setSignInNotice('Cleared all saved trips, hotel shortlists, and recent searches from this device.');
   }
 
   return (

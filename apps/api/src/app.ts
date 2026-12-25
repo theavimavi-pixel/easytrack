@@ -71,7 +71,14 @@ export function createApp(opts: AppOptions = {}) {
   });
 
   const json = (res: ServerResponse, code: number, body: unknown) => {
-    res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    res.writeHead(code, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    });
     res.end(JSON.stringify(body));
   };
 

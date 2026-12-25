@@ -29,6 +29,9 @@ function sendJson(res: ServerResponse, code: number, body: unknown): void {
     'Content-Type': 'application/json',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   });
   res.end(JSON.stringify(body));
 }
@@ -37,17 +40,30 @@ async function readRawBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let total = 0;
+    let settled = false;
     req.on('data', (chunk: Buffer) => {
+      if (settled) return;
       total += chunk.length;
       if (total > MAX_BODY_BYTES) {
+        settled = true;
         reject(new Error('payload_too_large'));
-        req.destroy();
+        req.resume();
         return;
       }
       chunks.push(chunk);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-    req.on('error', reject);
+    req.on('end', () => {
+      if (!settled) {
+        settled = true;
+        resolve(Buffer.concat(chunks).toString('utf8'));
+      }
+    });
+    req.on('error', (err) => {
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
+    });
   });
 }
 
@@ -79,7 +95,6 @@ export function createBookingApi(opts: BookingApiOptions): BookingApiHandler {
           razorpayConfigured,
           metroOndc: metroDecision,
           railIrctc: railDecision,
-          ledgerEntries: svc.ledgerEntries().length,
         });
         return true;
       }
