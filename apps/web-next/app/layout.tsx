@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
 import Link from 'next/link';
 import './globals.css';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
@@ -6,6 +7,13 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileMenu } from './components/MobileMenu';
 import { LanguageToggle } from './components/LanguageToggle';
 import { HeaderNav, HeaderAccountLink } from './components/HeaderNav';
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 export const viewport: Viewport = {
   themeColor: '#F5F5F5',
@@ -55,7 +63,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body className="etn-next-body">
         <header className="etn-topbar">
           <div className="etn-topbar-inner">

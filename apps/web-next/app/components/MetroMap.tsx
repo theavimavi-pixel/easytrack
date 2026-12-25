@@ -40,11 +40,11 @@ type BasemapMode = 'streets' | 'light' | 'dark';
 const BASEMAP_STYLES: Record<BasemapMode, { label: string; url: string }> = {
   streets: {
     label: 'Streets',
-    url: 'https://tiles.openfreemap.org/styles/liberty',
+    url: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
   },
   light: {
-    label: 'Light',
-    url: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+    label: 'Detailed',
+    url: 'https://tiles.openfreemap.org/styles/liberty',
   },
   dark: {
     label: 'Dark',

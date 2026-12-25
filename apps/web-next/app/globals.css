@@ -8,7 +8,7 @@
 }
 
 :root {
-  --etn-font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --etn-font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), "Segoe UI", system-ui, sans-serif;
   --etn-crimson: #800020;
   --etn-crimson-dark: #630019;
   --etn-crimson-deep: #4A0012;
@@ -5348,4 +5348,63 @@ img, svg, canvas, video {
 
 .etn-quick-transit-links a {
   text-decoration: none;
+}
+
+/* =====================================================================
+   MapLibre WebGL Canvas Fix & Apple SF Pro / Inter Typography Polish
+   ===================================================================== */
+
+.maplibregl-canvas {
+  max-width: none !important;
+  height: 100% !important;
+}
+
+.maplibregl-map {
+  font-family: var(--etn-font-apple);
+}
+
+html,
+body,
+.etn-next-body {
+  font-weight: 400;
+  font-synthesis-weight: none;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1, h2, h3, h4, strong, b {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.etn-topnav a,
+.etn-topbar a,
+.etn-topnav-active,
+.etn-account-btn,
+.etn-lang-toggle,
+.etn-filter-chip,
+.etn-line-pill,
+.etn-map-chip,
+.etn-map-ctrl-btn,
+.etn-station-line-badge,
+.etn-banner-chip,
+.etn-trust-badge,
+.etn-collapse-toggle,
+.etn-btn,
+button {
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+}
+
+.etn-collapse-summary-title,
+.etn-nearby-title,
+.etn-rail-idle-title,
+.etn-map-inspector-main strong,
+.etn-itl-name,
+.etn-itl-code,
+.etn-itl-pf,
+.etn-itl-status,
+.etn-active-trip-title,
+.etn-near-bus-chip-name {
+  font-weight: 600 !important;
+  letter-spacing: -0.015em;
 }
