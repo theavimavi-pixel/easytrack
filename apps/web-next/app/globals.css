@@ -4055,6 +4055,9 @@ img, svg, canvas, video {
   border-radius: 12px;
   overflow: hidden;
   padding: 0.35rem;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
 }
 
 .etn-route-map-svg {
@@ -4073,6 +4076,226 @@ img, svg, canvas, video {
   border-radius: 10px;
   background: #F5F5F5;
   border: 1px solid #E3C2CB;
+}
+
+/* Interactive Geo-Map Toolbar, Controls, Scrubber & Pulse (Metro + Rail) */
+.etn-map-toolbar,
+.etn-rail-map-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  background: #F5F5F5;
+  border-bottom: 1px solid #DFDFE4;
+}
+
+.etn-rail-map-controls {
+  padding: 0 0 0.55rem;
+  background: transparent;
+  border-bottom: none;
+}
+
+.etn-map-search-wrap {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.etn-map-search-input {
+  width: 100%;
+  padding: 0.44rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid #D4D4DA;
+  background: #FFFFFF;
+  color: #1D1D1F;
+  font-size: 0.84rem;
+}
+
+.etn-map-search-input:focus {
+  outline: 2px solid rgba(128, 0, 32, 0.25);
+  border-color: #800020;
+}
+
+.etn-map-ctrl-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.etn-map-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.36rem 0.62rem;
+  border-radius: 8px;
+  border: 1px solid #D4D4DA;
+  background: #FFFFFF;
+  color: #1D1D1F;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.etn-map-ctrl-btn:hover:not(:disabled) {
+  border-color: #800020;
+  color: #800020;
+}
+
+.etn-map-ctrl-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.etn-map-ctrl-btn--primary,
+.etn-map-ctrl-btn--active {
+  background: #800020;
+  border-color: #800020;
+  color: #F5F5F5;
+}
+
+.etn-map-ctrl-btn--primary:hover:not(:disabled),
+.etn-map-ctrl-btn--active:hover:not(:disabled) {
+  background: #640019;
+  color: #FFFFFF;
+}
+
+.etn-map-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.45rem 0.75rem;
+  background: #ECECEC;
+  border-bottom: 1px solid #DFDFE4;
+}
+
+.etn-map-chip {
+  padding: 0.26rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid #C58B99;
+  background: #FFFFFF;
+  color: #1D1D1F;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.etn-map-chip--active,
+.etn-map-chip:hover {
+  background: #800020;
+  border-color: #800020;
+  color: #F5F5F5;
+}
+
+.etn-map-status-bar {
+  padding: 0.42rem 0.75rem;
+  background: #F5E6EA;
+  color: #4A0012;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-bottom: 1px solid #E3C2CB;
+}
+
+.etn-geo-stage {
+  position: relative;
+  background: #ECECEC;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  overflow: hidden;
+}
+
+.etn-geo-stage--dragging {
+  cursor: grabbing;
+}
+
+.etn-geo-svg {
+  width: 100%;
+  height: auto;
+  min-height: 260px;
+  max-height: 360px;
+  display: block;
+}
+
+.etn-map-zoom-badge {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(245, 245, 245, 0.92);
+  border: 1px solid #DFDFE4;
+  color: #5A5A60;
+  font-size: 0.7rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.etn-map-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  background: #F5F5F5;
+  border-top: 1px solid #E3C2CB;
+}
+
+.etn-map-inspector-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.etn-map-inspector-main strong {
+  color: #1D1D1F;
+  font-size: 0.92rem;
+}
+
+.etn-map-inspector-main span {
+  color: #5A5A60;
+  font-size: 0.78rem;
+}
+
+.etn-map-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.etn-map-attrib {
+  padding: 0.38rem 0.85rem;
+  background: #ECECEC;
+  border-top: 1px solid #DFDFE4;
+  font-size: 0.72rem;
+  color: #5A5A60;
+}
+
+.etn-route-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+
+.etn-route-slider {
+  flex: 1;
+  accent-color: #800020;
+  cursor: pointer;
+}
+
+@keyframes etn-map-pulse-anim {
+  0%, 100% { opacity: 0.16; }
+  50% { opacity: 0.38; }
+}
+
+.etn-map-pulse {
+  animation: etn-map-pulse-anim 1.8s ease-in-out infinite;
 }
 
 .etn-dual-weather-grid {

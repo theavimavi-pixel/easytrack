@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export interface RouteMapStop {
   stationCode: string;
@@ -42,13 +42,24 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
   }, [validStops]);
 
   const [selectedIdx, setSelectedIdx] = useState<number>(defaultIdx);
+  const [showAllCodes, setShowAllCodes] = useState<boolean>(false);
+  const [zoom, setZoom] = useState<number>(1);
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+
+  useEffect(() => {
+    setSelectedIdx(defaultIdx);
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }, [trainNumber, defaultIdx]);
 
   const projected = useMemo(() => {
     if (validStops.length < 2) return null;
-    const width = 340;
-    const height = 186;
-    const padX = 34;
-    const padY = 26;
+    const width = 380;
+    const height = 210;
+    const padX = 36;
+    const padY = 28;
 
     let minLat = Infinity;
     let maxLat = -Infinity;
@@ -89,23 +100,49 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
             .join(' ')
         : '';
 
-    return { width, height, points, fullPath, completedPath };
+    const lastDistance = points[points.length - 1]?.distanceKm ?? null;
+    const progressPct = Math.round(((Math.max(0, splitIdx) + 1) / points.length) * 100);
+
+    return { width, height, points, fullPath, completedPath, splitIdx, lastDistance, progressPct };
   }, [validStops]);
 
   if (!projected) return null;
 
-  const activePoint =
-    projected.points[selectedIdx] ?? projected.points[defaultIdx] ?? projected.points[0]!;
+  const safeIdx = Math.max(0, Math.min(projected.points.length - 1, selectedIdx));
+  const activePoint = projected.points[safeIdx] ?? projected.points[defaultIdx] ?? projected.points[0]!;
+  const remainingKm =
+    projected.lastDistance !== null &&
+    activePoint.distanceKm !== null &&
+    activePoint.distanceKm !== undefined
+      ? Math.max(0, Math.round(projected.lastDistance - activePoint.distanceKm))
+      : null;
+
+  const viewW = projected.width / zoom;
+  const viewH = projected.height / zoom;
+  const maxPanX = (projected.width - viewW) / 2;
+  const maxPanY = (projected.height - viewH) / 2;
+  const clampedPanX = Math.max(-maxPanX, Math.min(maxPanX, pan.x));
+  const clampedPanY = Math.max(-maxPanY, Math.min(maxPanY, pan.y));
+  const vbX = (projected.width - viewW) / 2 - clampedPanX;
+  const vbY = (projected.height - viewH) / 2 - clampedPanY;
+
+  function adjustZoom(delta: number) {
+    setZoom((prev) => {
+      const next = Math.max(1, Math.min(3.5, Math.round((prev + delta) * 10) / 10));
+      if (next === 1) setPan({ x: 0, y: 0 });
+      return next;
+    });
+  }
 
   return (
     <details className="etn-collapse-card etn-route-map-card" open>
       <summary className="etn-collapse-summary">
         <div>
           <h3 className="etn-collapse-summary-title">
-            Interactive Live Route Map ({projected.points.length} Geo-Stops)
+            Interactive Live Route Map ({projected.points.length} Geo-Stops · {projected.progressPct}%)
           </h3>
           <p className="etn-collapse-summary-sub">
-            Real lat/lng path for Train {trainNumber} — tap any station dot to inspect platform &amp; timing.
+            Zoom, drag, scrub stops, or tap any station on Train {trainNumber}&apos;s live path.
           </p>
         </div>
         <span className="etn-collapse-toggle">
@@ -115,20 +152,98 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
       </summary>
 
       <div className="etn-collapse-body">
-        <div className="etn-route-map-canvas">
+        {/* Interactive Map Controls Bar */}
+        <div className="etn-rail-map-controls">
+          <div className="etn-map-ctrl-group">
+            <button
+              type="button"
+              className="etn-map-ctrl-btn etn-map-ctrl-btn--primary"
+              onClick={() => {
+                setSelectedIdx(defaultIdx);
+                setZoom(1);
+                setPan({ x: 0, y: 0 });
+              }}
+              title="Jump back to live train position"
+            >
+              Live Train ●
+            </button>
+            <button
+              type="button"
+              className={`etn-map-ctrl-btn ${showAllCodes ? 'etn-map-ctrl-btn--active' : ''}`}
+              onClick={() => setShowAllCodes((v) => !v)}
+            >
+              {showAllCodes ? 'Codes On' : 'All Codes'}
+            </button>
+          </div>
+          <div className="etn-map-ctrl-group">
+            <button
+              type="button"
+              className="etn-map-ctrl-btn"
+              onClick={() => adjustZoom(0.5)}
+              aria-label="Zoom in route map"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="etn-map-ctrl-btn"
+              onClick={() => adjustZoom(-0.5)}
+              aria-label="Zoom out route map"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="etn-map-ctrl-btn"
+              onClick={() => {
+                setZoom(1);
+                setPan({ x: 0, y: 0 });
+              }}
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+          </div>
+        </div>
+
+        <div
+          className={`etn-route-map-canvas ${isDragging ? 'etn-geo-stage--dragging' : ''}`}
+          onPointerDown={(e) => {
+            if ((e.target as HTMLElement).closest('.etn-route-node')) return;
+            setIsDragging(true);
+            dragStartRef.current = { x: e.clientX, y: e.clientY, panX: clampedPanX, panY: clampedPanY };
+            (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            if (!isDragging || !dragStartRef.current) return;
+            const dx = (e.clientX - dragStartRef.current.x) / zoom;
+            const dy = (e.clientY - dragStartRef.current.y) / zoom;
+            setPan({
+              x: dragStartRef.current.panX + dx,
+              y: dragStartRef.current.panY + dy,
+            });
+          }}
+          onPointerUp={() => {
+            setIsDragging(false);
+            dragStartRef.current = null;
+          }}
+          onPointerCancel={() => {
+            setIsDragging(false);
+            dragStartRef.current = null;
+          }}
+        >
           <svg
-            viewBox={`0 0 ${projected.width} ${projected.height}`}
+            viewBox={`${vbX.toFixed(1)} ${vbY.toFixed(1)} ${viewW.toFixed(1)} ${viewH.toFixed(1)}`}
             className="etn-route-map-svg"
             role="img"
             aria-label={`Geographic route map for train ${trainNumber}`}
           >
             {/* Subtle geographic gridlines */}
-            <line x1="0" y1="46" x2={projected.width} y2="46" stroke="#DFDFE4" strokeWidth="1" />
-            <line x1="0" y1="93" x2={projected.width} y2="93" stroke="#DFDFE4" strokeWidth="1" />
-            <line x1="0" y1="140" x2={projected.width} y2="140" stroke="#DFDFE4" strokeWidth="1" />
-            <line x1="85" y1="0" x2="85" y2={projected.height} stroke="#DFDFE4" strokeWidth="1" />
-            <line x1="170" y1="0" x2="170" y2={projected.height} stroke="#DFDFE4" strokeWidth="1" />
-            <line x1="255" y1="0" x2="255" y2={projected.height} stroke="#DFDFE4" strokeWidth="1" />
+            <line x1="0" y1="52" x2={projected.width} y2="52" stroke="#DFDFE4" strokeWidth="1" />
+            <line x1="0" y1="105" x2={projected.width} y2="105" stroke="#DFDFE4" strokeWidth="1" />
+            <line x1="0" y1="158" x2={projected.width} y2="158" stroke="#DFDFE4" strokeWidth="1" />
+            <line x1="95" y1="0" x2="95" y2={projected.height} stroke="#DFDFE4" strokeWidth="1" />
+            <line x1="190" y1="0" x2="190" y2={projected.height} stroke="#DFDFE4" strokeWidth="1" />
+            <line x1="285" y1="0" x2="285" y2={projected.height} stroke="#DFDFE4" strokeWidth="1" />
 
             {/* Compass marker */}
             <text
@@ -147,7 +262,7 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
               d={projected.fullPath}
               fill="none"
               stroke="#C58B99"
-              strokeWidth="3.5"
+              strokeWidth={Math.max(2, 3.5 / Math.sqrt(zoom))}
               strokeDasharray="6 5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -159,7 +274,7 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
                 d={projected.completedPath}
                 fill="none"
                 stroke="#800020"
-                strokeWidth="4"
+                strokeWidth={Math.max(2.4, 4 / Math.sqrt(zoom))}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -169,7 +284,7 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
             {projected.points.map((pt, idx) => {
               const isTerminal = idx === 0 || idx === projected.points.length - 1;
               const isCurrent = pt.status === 'current';
-              const isSelected = idx === selectedIdx;
+              const isSelected = idx === safeIdx;
 
               return (
                 <g
@@ -186,29 +301,31 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
                     }
                   }}
                 >
+                  <title>{`${pt.stationCode} — ${pt.stationName}`}</title>
                   {isCurrent && (
                     <circle
                       cx={pt.x}
                       cy={pt.y}
-                      r="11"
+                      r={12 / Math.sqrt(zoom)}
                       fill="#800020"
-                      opacity="0.22"
+                      opacity="0.24"
+                      className="etn-map-pulse"
                     />
                   )}
                   {isSelected && (
                     <circle
                       cx={pt.x}
                       cy={pt.y}
-                      r="8.5"
+                      r={8.8 / Math.sqrt(zoom)}
                       fill="none"
                       stroke="#4A0012"
-                      strokeWidth="2"
+                      strokeWidth={Math.max(1.4, 2 / Math.sqrt(zoom))}
                     />
                   )}
                   <circle
                     cx={pt.x}
                     cy={pt.y}
-                    r={isCurrent ? 5.8 : isTerminal ? 5 : 3.8}
+                    r={(isCurrent ? 5.8 : isTerminal ? 5 : 3.8) / Math.sqrt(zoom)}
                     fill={
                       isCurrent
                         ? '#800020'
@@ -217,14 +334,14 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
                           : '#F5F5F5'
                     }
                     stroke="#800020"
-                    strokeWidth="2"
+                    strokeWidth={Math.max(1.3, 2 / Math.sqrt(zoom))}
                   />
-                  {(isTerminal || isCurrent || isSelected) && (
+                  {(showAllCodes || isTerminal || isCurrent || isSelected) && (
                     <text
                       x={pt.x}
-                      y={pt.y - 10}
+                      y={pt.y - 10 / Math.sqrt(zoom)}
                       textAnchor="middle"
-                      fontSize="9.5"
+                      fontSize={Math.max(7.2, 9.5 / Math.sqrt(zoom))}
                       fontWeight="800"
                       fill="#1D1D1F"
                     >
@@ -237,8 +354,40 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
           </svg>
         </div>
 
+        {/* Route Stop Scrubber */}
+        <div className="etn-route-scrubber">
+          <button
+            type="button"
+            className="etn-map-ctrl-btn"
+            onClick={() => setSelectedIdx((i) => Math.max(0, i - 1))}
+            disabled={safeIdx <= 0}
+            aria-label="Previous stop"
+          >
+            ← Prev
+          </button>
+          <input
+            type="range"
+            className="etn-route-slider"
+            min={0}
+            max={projected.points.length - 1}
+            value={safeIdx}
+            onChange={(e) => setSelectedIdx(Number(e.target.value))}
+            aria-label="Scrub along train stops"
+          />
+          <button
+            type="button"
+            className="etn-map-ctrl-btn"
+            onClick={() => setSelectedIdx((i) => Math.min(projected.points.length - 1, i + 1))}
+            disabled={safeIdx >= projected.points.length - 1}
+            aria-label="Next stop"
+          >
+            Next →
+          </button>
+        </div>
+
+        {/* Selected Station Inspector */}
         <div className="etn-route-map-inspector">
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.35rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.35rem', alignItems: 'center' }}>
             <strong style={{ color: '#1D1D1F', fontSize: '0.86rem' }}>
               {activePoint.stationCode} — {activePoint.stationName}
               {activePoint.platform && (
@@ -246,6 +395,7 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
               )}
             </strong>
             <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#800020' }}>
+              Stop {safeIdx + 1}/{projected.points.length} ·{' '}
               {activePoint.status === 'current'
                 ? 'At Station ●'
                 : activePoint.status === 'departed'
@@ -253,17 +403,28 @@ export function RailRouteMap({ trainNumber, stops }: RailRouteMapProps) {
                   : 'Upcoming'}
             </span>
           </div>
-          <div style={{ fontSize: '0.76rem', color: '#5A5A60', marginTop: '0.2rem' }}>
-            {activePoint.distanceKm !== null && activePoint.distanceKm !== undefined
-              ? `${Math.round(activePoint.distanceKm)} km`
-              : 'Geo-verified stop'}
-            {activePoint.arrival ? ` · Arr ${activePoint.arrival}` : ''}
-            {activePoint.departure ? ` · Dep ${activePoint.departure}` : ''}
-            {activePoint.delayMinutes !== null &&
-            activePoint.delayMinutes !== undefined &&
-            activePoint.delayMinutes > 0
-              ? ` · Delayed +${Math.round(activePoint.delayMinutes)}m`
-              : ''}
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem', marginTop: '0.3rem' }}>
+            <div style={{ fontSize: '0.76rem', color: '#5A5A60' }}>
+              {activePoint.distanceKm !== null && activePoint.distanceKm !== undefined
+                ? `${Math.round(activePoint.distanceKm)} km`
+                : 'Geo-verified stop'}
+              {remainingKm !== null ? ` (${remainingKm} km left)` : ''}
+              {activePoint.arrival ? ` · Arr ${activePoint.arrival}` : ''}
+              {activePoint.departure ? ` · Dep ${activePoint.departure}` : ''}
+              {activePoint.delayMinutes !== null &&
+              activePoint.delayMinutes !== undefined &&
+              activePoint.delayMinutes > 0
+                ? ` · Delayed +${Math.round(activePoint.delayMinutes)}m`
+                : ''}
+            </div>
+            <a
+              className="etn-map-ctrl-btn"
+              href={`https://www.google.com/maps/search/?api=1&query=${activePoint.lat},${activePoint.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Google Maps ↗
+            </a>
           </div>
         </div>
       </div>
