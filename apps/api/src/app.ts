@@ -24,6 +24,7 @@ export interface AppOptions {
   hub?: Hub;
   accounts?: Accounts;
   booking?: BookingApiHandler;
+  allowedOrigin?: string;
 }
 
 const HTML = 'text/html; charset=utf-8', JS = 'text/javascript; charset=utf-8', CSS = 'text/css; charset=utf-8';
@@ -75,6 +76,17 @@ export function createApp(opts: AppOptions = {}) {
   };
 
   const route = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+    if (opts.allowedOrigin && req.headers.origin === opts.allowedOrigin) {
+      res.setHeader('Access-Control-Allow-Origin', opts.allowedOrigin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Idempotency-Key');
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+    }
     const parsedUrl = new URL(req.url ?? '/', 'http://localhost');
     const path = parsedUrl.pathname;
     if (opts.accounts && (await opts.accounts.handle(req, res, path))) return;

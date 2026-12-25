@@ -16,7 +16,8 @@ const booking = createBookingApi({
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET ?? '',
 });
 
-const app = createApp({ booking });
+const allowedOrigin = process.env.ETN_ALLOWED_ORIGIN?.trim() || undefined;
+const app = createApp({ booking, allowedOrigin });
 
 app.server.listen(port, host, () => {
   console.log(`EasyTrackNow API listening on http://${host}:${port} (production mode, zero simulated feeds)`);
