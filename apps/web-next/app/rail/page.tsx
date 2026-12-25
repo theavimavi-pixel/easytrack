@@ -10,6 +10,16 @@ interface RailPageProps {
   searchParams: Promise<{ q?: string; from?: string; to?: string; train?: string }>;
 }
 
+interface RailRadarLiveStatus {
+  state: 'live' | 'unconfigured' | 'unavailable';
+  trainName?: string;
+  statusText?: string;
+  delayMinutes?: number | null;
+  currentStation?: string | null;
+  observedAt?: string | null;
+  reason?: string;
+}
+
 function describeWeatherCode(code: number): { label: string; alert: boolean } {
   if (code === 0) return { label: 'Clear Sky', alert: false };
   if (code <= 3) return { label: 'Partly Cloudy', alert: false };
@@ -61,24 +71,133 @@ async function fetchOpenMeteoWeather(
   }
 }
 
+async function fetchRailRadarLiveStatus(trainNumber: string): Promise<RailRadarLiveStatus> {
+  const apiKey = (process.env.RAILRADAR_API_KEY ?? '').trim();
+  if (!apiKey) {
+    return { state: 'unconfigured' };
+  }
+  if (!/^\d{5}$/.test(trainNumber)) {
+    return { state: 'unavailable', reason: 'Enter a valid 5-digit Indian Railways train number.' };
+  }
+
+  const baseUrl = (process.env.RAILRADAR_BASE_URL ?? 'https://api.railradar.in').replace(/\/+$/, '');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+
+  try {
+    const res = await fetch(`${baseUrl}/v1/trains/${trainNumber}/live`, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        'X-API-Key': apiKey,
+      },
+      signal: controller.signal,
+      next: { revalidate: 120 },
+    });
+
+    if (res.status === 404 || res.status === 204) {
+      return {
+        state: 'unavailable',
+        reason: 'No active live GPS signal for this train right now.',
+      };
+    }
+    if (!res.ok) {
+      return {
+        state: 'unavailable',
+        reason: `Live feed temporarily unavailable (HTTP ${res.status}).`,
+      };
+    }
+
+    const raw = (await res.json()) as {
+      success?: boolean;
+      data?: Record<string, unknown>;
+      meta?: { timestamp?: string };
+    };
+
+    const payload = (raw && typeof raw === 'object' && raw.data && typeof raw.data === 'object'
+      ? raw.data
+      : raw) as Record<string, unknown>;
+
+    const trainName =
+      typeof payload['trainName'] === 'string' && payload['trainName'].trim()
+        ? payload['trainName'].trim()
+        : undefined;
+    const statusText =
+      typeof payload['status'] === 'string' && payload['status'].trim()
+        ? payload['status'].trim()
+        : 'Running';
+    const delayMinutes =
+      typeof payload['delayMinutes'] === 'number' && Number.isFinite(payload['delayMinutes'])
+        ? Math.round(payload['delayMinutes'])
+        : null;
+    const currentStation =
+      typeof payload['currentStationName'] === 'string' && payload['currentStationName'].trim()
+        ? payload['currentStationName'].trim()
+        : typeof payload['currentStationCode'] === 'string' && payload['currentStationCode'].trim()
+          ? payload['currentStationCode'].trim().toUpperCase()
+          : typeof payload['currentStation'] === 'string' && payload['currentStation'].trim()
+            ? payload['currentStation'].trim()
+            : null;
+    const observedAt =
+      typeof payload['observedAt'] === 'string'
+        ? payload['observedAt']
+        : typeof payload['lastUpdated'] === 'string'
+          ? payload['lastUpdated']
+          : typeof raw.meta?.timestamp === 'string'
+            ? raw.meta.timestamp
+            : null;
+
+    return {
+      state: 'live',
+      trainName,
+      statusText,
+      delayMinutes,
+      currentStation,
+      observedAt,
+    };
+  } catch {
+    return {
+      state: 'unavailable',
+      reason: 'Live feed timed out. Showing verified timetable below.',
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default async function RailPage({ searchParams }: RailPageProps) {
   const { q = '', from = '', to = '', train = '' } = await searchParams;
-  const searchResults = q.trim() ? searchTrains(FIXTURE_RAIL_CATALOGUE, q) : [];
+  const trimmedQ = q.trim();
+  const isDirectFiveDigitQuery = /^\d{5}$/.test(trimmedQ);
+  const requestedTrainNumber = train.trim() || (isDirectFiveDigitQuery ? trimmedQ : '');
+
+  const searchResults = trimmedQ ? searchTrains(FIXTURE_RAIL_CATALOGUE, trimmedQ) : [];
   const betweenResults =
     from.trim() && to.trim() ? trainsBetweenStations(FIXTURE_RAIL_CATALOGUE, from, to) : [];
+
+  const matchedFixtureTrain = requestedTrainNumber
+    ? FIXTURE_RAIL_CATALOGUE.trains.find((t) => t.trainNumber === requestedTrainNumber) ?? null
+    : null;
+
   const selectedTrain =
-    (train.trim()
-      ? FIXTURE_RAIL_CATALOGUE.trains.find((t) => t.trainNumber === train.trim())
-      : null) ?? FIXTURE_RAIL_CATALOGUE.trains[0] ?? null;
+    matchedFixtureTrain ??
+    (requestedTrainNumber ? null : FIXTURE_RAIL_CATALOGUE.trains[0] ?? null);
+
+  const activeTrainNumber = selectedTrain?.trainNumber ?? requestedTrainNumber;
 
   const destStation = selectedTrain
     ? FIXTURE_RAIL_CATALOGUE.stations.find((s) => s.code === selectedTrain.destinationCode) ?? null
     : null;
 
-  const destinationWeather =
+  const [destinationWeather, liveStatus] = await Promise.all([
     destStation && typeof destStation.lat === 'number' && typeof destStation.lon === 'number'
-      ? await fetchOpenMeteoWeather(destStation.name, destStation.lat, destStation.lon)
-      : null;
+      ? fetchOpenMeteoWeather(destStation.name, destStation.lat, destStation.lon)
+      : Promise.resolve(null),
+    activeTrainNumber
+      ? fetchRailRadarLiveStatus(activeTrainNumber)
+      : Promise.resolve<RailRadarLiveStatus>({ state: 'unconfigured' }),
+  ]);
 
   const trainPartners = getPartnerBookingOptions('trains', {
     from: selectedTrain?.originCode,
@@ -90,12 +209,14 @@ export default async function RailPage({ searchParams }: RailPageProps) {
       <section className="etn-mode-banner etn-mode-banner--rail">
         <div className="etn-mode-banner-top">
           <span className="etn-banner-chip">RAILWAYS &amp; TRAINS</span>
-          <span className="etn-trust-badge etn-trust-badge--official">ZERO ADS · LAST-MILE READY</span>
+          <span className="etn-trust-badge etn-trust-badge--official">
+            {liveStatus.state === 'live' ? 'RAILRADAR LIVE ACTIVE' : 'ZERO ADS · LAST-MILE READY'}
+          </span>
         </div>
-        <h1>Train Search, Weather &amp; Last-Mile Connect</h1>
+        <h1>Train Search, Live Status &amp; Last-Mile Connect</h1>
         <p className="etn-mode-banner-sub">
-          Inspect stop timelines, live destination fog/weather alerts, offline coach cards, and
-          direct Metro/City Bus connections right from your arrival station.
+          Track any 5-digit Indian Railways train live, inspect stop timelines, destination fog
+          alerts, offline coach cards, and direct Metro/City Bus connections.
         </p>
 
         <div className="etn-filter-row" aria-label="Quick Train Selector">
@@ -104,7 +225,7 @@ export default async function RailPage({ searchParams }: RailPageProps) {
               key={t.trainNumber}
               href={`/rail?train=${t.trainNumber}`}
               className={`etn-filter-chip ${
-                selectedTrain?.trainNumber === t.trainNumber ? 'etn-filter-chip--active' : ''
+                activeTrainNumber === t.trainNumber ? 'etn-filter-chip--active' : ''
               }`}
             >
               {t.trainNumber} · {t.originCode}→{t.destinationCode}
@@ -118,8 +239,8 @@ export default async function RailPage({ searchParams }: RailPageProps) {
           <form method="GET" action="/rail" className="etn-panel-card">
             <div className="etn-panel-head">
               <div>
-                <h2>Search Trains</h2>
-                <p>Find by 5-digit train number, name, or station code.</p>
+                <h2>Track Any Train (5-Digit Number)</h2>
+                <p>Enter any 5-digit Indian train number (e.g. 12951, 12919) or search by name.</p>
               </div>
             </div>
             <div className="etn-inline-form">
@@ -127,19 +248,20 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                 type="text"
                 name="q"
                 defaultValue={q}
-                placeholder="e.g. 12951, Rajdhani, or KOTA"
+                placeholder="e.g. 12951, 12919, Rajdhani"
                 aria-label="Search trains by number, name, or station"
                 className="etn-input"
               />
               <button type="submit" className="etn-btn-primary">
-                Search
+                Track
               </button>
             </div>
-            {q.trim() && (
+            {trimmedQ && !isDirectFiveDigitQuery && (
               <div className="etn-result-box">
                 {searchResults.length === 0 ? (
                   <p className="etn-empty-msg">
-                    No trains matched &ldquo;{q}&rdquo; in the current catalogue.
+                    No sample schedule matched &ldquo;{q}&rdquo;. Enter a 5-digit train number to
+                    check live running status.
                   </p>
                 ) : (
                   <ul className="etn-result-list">
@@ -197,7 +319,7 @@ export default async function RailPage({ searchParams }: RailPageProps) {
               <div className="etn-result-box">
                 {betweenResults.length === 0 ? (
                   <p className="etn-empty-msg">
-                    No direct trains found from {from} to {to} in the current catalogue.
+                    No direct trains found from {from} to {to} in the sample directory.
                   </p>
                 ) : (
                   <ul className="etn-result-list">
@@ -221,83 +343,133 @@ export default async function RailPage({ searchParams }: RailPageProps) {
         </div>
 
         <aside className="etn-panel-card etn-panel-card--sheet" aria-label="Train Running Status & Stop Timeline">
-          {selectedTrain ? (
+          {activeTrainNumber ? (
             <>
               <div className="etn-panel-head">
                 <div>
                   <h2>
-                    {selectedTrain.trainNumber} — {selectedTrain.name}
+                    {activeTrainNumber} —{' '}
+                    {selectedTrain?.name ?? liveStatus.trainName ?? 'Indian Railways Train'}
                   </h2>
-                  <p>
-                    {selectedTrain.originCode} → {selectedTrain.destinationCode} ·{' '}
-                    {selectedTrain.stops.length} scheduled stops
-                  </p>
+                  {selectedTrain && (
+                    <p>
+                      {selectedTrain.originCode} → {selectedTrain.destinationCode} ·{' '}
+                      {selectedTrain.stops.length} scheduled stops
+                    </p>
+                  )}
                 </div>
               </div>
 
+              {liveStatus.state === 'live' ? (
+                <div
+                  style={{
+                    padding: '0.85rem 1rem',
+                    borderRadius: '12px',
+                    background: '#F5E6EA',
+                    border: '1.5px solid #800020',
+                    marginBottom: '0.85rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.45rem',
+                      marginBottom: '0.35rem',
+                    }}
+                  >
+                    <span className="etn-trust-badge etn-trust-badge--official">
+                      LIVE · CROWDSOURCED (RAILRADAR)
+                    </span>
+                    <strong style={{ color: '#800020', fontSize: '0.88rem' }}>
+                      {liveStatus.delayMinutes === null || liveStatus.delayMinutes === undefined
+                        ? liveStatus.statusText
+                        : liveStatus.delayMinutes <= 0
+                          ? 'On Time'
+                          : `Delayed +${liveStatus.delayMinutes} min`}
+                    </strong>
+                  </div>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1D1D1F' }}>
+                    Status: {liveStatus.statusText}
+                    {liveStatus.currentStation ? ` · Current Station: ${liveStatus.currentStation}` : ''}
+                  </div>
+                  {liveStatus.observedAt && (
+                    <div style={{ fontSize: '0.76rem', color: '#5A5A60', marginTop: '0.2rem' }}>
+                      Last updated: {liveStatus.observedAt} · Cached 2 min to protect API quota
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="etn-status-strip">
+                  <div>
+                    <span className="etn-trust-badge etn-trust-badge--unavailable">
+                      {liveStatus.state === 'unconfigured' ? 'LIVE KEY NOT SET' : 'LIVE UNAVAILABLE'}
+                    </span>
+                    <p className="etn-status-strip-text">
+                      {liveStatus.state === 'unconfigured'
+                        ? 'Add RAILRADAR_API_KEY in Cloudflare Workers Secrets to activate real-time running status — we never simulate positions.'
+                        : liveStatus.reason ?? 'No live signal available right now.'}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="etn-trust-badge etn-trust-badge--scheduled">SCHEDULED</span>
+                    <p className="etn-status-strip-text">
+                      Stop timeline below is clearly separated from live GPS per EasyTrackNow Trust
+                      Contract.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <TrainPassengerToolkit
-                trainNumber={selectedTrain.trainNumber}
-                trainName={selectedTrain.name}
-                originCode={selectedTrain.originCode}
-                destinationCode={selectedTrain.destinationCode}
-                destinationName={destStation?.name ?? selectedTrain.destinationCode}
+                trainNumber={activeTrainNumber}
+                trainName={selectedTrain?.name ?? liveStatus.trainName ?? `Train ${activeTrainNumber}`}
+                originCode={selectedTrain?.originCode ?? 'IN'}
+                destinationCode={selectedTrain?.destinationCode ?? 'IN'}
+                destinationName={destStation?.name ?? selectedTrain?.destinationCode ?? 'Destination'}
                 weather={destinationWeather}
                 partnerOptions={trainPartners}
               />
 
-              <div className="etn-status-strip">
-                <div>
-                  <span className="etn-trust-badge etn-trust-badge--unavailable">
-                    LIVE GPS KEY READY
-                  </span>
-                  <p className="etn-status-strip-text">
-                    Live running status activates automatically once RailRadar API key is connected
-                    — we never guess or simulate train positions.
-                  </p>
-                </div>
-                <div>
-                  <span className="etn-trust-badge etn-trust-badge--scheduled">SCHEDULED</span>
-                  <p className="etn-status-strip-text">
-                    Stop timeline below is separated from live GPS per EasyTrackNow Trust Contract.
-                  </p>
-                </div>
-              </div>
-
-              <ol className="etn-rail-timeline">
-                {selectedTrain.stops.map((st, idx) => (
-                  <li key={st.stationCode} className="etn-rail-stop">
-                    <span
-                      className={`etn-rail-dot ${
-                        idx === 0 || idx === selectedTrain.stops.length - 1
-                          ? 'etn-rail-dot--terminal'
-                          : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <div className="etn-rail-stop-body">
-                      <div className="etn-rail-stop-head">
-                        <strong>
-                          {st.stationCode} — {st.stationName}
-                        </strong>
-                        <span className="etn-rail-km">{st.distanceKm} km</span>
+              {selectedTrain && (
+                <ol className="etn-rail-timeline">
+                  {selectedTrain.stops.map((st, idx) => (
+                    <li key={st.stationCode} className="etn-rail-stop">
+                      <span
+                        className={`etn-rail-dot ${
+                          idx === 0 || idx === selectedTrain.stops.length - 1
+                            ? 'etn-rail-dot--terminal'
+                            : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <div className="etn-rail-stop-body">
+                        <div className="etn-rail-stop-head">
+                          <strong>
+                            {st.stationCode} — {st.stationName}
+                          </strong>
+                          <span className="etn-rail-km">{st.distanceKm} km</span>
+                        </div>
+                        <div className="etn-rail-stop-meta">
+                          Day {st.day} · {st.scheduledArrival ? `Arr ${st.scheduledArrival}` : 'Origin'}{' '}
+                          · {st.scheduledDeparture ? `Dep ${st.scheduledDeparture}` : 'Terminus'}
+                        </div>
                       </div>
-                      <div className="etn-rail-stop-meta">
-                        Day {st.day} · {st.scheduledArrival ? `Arr ${st.scheduledArrival}` : 'Origin'}{' '}
-                        · {st.scheduledDeparture ? `Dep ${st.scheduledDeparture}` : 'Terminus'}
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+                    </li>
+                  ))}
+                </ol>
+              )}
 
               <div className="etn-honest-callout">
-                <strong>Weather &amp; Booking Attribution:</strong> Live destination weather by
-                Open-Meteo (CC BY 4.0). Official ticket booking and PNR checks open directly on
-                IRCTC and authorised partners.
+                <strong>Data Attribution:</strong> Live running status via RailRadar passenger GPS
+                (cached 2 min; verify critical timings on official NTES/IRCTC). Weather via
+                Open-Meteo (CC BY 4.0).
               </div>
             </>
           ) : (
-            <p>Select a train to inspect its schedule and trust-labelled status.</p>
+            <p>Enter any 5-digit train number to check live running status and last-mile transit.</p>
           )}
         </aside>
       </div>
