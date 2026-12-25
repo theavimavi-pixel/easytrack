@@ -2,7 +2,7 @@
 // - Never caches /v1/ API calls or external URLs (preserves Trust Contract freshness)
 // - Network-first for HTML page navigations; cache-first for static brand/icon assets
 
-const CACHE_NAME = 'etn-pwa-shell-v12';
+const CACHE_NAME = 'etn-pwa-shell-v13';
 const SHELL_ASSETS = [
   '/',
   '/manifest.webmanifest',
