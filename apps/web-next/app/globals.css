@@ -4276,6 +4276,77 @@ img, svg, canvas, video {
   color: #5A5A60;
 }
 
+.etn-map-canvas--tall {
+  width: 100%;
+  height: 460px;
+}
+
+@media (max-width: 640px) {
+  .etn-map-canvas--tall {
+    height: 390px;
+  }
+}
+
+.etn-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  background: #ECECEC;
+  border-bottom: 1px solid #DFDFE4;
+}
+
+.etn-line-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.26rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid #D4D4DA;
+  background: #FFFFFF;
+  color: #1D1D1F;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.etn-line-pill:hover {
+  border-color: #800020;
+}
+
+.etn-line-pill--active {
+  background: #1D1D1F;
+  border-color: #1D1D1F;
+  color: #FFFFFF;
+}
+
+.etn-line-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.etn-station-line-badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.etn-user-gps-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #800020;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 6px rgba(128, 0, 32, 0.25);
+}
+
 .etn-route-scrubber {
   display: flex;
   align-items: center;

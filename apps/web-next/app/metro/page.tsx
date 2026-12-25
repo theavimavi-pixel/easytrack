@@ -46,6 +46,7 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
   const compactLines = active.lines.map((l) => ({
     id: l.id,
     name: l.name,
+    colour: l.colour,
     stationIds: [...l.stationIds],
   }));
 
@@ -94,15 +95,15 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
         stations={compactStations}
       />
 
-      <details className="etn-collapse-card">
+      <details className="etn-collapse-card" open>
         <summary className="etn-collapse-summary">
           <div>
             <h2 className="etn-collapse-summary-title">
-              Interactive Network Map ({active.stations.length} Stations)
+              Interactive Live Street &amp; Metro Map ({active.stations.length} Stations)
             </h2>
             <p className="etn-collapse-summary-sub">
-              Official operator coordinates across {active.lines.length}{' '}
-              {active.lines.length === 1 ? 'corridor' : 'corridors'}
+              Real streets, nearby areas &amp; color-coded corridors across {active.lines.length}{' '}
+              {active.lines.length === 1 ? 'line' : 'lines'}
             </p>
           </div>
           <span className="etn-collapse-toggle">
@@ -111,7 +112,7 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
           </span>
         </summary>
         <div className="etn-collapse-body">
-          <MetroMap networkName={active.name} stations={active.stations} />
+          <MetroMap networkName={active.name} stations={active.stations} lines={compactLines} />
         </div>
       </details>
 
