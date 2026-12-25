@@ -26,8 +26,24 @@ export interface PartnerQuery {
 export interface AffiliateTagConfig {
   skyscannerRef?: string;
   bookingAid?: string;
+  agodaCid?: string;
   redbusRef?: string;
+  abhibusRef?: string;
+  ixigoRef?: string;
   makemytripRef?: string;
+}
+
+export function getEnvAffiliateConfig(): AffiliateTagConfig {
+  if (typeof process === 'undefined' || !process.env) return {};
+  return {
+    skyscannerRef: process.env.NEXT_PUBLIC_AFFILIATE_SKYSCANNER,
+    bookingAid: process.env.NEXT_PUBLIC_AFFILIATE_BOOKING_AID,
+    agodaCid: process.env.NEXT_PUBLIC_AFFILIATE_AGODA_CID,
+    redbusRef: process.env.NEXT_PUBLIC_AFFILIATE_REDBUS,
+    abhibusRef: process.env.NEXT_PUBLIC_AFFILIATE_ABHIBUS_REF,
+    ixigoRef: process.env.NEXT_PUBLIC_AFFILIATE_IXIGO_REF,
+    makemytripRef: process.env.NEXT_PUBLIC_AFFILIATE_MAKEMYTRIP,
+  };
 }
 
 export interface BookingPartnerOption {
@@ -70,8 +86,12 @@ function buildSafeUrl(base: string, params: Record<string, string | undefined>):
 export function getPartnerBookingOptions(
   vertical: BookingVertical,
   query: PartnerQuery = {},
-  affiliate: AffiliateTagConfig = {},
+  affiliate?: AffiliateTagConfig,
 ): readonly BookingPartnerOption[] {
+  const mergedAffiliate: AffiliateTagConfig = {
+    ...getEnvAffiliateConfig(),
+    ...(affiliate ?? {}),
+  };
   const from = cleanParam(query.from);
   const to = cleanParam(query.to);
   const departDate = cleanDate(query.departDate);
@@ -100,7 +120,7 @@ export function getPartnerBookingOptions(
           channel: 'PARTNER_HANDOFF',
           badge: 'Official Partner',
           url: buildSafeUrl('https://www.skyscanner.co.in/flights', {
-            ref: affiliate.skyscannerRef,
+            ref: mergedAffiliate.skyscannerRef,
           }),
         }),
       ]);
@@ -123,7 +143,9 @@ export function getPartnerBookingOptions(
           tagline: 'Authorised IRCTC partner for seat search and booking',
           channel: 'PARTNER_HANDOFF',
           badge: 'Authorised Partner',
-          url: buildSafeUrl('https://www.ixigo.com/trains', {}),
+          url: buildSafeUrl('https://www.ixigo.com/trains', {
+            utm_source: mergedAffiliate.ixigoRef,
+          }),
         }),
       ]);
 
@@ -137,7 +159,7 @@ export function getPartnerBookingOptions(
           channel: 'PARTNER_HANDOFF',
           badge: 'Official Partner',
           url: buildSafeUrl('https://www.redbus.in/', {
-            utm_source: affiliate.redbusRef,
+            utm_source: mergedAffiliate.redbusRef,
           }),
         }),
         Object.freeze({
@@ -147,12 +169,23 @@ export function getPartnerBookingOptions(
           tagline: 'Compare private operators and live bus seat layouts',
           channel: 'PARTNER_HANDOFF',
           badge: 'Official Partner',
-          url: buildSafeUrl('https://www.abhibus.com/', {}),
+          url: buildSafeUrl('https://www.abhibus.com/', {
+            utm_source: mergedAffiliate.abhibusRef,
+          }),
         }),
       ]);
 
     case 'metro':
       return Object.freeze([
+        Object.freeze({
+          id: 'dmrc-official',
+          vertical: 'metro',
+          partnerName: 'Delhi Metro (DMRC)',
+          tagline: 'Official DMRC Momentum QR ticketing & network info',
+          channel: 'PARTNER_HANDOFF',
+          badge: 'Official Operator',
+          url: buildSafeUrl('https://www.delhimetrorail.com/', {}),
+        }),
         Object.freeze({
           id: 'kmrl-official',
           vertical: 'metro',
@@ -163,13 +196,13 @@ export function getPartnerBookingOptions(
           url: buildSafeUrl('https://kochimetro.org/', {}),
         }),
         Object.freeze({
-          id: 'dmrc-official',
+          id: 'ncrtc-official',
           vertical: 'metro',
-          partnerName: 'Delhi Metro (DMRC)',
-          tagline: 'Official DMRC Momentum QR ticketing & network info',
+          partnerName: 'Namo Bharat (NCRTC)',
+          tagline: 'Official RRTS Connect corridor tickets & schedule portal',
           channel: 'PARTNER_HANDOFF',
           badge: 'Official Operator',
-          url: buildSafeUrl('https://www.delhimetrorail.com/', {}),
+          url: buildSafeUrl('https://ncrtc.in/', {}),
         }),
       ]);
 
@@ -187,7 +220,7 @@ export function getPartnerBookingOptions(
             checkin: departDate || undefined,
             checkout: returnDate || undefined,
             group_adults: String(guests),
-            aid: affiliate.bookingAid,
+            aid: mergedAffiliate.bookingAid,
           }),
         }),
         Object.freeze({
@@ -202,6 +235,7 @@ export function getPartnerBookingOptions(
             checkIn: departDate || undefined,
             checkOut: returnDate || undefined,
             adults: String(guests),
+            cid: mergedAffiliate.agodaCid,
           }),
         }),
       ]);
@@ -216,7 +250,7 @@ export function getPartnerBookingOptions(
           channel: 'PARTNER_HANDOFF',
           badge: 'Official Partner',
           url: buildSafeUrl('https://www.makemytrip.com/holidays-india/', {
-            cmp: affiliate.makemytripRef,
+            cmp: mergedAffiliate.makemytripRef,
           }),
         }),
         Object.freeze({
@@ -227,7 +261,7 @@ export function getPartnerBookingOptions(
           channel: 'PARTNER_HANDOFF',
           badge: 'Official Partner',
           url: buildSafeUrl('https://www.booking.com/attractions/index.html', {
-            aid: affiliate.bookingAid,
+            aid: mergedAffiliate.bookingAid,
           }),
         }),
       ]);

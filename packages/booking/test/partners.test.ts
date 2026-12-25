@@ -42,3 +42,9 @@ test('partner booking query sanitizes dates, clamps guests, and applies optional
   assert.equal(parsed.searchParams.get('group_adults'), '9');
   assert.equal(parsed.searchParams.get('aid'), 'etn_test_aid');
 });
+
+test('metro vertical lists official DMRC, KMRL, and NCRTC operator portals', () => {
+  const metro = getPartnerBookingOptions('metro');
+  const ids = metro.map((m) => m.id);
+  assert.deepEqual(ids, ['dmrc-official', 'kmrl-official', 'ncrtc-official']);
+});
