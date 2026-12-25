@@ -89,6 +89,8 @@ export function BusesClient() {
   const [busFromStop, setBusFromStop] = useState('');
   const [busToStop, setBusToStop] = useState('');
   const [busRouteCode, setBusRouteCode] = useState('');
+  const [fromStopOpen, setFromStopOpen] = useState(false);
+  const [toStopOpen, setToStopOpen] = useState(false);
   const [visibleBusLimit, setVisibleBusLimit] = useState(INITIAL_BUS_ROWS);
   const [expandedRouteKey, setExpandedRouteKey] = useState<string | null>(null);
   const [reverseBusDir, setReverseBusDir] = useState(false);
@@ -102,6 +104,30 @@ export function BusesClient() {
     () => OFFICIAL_BUS_NETWORKS.find((n) => n.id === activeBusNetId) ?? OFFICIAL_BUS_NETWORKS[0],
     [activeBusNetId],
   );
+
+  const busTerminalIndex = useMemo(() => {
+    if (!activeBusNetwork) return [] as Array<{ name: string; count: number }>;
+    const counts = new Map<string, number>();
+    for (const [, , from, to] of activeBusNetwork.routes) {
+      if (from) counts.set(from, (counts.get(from) ?? 0) + 1);
+      if (to) counts.set(to, (counts.get(to) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [activeBusNetwork]);
+
+  const fromStopSuggestions = useMemo(() => {
+    const q = busFromStop.trim().toLowerCase();
+    if (!q) return busTerminalIndex.slice(0, 7);
+    return busTerminalIndex.filter((t) => t.name.toLowerCase().includes(q)).slice(0, 7);
+  }, [busTerminalIndex, busFromStop]);
+
+  const toStopSuggestions = useMemo(() => {
+    const q = busToStop.trim().toLowerCase();
+    if (!q) return busTerminalIndex.slice(0, 7);
+    return busTerminalIndex.filter((t) => t.name.toLowerCase().includes(q)).slice(0, 7);
+  }, [busTerminalIndex, busToStop]);
 
   const officialBusMatches = useMemo((): { total: number; items: readonly CompactBusRouteTuple[] } => {
     if (!activeBusNetwork) return { total: 0, items: [] };
@@ -236,14 +262,18 @@ export function BusesClient() {
           </div>
 
           <div className="etn-planner-form-grid" style={{ marginTop: '0.75rem' }}>
-            <label className="etn-planner-field">
+            <div className="etn-planner-field" style={{ position: 'relative' }}>
               <span>From Stop</span>
               <input
                 type="search"
+                autoComplete="off"
                 value={busFromStop}
+                onFocus={() => setFromStopOpen(true)}
+                onBlur={() => window.setTimeout(() => setFromStopOpen(false), 160)}
                 onChange={(e) => {
                   setBusFromStop(e.target.value);
                   setVisibleBusLimit(INITIAL_BUS_ROWS);
+                  setFromStopOpen(true);
                 }}
                 placeholder={
                   activeBusNetwork.id === 'delhi-dtc'
@@ -251,15 +281,40 @@ export function BusesClient() {
                     : 'e.g. Panaji, Mapusa, Margao'
                 }
               />
-            </label>
-            <label className="etn-planner-field">
+              {fromStopOpen && fromStopSuggestions.length > 0 && (
+                <ul className="etn-suggest-list" role="listbox" aria-label="From bus stop suggestions">
+                  {fromStopSuggestions.map((t) => (
+                    <li key={t.name}>
+                      <button
+                        type="button"
+                        className="etn-suggest-item"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setBusFromStop(t.name);
+                          setVisibleBusLimit(INITIAL_BUS_ROWS);
+                          setFromStopOpen(false);
+                        }}
+                      >
+                        <span>{t.name}</span>
+                        <span className="etn-suggest-sub">{t.count} routes</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="etn-planner-field" style={{ position: 'relative' }}>
               <span>To Stop</span>
               <input
                 type="search"
+                autoComplete="off"
                 value={busToStop}
+                onFocus={() => setToStopOpen(true)}
+                onBlur={() => window.setTimeout(() => setToStopOpen(false), 160)}
                 onChange={(e) => {
                   setBusToStop(e.target.value);
                   setVisibleBusLimit(INITIAL_BUS_ROWS);
+                  setToStopOpen(true);
                 }}
                 placeholder={
                   activeBusNetwork.id === 'delhi-dtc'
@@ -267,7 +322,28 @@ export function BusesClient() {
                     : 'e.g. Vasco, Calangute, Ponda'
                 }
               />
-            </label>
+              {toStopOpen && toStopSuggestions.length > 0 && (
+                <ul className="etn-suggest-list" role="listbox" aria-label="To bus stop suggestions">
+                  {toStopSuggestions.map((t) => (
+                    <li key={t.name}>
+                      <button
+                        type="button"
+                        className="etn-suggest-item"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setBusToStop(t.name);
+                          setVisibleBusLimit(INITIAL_BUS_ROWS);
+                          setToStopOpen(false);
+                        }}
+                      >
+                        <span>{t.name}</span>
+                        <span className="etn-suggest-sub">{t.count} routes</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             <label className="etn-planner-field">
               <span>Route # (Optional)</span>
               <input

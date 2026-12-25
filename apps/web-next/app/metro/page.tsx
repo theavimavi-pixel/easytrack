@@ -6,6 +6,7 @@ import {
   getOfficialMetroNetwork,
 } from '../../../../packages/metro/data/catalogue.ts';
 import MetroMap from '../components/MetroMap';
+import { MetroRouteForm } from './MetroRouteForm';
 import { MetroStationsExplorer, type CompactStationItem } from './MetroStationsExplorer';
 
 export const dynamic = 'force-dynamic';
@@ -77,68 +78,14 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
         </div>
       </section>
 
-      <section className="etn-panel-card etn-panel-card--sheet" aria-label="Metro Route Planner">
-        <div className="etn-panel-head">
-          <div>
-            <h2>Plan Metro Journey</h2>
-            <p>Select boarding and destination stations for shortest or fewest-interchange routes.</p>
-          </div>
-        </div>
-
-        <form method="GET" action={`/metro/${active.id}/route`} className="etn-planner-form">
-          <div className="etn-field">
-            <label htmlFor="metro-from">From Station</label>
-            <select id="metro-from" name="from" defaultValue={defaultFrom} className="etn-select">
-              {active.stations.map((st) => (
-                <option key={st.id} value={st.id}>
-                  {st.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="etn-field">
-            <label htmlFor="metro-to">To Station</label>
-            <select id="metro-to" name="to" defaultValue={defaultTo} className="etn-select">
-              {active.stations.map((st) => (
-                <option key={st.id} value={st.id}>
-                  {st.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="etn-field">
-            <label htmlFor="metro-mode">Route Preference</label>
-            <select id="metro-mode" name="mode" defaultValue="shortest" className="etn-select">
-              <option value="shortest">Fastest / Shortest Stops</option>
-              <option value="fewest_interchanges">Fewest Interchanges</option>
-            </select>
-          </div>
-
-          <button type="submit" className="etn-btn-primary">
-            Find Shortest &amp; Direct Route
-          </button>
-        </form>
-
-        {popular.length > 0 && (
-          <div className="etn-preset-box">
-            <span className="etn-preset-label">Popular Corridors</span>
-            <div className="etn-filter-row">
-              {popular.map((c) => (
-                <Link
-                  key={`${c.from}-${c.to}`}
-                  href={`/metro/${active.id}/route?from=${encodeURIComponent(c.from)}&to=${encodeURIComponent(c.to)}`}
-                  className="etn-preset-chip"
-                  style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
-                >
-                  {c.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
+      <MetroRouteForm
+        key={active.id}
+        networkId={active.id}
+        stations={compactStations}
+        defaultFromId={defaultFrom}
+        defaultToId={defaultTo}
+        popular={popular}
+      />
 
       <details className="etn-collapse-card">
         <summary className="etn-collapse-summary">

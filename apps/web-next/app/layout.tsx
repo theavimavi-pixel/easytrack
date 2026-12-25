@@ -13,9 +13,28 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'EasyTrackNow — Plan, Book & Track. Anytime. Anywhere.',
+  metadataBase: new URL('https://easytracknow.in'),
+  title: {
+    default: 'EasyTrackNow — Plan, Book & Track. Anytime. Anywhere.',
+    template: '%s | EasyTrackNow',
+  },
   description:
-    'Plan multi-day trips, book Flights, Trains, Buses, Metro, Hotels, and Vacations via verified partners, and track live journeys with honest accuracy badges.',
+    'Plan multi-day trips, search official Delhi Metro, Kochi Metro, Namo Bharat & City Bus GTFS routes, and book Flights, Trains, Hotels, and Vacations via verified partners.',
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: 'https://easytracknow.in',
+    siteName: 'EasyTrackNow',
+    title: 'EasyTrackNow — Plan, Book & Track. Anytime. Anywhere.',
+    description:
+      'Official Indian Metro & City Bus GTFS route planner plus verified partner booking for Flights, Trains, Hotels, and Vacations.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'EasyTrackNow — Plan, Book & Track. Anytime. Anywhere.',
+    description:
+      'Official Metro & City Bus routes + verified partner travel booking across India and worldwide.',
+  },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,

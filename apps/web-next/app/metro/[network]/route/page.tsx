@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   DEFAULT_METRO_NETWORK,
@@ -14,6 +15,24 @@ export const dynamic = 'force-dynamic';
 interface RoutePageProps {
   params: Promise<{ network: string }>;
   searchParams: Promise<{ from?: string; to?: string; mode?: string }>;
+}
+
+export async function generateMetadata({ params, searchParams }: RoutePageProps): Promise<Metadata> {
+  const { network } = await params;
+  const { from, to } = await searchParams;
+  const net = getOfficialMetroNetwork(network) ?? DEFAULT_METRO_NETWORK;
+  const fromSt = from ? net.stations.find((s) => s.id.toLowerCase() === from.toLowerCase()) : null;
+  const toSt = to ? net.stations.find((s) => s.id.toLowerCase() === to.toLowerCase()) : null;
+  if (fromSt && toSt) {
+    return {
+      title: `${fromSt.name} to ${toSt.name} Metro Route — ${net.name}`,
+      description: `Official ${net.name} route from ${fromSt.name} to ${toSt.name}: total stops, line interchanges, distance, and verified operator schedule.`,
+    };
+  }
+  return {
+    title: `${net.name} Route Planner`,
+    description: `Plan shortest and fewest-interchange routes across ${net.stations.length} official ${net.name} stations.`,
+  };
 }
 
 interface MetroLeg {

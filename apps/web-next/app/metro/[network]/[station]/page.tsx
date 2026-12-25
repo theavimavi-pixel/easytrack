@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -9,6 +10,19 @@ export const dynamic = 'force-dynamic';
 
 interface StationPageProps {
   params: Promise<{ network: string; station: string }>;
+}
+
+export async function generateMetadata({ params }: StationPageProps): Promise<Metadata> {
+  const { network, station } = await params;
+  const net = getOfficialMetroNetwork(network);
+  const st = net?.stations.find((s) => s.id === decodeURIComponent(station));
+  if (!net || !st) {
+    return { title: 'Metro Station Details' };
+  }
+  return {
+    title: `${st.name} Metro Station — ${net.name}`,
+    description: `Official ${net.name} (${net.operator}) station guide for ${st.name}: serving corridors, interchanges, adjacent stops, and direct route planner.`,
+  };
 }
 
 export default async function StationPage({ params }: StationPageProps) {
