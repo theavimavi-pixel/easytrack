@@ -3242,3 +3242,408 @@ img, svg, canvas, video {
   font-weight: 600;
   color: #6E6E73;
 }
+
+/* ==========================================================================
+   APP-WIDE COMPACT ORGANIZATION SYSTEM (v2)
+   Strict 2-Color Palette: Classic Burgundy (#800020) + Soft Matte Off-White (#ECECEC / #F5F5F5)
+   Zero features removed — tighter rhythm, 1-row scroll filters, segmented workspaces & accordions.
+   ========================================================================== */
+
+/* 1. Single-row horizontal scrollable filter strips (no multi-line wrapping bloat) */
+.etn-filter-row {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 0.45rem;
+  padding-bottom: 0.2rem;
+}
+
+.etn-filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+.etn-filter-chip {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* 2. Segmented Workspace Tabs (e.g., City & State Buses vs Intercity & Partners) */
+.etn-seg-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.32rem;
+  background: #E4E4E7;
+  border: 1px solid #D8D8DC;
+  border-radius: 14px;
+}
+
+.etn-seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #1D1D1F;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.62rem 0.85rem;
+  border-radius: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.etn-seg-btn:hover {
+  background: rgba(128, 0, 32, 0.08);
+  color: #800020;
+}
+
+.etn-seg-btn--active {
+  background: #800020;
+  color: #F7F7F7;
+  box-shadow: 0 4px 12px rgba(128, 0, 32, 0.22);
+}
+
+.etn-seg-btn--active:hover {
+  background: #630019;
+  color: #F7F7F7;
+}
+
+.etn-seg-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: rgba(29, 29, 31, 0.08);
+  color: inherit;
+}
+
+.etn-seg-btn--active .etn-seg-count {
+  background: rgba(247, 247, 247, 0.2);
+  color: #F7F7F7;
+}
+
+/* 3. Collapsible Secondary Cards (<details class="etn-collapse-card">) */
+.etn-collapse-card {
+  background: #F5F5F5;
+  border: 1px solid #E2E2E6;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.etn-collapse-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.95rem 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  user-select: none;
+}
+
+.etn-collapse-summary::-webkit-details-marker {
+  display: none;
+}
+
+.etn-collapse-summary-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1D1D1F;
+}
+
+.etn-collapse-summary-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: #5A5A60;
+}
+
+.etn-collapse-toggle {
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #800020;
+  background: #F5E6EA;
+  border: 1px solid #E3C2CB;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+}
+
+.etn-collapse-card[open] .etn-collapse-toggle-open {
+  display: none;
+}
+
+.etn-collapse-card:not([open]) .etn-collapse-toggle-close {
+  display: none;
+}
+
+.etn-collapse-body {
+  padding: 0 1.1rem 1.1rem;
+  border-top: 1px solid #E6E6EA;
+  padding-top: 0.9rem;
+}
+
+/* 4. Compact Bus Route Accordion List */
+.etn-bus-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.etn-bus-row {
+  background: #F5F5F5;
+  border: 1px solid #DFDFE4;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.etn-bus-row--open {
+  border-color: #800020;
+  box-shadow: 0 6px 18px rgba(128, 0, 32, 0.1);
+}
+
+.etn-bus-row-head {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  padding: 0.78rem 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.etn-bus-row-head:hover {
+  background: rgba(128, 0, 32, 0.04);
+}
+
+.etn-bus-row-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.etn-bus-row-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.etn-bus-code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 7px;
+  background: #800020;
+  color: #F7F7F7;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.etn-bus-agency-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 7px;
+  background: #F5E6EA;
+  color: #800020;
+  border: 1px solid #E3C2CB;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.etn-bus-stops-meta {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #5A5A60;
+}
+
+.etn-bus-route-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1D1D1F;
+  line-height: 1.32;
+}
+
+.etn-bus-arrow {
+  color: #800020;
+  font-weight: 800;
+}
+
+.etn-bus-chevron {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #ECECEC;
+  color: #800020;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.etn-bus-row--open .etn-bus-chevron {
+  background: #800020;
+  color: #F7F7F7;
+}
+
+.etn-bus-row-body {
+  padding: 0.85rem 0.95rem 0.95rem;
+  border-top: 1px solid #E3C2CB;
+  background: #ECECEC;
+}
+
+/* 5. Compact Show-More / Progressive Disclosure Footer */
+.etn-show-more-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.etn-show-more-btn {
+  appearance: none;
+  border: 1.5px solid #800020;
+  background: #F5E6EA;
+  color: #800020;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.etn-show-more-btn:hover {
+  background: #800020;
+  color: #F7F7F7;
+}
+
+/* 6. Compact Metro Station Search Bar */
+.etn-station-search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+
+.etn-station-search-input {
+  flex: 1 1 220px;
+  min-height: 42px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid #D5D5DA;
+  background: #F5F5F5;
+  color: #1D1D1F;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.etn-station-search-input:focus {
+  outline: none;
+  border-color: #800020;
+  box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.14);
+}
+
+/* 7. App-Wide Compact Vertical Rhythm & Mobile Horizontal Carousels */
+.etn-page-stack {
+  gap: 1.05rem;
+}
+
+.etn-planner-hero,
+.etn-mode-banner {
+  padding: 1.15rem 1.25rem;
+}
+
+.etn-planner-card,
+.etn-panel-card {
+  padding: 1.05rem 1.15rem;
+}
+
+@media (max-width: 768px) {
+  .etn-page-stack {
+    gap: 0.85rem;
+  }
+
+  .etn-planner-hero,
+  .etn-mode-banner {
+    padding: 0.95rem 1rem;
+  }
+
+  .etn-planner-hero h1,
+  .etn-mode-banner h1 {
+    font-size: 1.32rem;
+    line-height: 1.22;
+  }
+
+  .etn-planner-card,
+  .etn-panel-card {
+    padding: 0.9rem 0.95rem;
+  }
+
+  /* Prevent tall vertical stacks on Flights, Hotels, Vacations, and Buses mobile pages */
+  .etn-partner-grid,
+  .etn-dest-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.75rem;
+    padding-bottom: 0.3rem;
+  }
+
+  .etn-partner-grid::-webkit-scrollbar,
+  .etn-dest-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .etn-partner-grid > *,
+  .etn-dest-grid > * {
+    flex: 0 0 82%;
+    min-width: 260px;
+    max-width: 310px;
+    scroll-snap-align: start;
+  }
+
+  /* Compact 2-column station tiles on mobile instead of huge full-width cards */
+  .etn-station-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .etn-station-card {
+    padding: 0.68rem 0.72rem;
+  }
+
+  .etn-seg-btn {
+    font-size: 0.8rem;
+    padding: 0.56rem 0.55rem;
+  }
+}

@@ -6,6 +6,7 @@ import {
   getOfficialMetroNetwork,
 } from '../../../../packages/metro/data/catalogue.ts';
 import MetroMap from '../components/MetroMap';
+import { MetroStationsExplorer, type CompactStationItem } from './MetroStationsExplorer';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,16 +23,6 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
   const defaultTo =
     popular[0]?.to ?? active.stations[Math.min(10, active.stations.length - 1)]?.id ?? '';
 
-  const activeLine = requestedLine
-    ? active.lines.find((l) => l.id === requestedLine) ?? null
-    : null;
-
-  const displayedStations = activeLine
-    ? activeLine.stationIds
-        .map((id) => active.stations.find((s) => s.id === id))
-        .filter((s): s is (typeof active.stations)[number] => Boolean(s))
-    : active.stations;
-
   const stationLineMap = new Map<string, string[]>();
   for (const l of active.lines) {
     const shortLabel = l.name.split(' (')[0] ?? l.name;
@@ -41,6 +32,20 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
       stationLineMap.set(sid, list);
     }
   }
+
+  const compactStations: CompactStationItem[] = active.stations.map((st) => ({
+    id: st.id,
+    name: st.name,
+    lat: st.lat,
+    lon: st.lon,
+    lineLabels: stationLineMap.get(st.id) ?? ['Line 1'],
+  }));
+
+  const compactLines = active.lines.map((l) => ({
+    id: l.id,
+    name: l.name,
+    stationIds: [...l.stationIds],
+  }));
 
   return (
     <div className="etn-page-stack">
@@ -55,8 +60,8 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
           <strong>{active.stations.length} stations</strong> across{' '}
           <strong>
             {active.lines.length} {active.lines.length === 1 ? 'corridor' : 'corridors'}
-          </strong>{' '}
-          · Direct station-to-station routing with interchange guidance.
+          </strong>
+          .
         </p>
 
         <div className="etn-filter-row" role="navigation" aria-label="Select Official Metro Network">
@@ -72,165 +77,103 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
         </div>
       </section>
 
-      <div className="etn-split-workspace">
-        <section className="etn-panel-card etn-panel-card--map" aria-label="Interactive Metro Map">
-          <div className="etn-panel-head">
-            <div>
-              <h2>Network Corridor Map</h2>
-              <p>
-                Official operator station coordinates across {active.lines.length}{' '}
-                {active.lines.length === 1 ? 'line' : 'lines'}.
-              </p>
-            </div>
-            <span className="etn-pill etn-pill--live">{active.stations.length} Stations</span>
-          </div>
-          <MetroMap networkName={active.name} stations={active.stations} />
-        </section>
-
-        <aside className="etn-panel-card etn-panel-card--sheet" aria-label="Metro Route Planner">
-          <div className="etn-panel-head">
-            <div>
-              <h2>Plan Metro Journey</h2>
-              <p>Pick your boarding and destination station for shortest or fewest-interchange routes.</p>
-            </div>
-          </div>
-
-          <form method="GET" action={`/metro/${active.id}/route`} className="etn-planner-form">
-            <div className="etn-field">
-              <label htmlFor="metro-from">From Station</label>
-              <select id="metro-from" name="from" defaultValue={defaultFrom} className="etn-select">
-                {active.stations.map((st) => (
-                  <option key={st.id} value={st.id}>
-                    {st.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="etn-field">
-              <label htmlFor="metro-to">To Station</label>
-              <select id="metro-to" name="to" defaultValue={defaultTo} className="etn-select">
-                {active.stations.map((st) => (
-                  <option key={st.id} value={st.id}>
-                    {st.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="etn-field">
-              <label htmlFor="metro-mode">Route Preference</label>
-              <select id="metro-mode" name="mode" defaultValue="shortest" className="etn-select">
-                <option value="shortest">Fastest / Shortest Stops</option>
-                <option value="fewest_interchanges">Fewest Interchanges</option>
-              </select>
-            </div>
-
-            <button type="submit" className="etn-btn-primary">
-              Find Shortest &amp; Direct Route
-            </button>
-          </form>
-
-          {popular.length > 0 && (
-            <div className="etn-preset-box">
-              <span className="etn-preset-label">Popular Corridors</span>
-              <div className="etn-preset-links">
-                {popular.map((c) => (
-                  <Link
-                    key={`${c.from}-${c.to}`}
-                    href={`/metro/${active.id}/route?from=${encodeURIComponent(c.from)}&to=${encodeURIComponent(c.to)}`}
-                    className="etn-preset-chip"
-                  >
-                    {c.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="etn-honest-callout">
-            <strong>Official Data &amp; Fare Honesty:</strong> Station order, distances, and
-            scheduled timings come directly from the official operator feed ({active.operator}).
-            Live train arrivals and fares appear only when published and valid directly by the
-            operator.
-          </div>
-        </aside>
-      </div>
-
-      {active.lines.length > 1 && (
-        <section className="etn-panel-card" aria-label="Filter by Metro Line">
-          <div className="etn-panel-head">
-            <div>
-              <h2>Filter by Corridor / Line ({active.lines.length})</h2>
-              <p>Tap any line to browse its stations in running order.</p>
-            </div>
-            {activeLine && (
-              <Link href={`/metro?network=${active.id}`} className="etn-section-link">
-                Show All {active.stations.length} Stations
-              </Link>
-            )}
-          </div>
-          <div className="etn-filter-row">
-            <Link
-              href={`/metro?network=${active.id}`}
-              className={`etn-filter-chip ${!activeLine ? 'etn-filter-chip--active' : ''}`}
-            >
-              All Lines ({active.stations.length})
-            </Link>
-            {active.lines.map((l) => (
-              <Link
-                key={l.id}
-                href={`/metro?network=${active.id}&line=${encodeURIComponent(l.id)}`}
-                className={`etn-filter-chip ${activeLine?.id === l.id ? 'etn-filter-chip--active' : ''}`}
-              >
-                {l.name} ({l.stationIds.length})
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="etn-section">
-        <div className="etn-section-head">
+      <section className="etn-panel-card etn-panel-card--sheet" aria-label="Metro Route Planner">
+        <div className="etn-panel-head">
           <div>
-            <h2 className="etn-section-title">
-              {activeLine
-                ? `${activeLine.name} (${displayedStations.length} Stations)`
-                : `All Stations (${displayedStations.length})`}
+            <h2>Plan Metro Journey</h2>
+            <p>Select boarding and destination stations for shortest or fewest-interchange routes.</p>
+          </div>
+        </div>
+
+        <form method="GET" action={`/metro/${active.id}/route`} className="etn-planner-form">
+          <div className="etn-field">
+            <label htmlFor="metro-from">From Station</label>
+            <select id="metro-from" name="from" defaultValue={defaultFrom} className="etn-select">
+              {active.stations.map((st) => (
+                <option key={st.id} value={st.id}>
+                  {st.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="etn-field">
+            <label htmlFor="metro-to">To Station</label>
+            <select id="metro-to" name="to" defaultValue={defaultTo} className="etn-select">
+              {active.stations.map((st) => (
+                <option key={st.id} value={st.id}>
+                  {st.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="etn-field">
+            <label htmlFor="metro-mode">Route Preference</label>
+            <select id="metro-mode" name="mode" defaultValue="shortest" className="etn-select">
+              <option value="shortest">Fastest / Shortest Stops</option>
+              <option value="fewest_interchanges">Fewest Interchanges</option>
+            </select>
+          </div>
+
+          <button type="submit" className="etn-btn-primary">
+            Find Shortest &amp; Direct Route
+          </button>
+        </form>
+
+        {popular.length > 0 && (
+          <div className="etn-preset-box">
+            <span className="etn-preset-label">Popular Corridors</span>
+            <div className="etn-filter-row">
+              {popular.map((c) => (
+                <Link
+                  key={`${c.from}-${c.to}`}
+                  href={`/metro/${active.id}/route?from=${encodeURIComponent(c.from)}&to=${encodeURIComponent(c.to)}`}
+                  className="etn-preset-chip"
+                  style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+                >
+                  {c.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <details className="etn-collapse-card">
+        <summary className="etn-collapse-summary">
+          <div>
+            <h2 className="etn-collapse-summary-title">
+              Interactive Network Map ({active.stations.length} Stations)
             </h2>
-            <p className="etn-section-sub">
-              Tap any station to inspect its corridor lines, interchanges, and direct connections.
+            <p className="etn-collapse-summary-sub">
+              Official operator coordinates across {active.lines.length}{' '}
+              {active.lines.length === 1 ? 'corridor' : 'corridors'}
             </p>
           </div>
+          <span className="etn-collapse-toggle">
+            <span className="etn-collapse-toggle-open">Open Map ▼</span>
+            <span className="etn-collapse-toggle-close">Hide Map ▲</span>
+          </span>
+        </summary>
+        <div className="etn-collapse-body">
+          <MetroMap networkName={active.name} stations={active.stations} />
         </div>
-        <div className="etn-station-grid">
-          {displayedStations.map((st, idx) => {
-            const lineTags = stationLineMap.get(st.id) ?? [];
-            return (
-              <Link
-                key={st.id}
-                href={`/metro/${active.id}/${encodeURIComponent(st.id)}`}
-                className="etn-station-card"
-              >
-                <div className="etn-station-card-top">
-                  <span className="etn-station-num">#{idx + 1}</span>
-                  <span className="etn-station-line">
-                    {lineTags.length > 1
-                      ? `${lineTags.length} Lines · Interchange`
-                      : (lineTags[0] ?? 'Line 1')}
-                  </span>
-                </div>
-                <strong>{st.name}</strong>
-                <div className="etn-station-coords">
-                  {st.lat !== null && st.lon !== null
-                    ? `${st.lat.toFixed(4)}, ${st.lon.toFixed(4)}`
-                    : 'Coordinates unavailable'}
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+      </details>
+
+      <MetroStationsExplorer
+        networkId={active.id}
+        stations={compactStations}
+        lines={compactLines}
+        initialLineId={requestedLine ?? null}
+      />
+
+      <div className="etn-honest-callout">
+        <strong>Official Data &amp; Fare Honesty:</strong> Station order, distances, and
+        scheduled timings come directly from the official operator feed ({active.operator}).
+        Live train arrivals and fares appear only when published and valid directly by the
+        operator.
+      </div>
     </div>
   );
 }

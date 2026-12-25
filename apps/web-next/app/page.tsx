@@ -69,6 +69,14 @@ const TRAVEL_MODES = [
 
 const POPULAR_JOURNEYS = [
   {
+    title: 'New Delhi → IGI Airport (T3)',
+    mode: 'Delhi Metro · Official DMRC GTFS',
+    meta: '262 stations · 14 corridors & interchanges',
+    badge: 'Operator GTFS',
+    badgeCls: 'etn-trust-badge--official',
+    href: '/metro/delhi/route?from=49&to=154',
+  },
+  {
     title: 'Delhi → Goa · 4-Day Getaway',
     mode: 'Flights · Hotels · Vacation Plan',
     meta: 'Trip checklist + verified booking partners',
@@ -79,10 +87,10 @@ const POPULAR_JOURNEYS = [
   {
     title: 'Aluva → M. G. Road',
     mode: 'Kochi Metro · Line 1',
-    meta: '14 stops · Direct corridor + QR ticket info',
+    meta: '14 stops · Official INR fare matrix',
     badge: 'Timetable Verified',
     badgeCls: 'etn-trust-badge--scheduled',
-    href: '/metro/kochi/route?from=aluva&to=mg-road',
+    href: '/metro/kochi/route?from=ALVA&to=MGRD',
   },
   {
     title: 'Mumbai Central → New Delhi',
