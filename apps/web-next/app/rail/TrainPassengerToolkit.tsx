@@ -24,6 +24,7 @@ interface TrainPassengerToolkitProps {
   originCode: string;
   destinationCode: string;
   destinationName: string;
+  currentWeather?: StationWeatherInfo | null;
   weather: StationWeatherInfo | null;
   partnerOptions: readonly BookingPartnerOption[];
 }
@@ -103,6 +104,7 @@ export function TrainPassengerToolkit({
   originCode,
   destinationCode,
   destinationName,
+  currentWeather,
   weather,
   partnerOptions,
 }: TrainPassengerToolkitProps) {
@@ -222,30 +224,42 @@ export function TrainPassengerToolkit({
         maxWidth: '100%',
       }}
     >
-      {weather && (
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.5rem',
-            padding: '0.72rem 0.9rem',
-            borderRadius: '12px',
-            background: weather.fogOrRainAlert ? '#F5E6EA' : '#ECECEC',
-            border: `1px solid ${weather.fogOrRainAlert ? '#800020' : '#D8D8DC'}`,
-          }}
-        >
-          <div>
-            <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#800020', textTransform: 'uppercase' }}>
-              {weather.fogOrRainAlert ? 'Fog / Rain Travel Advisory' : 'Arrival Station Live Weather'}
+      {(currentWeather || weather) && (
+        <div className="etn-dual-weather-grid" aria-label="Live Route Weather and Fog Radar">
+          {currentWeather && (
+            <div
+              className={`etn-weather-tile ${
+                currentWeather.fogOrRainAlert ? 'etn-weather-tile--alert' : ''
+              }`}
+            >
+              <span className="etn-rail-stat-label">
+                {currentWeather.fogOrRainAlert ? 'Fog / Rain Alert · Now' : 'Weather · Current Area'}
+              </span>
+              <span className="etn-rail-stat-value">
+                {currentWeather.stationName}: {Math.round(currentWeather.temperatureC)}°C
+              </span>
+              <span className="etn-rail-stat-sub">
+                {currentWeather.conditionLabel} · Wind {Math.round(currentWeather.windKmh)} km/h
+              </span>
             </div>
-            <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1D1D1F' }}>
-              {weather.stationName}: {Math.round(weather.temperatureC)}°C · {weather.conditionLabel} · Wind{' '}
-              {Math.round(weather.windKmh)} km/h
+          )}
+          {weather && (
+            <div
+              className={`etn-weather-tile ${
+                weather.fogOrRainAlert ? 'etn-weather-tile--alert' : ''
+              }`}
+            >
+              <span className="etn-rail-stat-label">
+                {weather.fogOrRainAlert ? 'Fog / Rain Alert · Arrival' : 'Weather · Destination'}
+              </span>
+              <span className="etn-rail-stat-value">
+                {weather.stationName}: {Math.round(weather.temperatureC)}°C
+              </span>
+              <span className="etn-rail-stat-sub">
+                {weather.conditionLabel} · Wind {Math.round(weather.windKmh)} km/h
+              </span>
             </div>
-          </div>
-          <span className="etn-trust-badge etn-trust-badge--official">OPEN-METEO LIVE</span>
+          )}
         </div>
       )}
 

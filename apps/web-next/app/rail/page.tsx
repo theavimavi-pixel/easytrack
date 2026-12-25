@@ -4,6 +4,8 @@ import { searchTrains, trainsBetweenStations } from '../../../../packages/rail/s
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners.ts';
 import { TrainPassengerToolkit, type StationWeatherInfo } from './TrainPassengerToolkit';
 import { CoachPositionFinder } from './CoachPositionFinder';
+import { RailRouteMap, type RouteMapStop } from './RailRouteMap';
+import { RailSmartExtras, type UpcomingAlertStop } from './RailSmartExtras';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,6 +42,8 @@ interface RailRadarRouteStop {
   platform?: string | null;
   distance?: number | null;
   provenance?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 interface RailRadarLiveStatus {
@@ -282,7 +286,7 @@ async function fetchRailRadarLiveStatus(trainNumber: string): Promise<RailRadarL
   const timer = setTimeout(() => controller.abort(), 3500);
 
   try {
-    const res = await fetch(`${baseUrl}/v1/trains/${trainNumber}/live?haltsOnly=true`, {
+    const res = await fetch(`${baseUrl}/v1/trains/${trainNumber}/live?haltsOnly=true&includeCoordinates=true`, {
       method: 'GET',
       headers: {
         Accept: 'application/json',
@@ -400,6 +404,19 @@ async function fetchRailRadarLiveStatus(trainNumber: string): Promise<RailRadarL
         typeof platformVal === 'number' && Number.isFinite(platformVal)
           ? String(platformVal)
           : asNonEmptyString(platformVal);
+      const coordsObj = asRecord(rec['coordinates']) ?? asRecord(rec['location']);
+      const lat =
+        asFiniteNumber(rec['lat']) ??
+        asFiniteNumber(rec['latitude']) ??
+        asFiniteNumber(coordsObj?.['lat']) ??
+        asFiniteNumber(coordsObj?.['latitude']);
+      const lng =
+        asFiniteNumber(rec['lng']) ??
+        asFiniteNumber(rec['lon']) ??
+        asFiniteNumber(rec['longitude']) ??
+        asFiniteNumber(coordsObj?.['lng']) ??
+        asFiniteNumber(coordsObj?.['lon']) ??
+        asFiniteNumber(coordsObj?.['longitude']);
       route.push({
         sequence: asFiniteNumber(rec['sequence']) ?? idx + 1,
         stationCode,
@@ -416,6 +433,8 @@ async function fetchRailRadarLiveStatus(trainNumber: string): Promise<RailRadarL
         platform,
         distance: asFiniteNumber(rec['distance']),
         provenance: asNonEmptyString(rec['provenance']),
+        lat,
+        lng,
       });
     }
 
@@ -513,9 +532,37 @@ export default async function RailPage({ searchParams }: RailPageProps) {
           }
         : null;
 
-  const destinationWeather = weatherTarget
-    ? await fetchOpenMeteoWeather(weatherTarget.name, weatherTarget.lat, weatherTarget.lon)
-    : null;
+  const currentRouteStop =
+    liveStatus.route?.find(
+      (s) =>
+        s.status === 'at-station' ||
+        (liveStatus.currentStationCode !== null && s.stationCode === liveStatus.currentStationCode),
+    ) ?? null;
+
+  const currentWeatherTarget =
+    currentRouteStop &&
+    typeof currentRouteStop.lat === 'number' &&
+    typeof currentRouteStop.lng === 'number' &&
+    currentRouteStop.stationCode !== (liveStatus.destination?.code ?? selectedTrain?.destinationCode)
+      ? {
+          name: currentRouteStop.stationName,
+          lat: currentRouteStop.lat,
+          lon: currentRouteStop.lng,
+        }
+      : null;
+
+  const [destinationWeather, currentAreaWeather] = await Promise.all([
+    weatherTarget
+      ? fetchOpenMeteoWeather(weatherTarget.name, weatherTarget.lat, weatherTarget.lon)
+      : Promise.resolve(null),
+    currentWeatherTarget
+      ? fetchOpenMeteoWeather(
+          currentWeatherTarget.name,
+          currentWeatherTarget.lat,
+          currentWeatherTarget.lon,
+        )
+      : Promise.resolve(null),
+  ]);
 
   const effectiveOriginCode = liveStatus.source?.code ?? selectedTrain?.originCode ?? 'IN';
   const effectiveDestCode = liveStatus.destination?.code ?? selectedTrain?.destinationCode ?? 'IN';
@@ -911,15 +958,92 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                 <CoachPositionFinder trainNumber={activeTrainNumber} coaches={liveStatus.coaches} />
               )}
 
+              {(() => {
+                const mapStops: RouteMapStop[] = [];
+                if (liveStops && liveStops.length > 0) {
+                  for (const st of liveStops) {
+                    if (typeof st.lat === 'number' && typeof st.lng === 'number') {
+                      const isCurr =
+                        st.status === 'at-station' ||
+                        (liveStatus.currentStationCode !== null &&
+                          liveStatus.currentStationCode === st.stationCode);
+                      mapStops.push({
+                        stationCode: st.stationCode,
+                        stationName: st.stationName,
+                        lat: st.lat,
+                        lng: st.lng,
+                        status: isCurr
+                          ? 'current'
+                          : st.status === 'departed'
+                            ? 'departed'
+                            : 'upcoming',
+                        distanceKm: st.distance,
+                        platform: st.platform,
+                        arrival: st.actualArrival ?? st.scheduledArrival,
+                        departure: st.actualDeparture ?? st.scheduledDeparture,
+                        delayMinutes: st.delayDeparture ?? st.delayArrival,
+                      });
+                    }
+                  }
+                }
+                if (mapStops.length < 2 && selectedTrain) {
+                  for (const st of selectedTrain.stops) {
+                    const meta = FIXTURE_RAIL_CATALOGUE.stations.find(
+                      (s) => s.code === st.stationCode,
+                    );
+                    if (meta && typeof meta.lat === 'number' && typeof meta.lon === 'number') {
+                      mapStops.push({
+                        stationCode: st.stationCode,
+                        stationName: st.stationName,
+                        lat: meta.lat,
+                        lng: meta.lon,
+                        status: 'upcoming',
+                        distanceKm: st.distanceKm,
+                        arrival: st.scheduledArrival ?? null,
+                        departure: st.scheduledDeparture ?? null,
+                      });
+                    }
+                  }
+                }
+                return mapStops.length >= 2 ? (
+                  <RailRouteMap trainNumber={activeTrainNumber} stops={mapStops} />
+                ) : null;
+              })()}
+
               <TrainPassengerToolkit
                 trainNumber={activeTrainNumber}
                 trainName={liveStatus.trainName ?? selectedTrain?.name ?? `Train ${activeTrainNumber}`}
                 originCode={effectiveOriginCode}
                 destinationCode={effectiveDestCode}
                 destinationName={effectiveDestName}
+                currentWeather={currentAreaWeather}
                 weather={destinationWeather}
                 partnerOptions={trainPartners}
               />
+
+              {(() => {
+                const upcomingForAlarm: UpcomingAlertStop[] = liveStops
+                  ? liveStops
+                      .filter((s) => s.status !== 'departed')
+                      .map((s) => ({
+                        stationCode: s.stationCode,
+                        stationName: s.stationName,
+                        etaText: s.actualArrival ?? s.scheduledArrival ?? null,
+                      }))
+                  : selectedTrain
+                    ? selectedTrain.stops.map((s) => ({
+                        stationCode: s.stationCode,
+                        stationName: s.stationName,
+                        etaText: s.scheduledArrival ?? null,
+                      }))
+                    : [];
+                return (
+                  <RailSmartExtras
+                    trainNumber={activeTrainNumber}
+                    upcomingStops={upcomingForAlarm}
+                  />
+                );
+              })()}
 
               {liveStops ? (
                 (() => {

@@ -4043,3 +4043,96 @@ img, svg, canvas, video {
 .etn-departed-collapse {
   margin-bottom: 0.65rem;
 }
+
+/* Interactive Burgundy Route Map, Dual Weather & 1-Tap Helplines */
+.etn-route-map-card {
+  margin-bottom: 0.85rem;
+}
+
+.etn-route-map-canvas {
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0.35rem;
+}
+
+.etn-route-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.etn-route-node {
+  cursor: pointer;
+}
+
+.etn-route-map-inspector {
+  margin-top: 0.55rem;
+  padding: 0.58rem 0.72rem;
+  border-radius: 10px;
+  background: #F5F5F5;
+  border: 1px solid #E3C2CB;
+}
+
+.etn-dual-weather-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.etn-weather-tile {
+  padding: 0.62rem 0.78rem;
+  border-radius: 12px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  min-width: 0;
+}
+
+.etn-weather-tile--alert {
+  background: #F5E6EA;
+  border-color: #800020;
+}
+
+.etn-helpline-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.etn-helpline-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.62rem 0.72rem;
+  border-radius: 10px;
+  background: #F5F5F5;
+  border: 1px solid #E3C2CB;
+  text-decoration: none;
+  color: #1D1D1F;
+  min-width: 0;
+}
+
+.etn-helpline-tile:hover {
+  background: #F5E6EA;
+  border-color: #800020;
+}
+
+.etn-helpline-num {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #800020;
+}
+
+.etn-helpline-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1D1D1F;
+}
+
+.etn-helpline-sub {
+  font-size: 0.72rem;
+  color: #5A5A60;
+}
