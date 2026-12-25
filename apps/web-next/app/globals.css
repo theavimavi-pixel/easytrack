@@ -3745,3 +3745,161 @@ img, svg, canvas, video {
   color: #800020 !important;
   border: 1px solid #E3C2CB !important;
 }
+
+/* Global Grid/Flex overflow protection so horizontal chips never push cards off mobile screen */
+.etn-main {
+  overflow-x: clip;
+}
+
+.etn-page-stack,
+.etn-page-stack > *,
+.etn-split-workspace,
+.etn-split-workspace > *,
+.etn-stack-col,
+.etn-stack-col > *,
+.etn-panel-card,
+.etn-panel-card--sheet,
+.etn-planner-card,
+.etn-mode-banner,
+.etn-panel-head,
+.etn-panel-head > div {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.etn-panel-head h2,
+.etn-mode-banner h1,
+.etn-rail-stop-head strong {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.etn-filter-row {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Rail Live Telemetry & Coach Composition (Strict 2-Color Burgundy + Matte Off-White) */
+.etn-rail-live-box {
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  background: #F5E6EA;
+  border: 1.5px solid #800020;
+  margin-bottom: 0.85rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.etn-rail-live-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.etn-rail-stat-tile {
+  background: #F5F5F5;
+  border: 1px solid #E3C2CB;
+  border-radius: 10px;
+  padding: 0.5rem 0.65rem;
+  min-width: 0;
+}
+
+.etn-rail-stat-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #630019;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.etn-rail-stat-value {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1D1D1F;
+  margin-top: 0.14rem;
+  overflow-wrap: anywhere;
+}
+
+.etn-rail-stat-sub {
+  display: block;
+  font-size: 0.73rem;
+  color: #5A5A60;
+  margin-top: 0.1rem;
+  overflow-wrap: anywhere;
+}
+
+.etn-coach-card {
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  margin-bottom: 0.85rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.etn-coach-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 0.15rem;
+  max-width: 100%;
+}
+
+.etn-coach-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.etn-coach-pill {
+  flex-shrink: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.26rem 0.52rem;
+  border-radius: 8px;
+  background: #F5F5F5;
+  border: 1px solid #D6D6DB;
+  color: #1D1D1F;
+  white-space: nowrap;
+}
+
+.etn-coach-pill--engine {
+  background: #800020;
+  border-color: #800020;
+  color: #F7F7F7;
+}
+
+.etn-coach-pill--ac {
+  background: #F5E6EA;
+  border-color: #E3C2CB;
+  color: #800020;
+}
+
+.etn-rail-stop--current .etn-rail-dot {
+  background: #800020;
+  box-shadow: 0 0 0 4px #F5E6EA;
+}
+
+.etn-rail-stop--departed {
+  opacity: 0.72;
+}
+
+.etn-rail-platform-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.42rem;
+  border-radius: 6px;
+  background: #F5E6EA;
+  color: #800020;
+  border: 1px solid #E3C2CB;
+  margin-left: 0.35rem;
+}

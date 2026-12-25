@@ -207,7 +207,16 @@ export function TrainPassengerToolkit({
     ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '0.95rem' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.75rem',
+        marginBottom: '0.95rem',
+        minWidth: 0,
+        maxWidth: '100%',
+      }}
+    >
       {weather && (
         <div
           style={{
