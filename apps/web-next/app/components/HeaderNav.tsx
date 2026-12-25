@@ -1,8 +1,16 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAppLang } from './LanguageToggle';
+import {
+  AUTH_CHANGE_EVENT,
+  getCurrentUser,
+  logoutUser,
+  openAuthModal,
+  type EasyUserProfile,
+} from './auth-store';
 
 const NAV_ITEMS = [
   { href: '/', en: 'Explore', hi: 'एक्सप्लोर' },
@@ -40,9 +48,56 @@ export function HeaderNav() {
 
 export function HeaderAccountLink() {
   const [lang] = useAppLang();
+  const [user, setUser] = useState<EasyUserProfile | null>(null);
+
+  useEffect(() => {
+    setUser(getCurrentUser());
+    const sync = () => setUser(getCurrentUser());
+    window.addEventListener(AUTH_CHANGE_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  if (!user) {
+    return (
+      <div className="etn-header-auth-wrap">
+        <button
+          type="button"
+          className="etn-header-account"
+          onClick={() => openAuthModal('login')}
+        >
+          {lang === 'hi' ? 'लॉगिन / साइनअप' : 'Sign In'}
+        </button>
+      </div>
+    );
+  }
+
+  const firstName = user.name.split(' ')[0] || 'Account';
+  const initials = user.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((s) => s[0]?.toUpperCase() || '')
+    .join('');
+
   return (
-    <Link href="/account" className="etn-header-account">
-      {lang === 'hi' ? 'मेरा खाता' : 'My Account'}
-    </Link>
+    <div className="etn-header-auth-wrap">
+      <Link href="/account" className="etn-header-account etn-header-account--signed">
+        <span className="etn-avatar-mini" aria-hidden="true">
+          {initials || 'ET'}
+        </span>
+        <span>{firstName}</span>
+      </Link>
+      <button
+        type="button"
+        className="etn-header-logout"
+        onClick={() => logoutUser()}
+        title="Sign out"
+      >
+        {lang === 'hi' ? 'लॉगआउट' : 'Logout'}
+      </button>
+    </div>
   );
 }

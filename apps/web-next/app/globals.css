@@ -5408,3 +5408,509 @@ button {
   font-weight: 600 !important;
   letter-spacing: -0.015em;
 }
+
+/* =====================================================================
+   Header Auth Pill, Auto-Popup Auth Modal & User Travel Dashboard
+   ===================================================================== */
+
+.etn-header-auth-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.etn-header-account--signed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding-left: 0.35rem;
+}
+
+.etn-avatar-mini {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #800020;
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.etn-header-logout {
+  padding: 0.38rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid #DFDFE4;
+  background: #FFFFFF;
+  color: #5A5A60;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.etn-header-logout:hover {
+  border-color: #800020;
+  color: #800020;
+}
+
+.etn-auth-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(20, 20, 24, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: etnFadeIn 0.22s ease;
+}
+
+@keyframes etnFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.etn-auth-card {
+  width: min(440px, 100%);
+  background: #F5F5F5;
+  border: 1px solid #E3C2CB;
+  border-radius: 22px;
+  padding: 1.45rem;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+}
+
+.etn-auth-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.etn-auth-kicker {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: #800020;
+  margin-bottom: 0.2rem;
+}
+
+.etn-auth-title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #1D1D1F;
+}
+
+.etn-auth-sub {
+  margin: 0.45rem 0 1rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #5A5A60;
+}
+
+.etn-auth-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid #DFDFE4;
+  background: #FFFFFF;
+  color: #1D1D1F;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.etn-auth-close:hover {
+  border-color: #800020;
+  color: #800020;
+}
+
+.etn-auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: 12px;
+  background: #ECECEC;
+  margin-bottom: 0.95rem;
+}
+
+.etn-auth-mode-tab {
+  padding: 0.48rem 0.6rem;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #5A5A60;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.etn-auth-mode-tab--active {
+  background: #FFFFFF;
+  color: #800020;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.etn-google-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.68rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #D4D4DA;
+  background: #FFFFFF;
+  color: #1D1D1F;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.etn-google-btn:hover {
+  border-color: #800020;
+  background: #FAFAFC;
+}
+
+.etn-auth-divider {
+  position: relative;
+  text-align: center;
+  margin: 0.9rem 0;
+  font-size: 0.76rem;
+  color: #6B6B73;
+}
+
+.etn-auth-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid #DCDCE2;
+}
+
+.etn-auth-divider span {
+  position: relative;
+  background: #F5F5F5;
+  padding: 0 0.65rem;
+}
+
+.etn-auth-method-row {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.etn-auth-method-pill {
+  flex: 1;
+  padding: 0.42rem 0.6rem;
+  border-radius: 9px;
+  border: 1px solid #D4D4DA;
+  background: #FFFFFF;
+  color: #4A4A50;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.etn-auth-method-pill--active {
+  background: #F5E6EA;
+  border-color: #800020;
+  color: #800020;
+}
+
+.etn-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.etn-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  color: #4A4A50;
+}
+
+.etn-phone-row {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.etn-cc-select {
+  width: 108px !important;
+  flex-shrink: 0;
+}
+
+.etn-otp-input {
+  text-align: center;
+  letter-spacing: 0.35em;
+  font-size: 1.15rem !important;
+}
+
+.etn-auth-submit {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.etn-auth-otp-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.etn-auth-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #800020;
+}
+
+.etn-auth-info {
+  margin: 0;
+  padding: 0.58rem 0.72rem;
+  border-radius: 10px;
+  background: #F5E6EA;
+  border: 1px solid #E3C2CB;
+  color: #4A0012;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.etn-auth-footer {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #E2E2E8;
+  text-align: center;
+}
+
+.etn-auth-guest-btn {
+  background: none;
+  border: none;
+  color: #5A5A60;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.etn-auth-guest-btn:hover {
+  color: #800020;
+}
+
+/* User Travel Dashboard (/account) */
+.etn-dash-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.etn-dash-hero {
+  background: #F5F5F5;
+  border: 1px solid #E3C2CB;
+  border-radius: 20px;
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.etn-dash-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.etn-dash-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.etn-dash-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: #800020;
+  color: #FFFFFF;
+  font-size: 1.15rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.etn-dash-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.etn-dash-tier {
+  display: inline-block;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: #F5E6EA;
+  color: #800020;
+  font-size: 0.72rem;
+}
+
+.etn-dash-verified {
+  display: inline-block;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: #E6F4EA;
+  color: #137333;
+  font-size: 0.72rem;
+}
+
+.etn-dash-guest-pill {
+  display: inline-block;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: #ECECEC;
+  color: #5A5A60;
+  font-size: 0.72rem;
+}
+
+.etn-dash-name {
+  margin: 0;
+  font-size: 1.35rem;
+  color: #1D1D1F;
+}
+
+.etn-dash-contact {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: #5A5A60;
+}
+
+.etn-dash-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.etn-dash-inline-edit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #E5E5EA;
+}
+
+.etn-dash-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .etn-dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.etn-dash-stat {
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.etn-dash-stat span {
+  font-size: 0.75rem;
+  color: #5A5A60;
+}
+
+.etn-dash-stat strong {
+  font-size: 1.25rem;
+  color: #1D1D1F;
+}
+
+.etn-dash-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.etn-dash-tab {
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #D4D4DA;
+  background: #F5F5F5;
+  color: #4A4A50;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.etn-dash-tab:hover {
+  border-color: #800020;
+  color: #800020;
+}
+
+.etn-dash-tab--active {
+  background: #800020;
+  border-color: #800020;
+  color: #FFFFFF;
+}
+
+.etn-commute-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+}
+
+.etn-commute-route {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.02rem;
+  color: #1D1D1F;
+}
+
+.etn-dash-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.55rem;
+}
+
+.etn-dash-quick-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  text-decoration: none;
+  color: #1D1D1F;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.etn-dash-quick-tile:hover {
+  border-color: #800020;
+  background: #F5E6EA;
+}
+
+.etn-dash-quick-tile strong {
+  font-size: 0.88rem;
+  color: #800020;
+}
+
+.etn-dash-quick-tile span {
+  font-size: 0.74rem;
+  color: #5A5A60;
+}

@@ -7,6 +7,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileMenu } from './components/MobileMenu';
 import { LanguageToggle } from './components/LanguageToggle';
 import { HeaderNav, HeaderAccountLink } from './components/HeaderNav';
+import { AuthModal } from './components/AuthModal';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -127,6 +128,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <MobileBottomNav />
         <PwaInstallBanner />
+        <AuthModal />
       </body>
     </html>
   );
