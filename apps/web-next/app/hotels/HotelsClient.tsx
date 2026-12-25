@@ -83,6 +83,16 @@ const CATEGORIES: readonly StayCategory[] = [
 ];
 
 const SHORTLIST_KEY = 'etn_hotel_shortlist_v1';
+const STAY_CHECKLIST_KEY = 'etn_hotel_checklist_v1';
+
+const STAY_CHECKLIST_ITEMS = [
+  { id: 'id-proof', label: 'Govt Photo ID / Passport ready for all guests' },
+  { id: 'voucher', label: 'Booking confirmation voucher & GST invoice details saved' },
+  { id: 'checkin-window', label: 'Check-in / early-arrival window confirmed with property' },
+  { id: 'transfer', label: 'Airport or railway station transfer route checked' },
+  { id: 'wifi-work', label: 'Wi-Fi speed & breakfast inclusion verified' },
+  { id: 'offline-pin', label: 'Hotel address & emergency contact saved offline' },
+] as const;
 
 export function HotelsClient() {
   const searchParams = useSearchParams();
@@ -92,6 +102,7 @@ export function HotelsClient() {
   const [guests, setGuests] = useState(Number(searchParams.get('guests') ?? '2') || 2);
   const [category, setCategory] = useState<StayCategory>('All');
   const [shortlist, setShortlist] = useState<string[]>([]);
+  const [checkedStayItems, setCheckedStayItems] = useState<string[]>([]);
 
   useEffect(() => {
     try {
@@ -100,10 +111,36 @@ export function HotelsClient() {
         const parsed = JSON.parse(raw) as string[];
         if (Array.isArray(parsed)) setShortlist(parsed);
       }
+      const rawCheck = window.localStorage.getItem(STAY_CHECKLIST_KEY);
+      if (rawCheck) {
+        const parsedCheck = JSON.parse(rawCheck) as string[];
+        if (Array.isArray(parsedCheck)) setCheckedStayItems(parsedCheck);
+      }
     } catch {
       // ignore storage errors
     }
   }, []);
+
+  function toggleStayCheck(id: string) {
+    const next = checkedStayItems.includes(id)
+      ? checkedStayItems.filter((x) => x !== id)
+      : [...checkedStayItems, id];
+    setCheckedStayItems(next);
+    try {
+      window.localStorage.setItem(STAY_CHECKLIST_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  }
+
+  function resetStayChecklist() {
+    setCheckedStayItems([]);
+    try {
+      window.localStorage.removeItem(STAY_CHECKLIST_KEY);
+    } catch {
+      // ignore
+    }
+  }
 
   const filteredDestinations = useMemo(
     () =>
@@ -279,6 +316,65 @@ export function HotelsClient() {
               </article>
             );
           })}
+        </div>
+      </section>
+
+      <section className="etn-planner-card" aria-label="Smart Stay Check-In Checklist and Transit Connect">
+        <div className="etn-planner-section-head">
+          <div>
+            <h2 className="etn-planner-card-title">Smart Stay &amp; Check-In Checklist</h2>
+            <p className="etn-section-sub">
+              Saved automatically on your device · {checkedStayItems.length}/{STAY_CHECKLIST_ITEMS.length} ready for {city || 'your trip'}.
+            </p>
+          </div>
+          {checkedStayItems.length > 0 && (
+            <button type="button" className="etn-btn-sm" onClick={resetStayChecklist}>
+              Reset
+            </button>
+          )}
+        </div>
+
+        <div className="etn-check-progress" aria-hidden="true">
+          <div
+            className="etn-check-progress-fill"
+            style={{ width: `${Math.round((checkedStayItems.length / STAY_CHECKLIST_ITEMS.length) * 100)}%` }}
+          />
+        </div>
+
+        <ul className="etn-check-grid">
+          {STAY_CHECKLIST_ITEMS.map((item) => {
+            const done = checkedStayItems.includes(item.id);
+            return (
+              <li key={item.id}>
+                <label className={`etn-check-item ${done ? 'etn-check-item--done' : ''}`}>
+                  <input
+                    type="checkbox"
+                    checked={done}
+                    onChange={() => toggleStayCheck(item.id)}
+                  />
+                  <span>{item.label}</span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="etn-quick-transit-bar">
+          <span className="etn-quick-transit-label">Quick Transit for {city || 'Your Stay'}:</span>
+          <div className="etn-quick-transit-links">
+            <Link href={`/flights?to=${encodeURIComponent(city || 'Goa')}`} className="etn-btn-sm">
+              Flights to {city || 'City'} →
+            </Link>
+            <Link href="/rail" className="etn-btn-sm">
+              Live Train Status →
+            </Link>
+            <Link href="/metro" className="etn-btn-sm">
+              Metro Planner →
+            </Link>
+            <Link href={`/buses?to=${encodeURIComponent(city || 'Goa')}`} className="etn-btn-sm">
+              City &amp; Intercity Buses →
+            </Link>
+          </div>
         </div>
       </section>
     </div>

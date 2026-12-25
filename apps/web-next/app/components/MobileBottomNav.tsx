@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useAppLang } from './LanguageToggle';
 
 const MOBILE_TABS = [
-  { href: '/', label: 'Explore', icon: 'explore' },
-  { href: '/trip-planner', label: 'Plan', icon: 'plan' },
-  { href: '/hotels', label: 'Hotels', icon: 'hotels' },
-  { href: '/live', label: 'Live', icon: 'live' },
-  { href: '/account', label: 'Account', icon: 'account' },
+  { href: '/', label: 'Explore', hi: 'एक्सप्लोर', icon: 'explore' },
+  { href: '/trip-planner', label: 'Plan', hi: 'प्लान', icon: 'plan' },
+  { href: '/hotels', label: 'Hotels', hi: 'होटल', icon: 'hotels' },
+  { href: '/live', label: 'Live', hi: 'लाइव', icon: 'live' },
+  { href: '/account', label: 'Account', hi: 'खाता', icon: 'account' },
 ] as const;
 
 function TabIcon({ kind }: { kind: (typeof MOBILE_TABS)[number]['icon'] }) {
@@ -53,6 +54,7 @@ function TabIcon({ kind }: { kind: (typeof MOBILE_TABS)[number]['icon'] }) {
 
 export function MobileBottomNav() {
   const pathname = usePathname() || '/';
+  const [lang] = useAppLang();
 
   return (
     <nav className="etn-mobile-nav" aria-label="Mobile navigation">
@@ -67,7 +69,7 @@ export function MobileBottomNav() {
             aria-current={isActive ? 'page' : undefined}
           >
             <TabIcon kind={tab.icon} />
-            <span>{tab.label}</span>
+            <span>{lang === 'hi' ? tab.hi : tab.label}</span>
           </Link>
         );
       })}

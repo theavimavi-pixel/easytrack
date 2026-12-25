@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
@@ -17,6 +17,19 @@ interface VacationBlueprint {
   highlights: string;
   transitSummary: string;
 }
+
+const PACKING_STORAGE_KEY = 'etn_vacation_packing_v1';
+
+const PACKING_ITEMS: ReadonlyArray<{ id: string; label: string; tag: string }> = [
+  { id: 'ids-tickets', label: 'Photo ID / Passport, e-tickets & hotel confirmations', tag: 'Essential' },
+  { id: 'power-kit', label: 'Phone charger, power bank & universal plug adapter', tag: 'Tech' },
+  { id: 'med-kit', label: 'Personal medicines, ORS & basic first-aid pouch', tag: 'Health' },
+  { id: 'weather-wear', label: 'Weather-matched layers (sunscreen / light jacket)', tag: 'Clothing' },
+  { id: 'footwear', label: 'Comfortable walking shoes + slip-on sandals', tag: 'Clothing' },
+  { id: 'offline-maps', label: 'Offline maps & local metro/bus hub saved on EasyTrackNow', tag: 'Transit' },
+  { id: 'water-bottle', label: 'Reusable water bottle & compact daypack', tag: 'Day Out' },
+  { id: 'upi-cards', label: 'Backup debit/credit card + small cash for local autos', tag: 'Transit' },
+];
 
 const VACATION_BLUEPRINTS: readonly VacationBlueprint[] = [
   {
@@ -95,6 +108,40 @@ export function VacationsClient() {
   const [destination, setDestination] = useState(searchParams.get('to') ?? 'Goa');
   const [theme, setTheme] = useState<VacationTheme>('All');
   const [guests, setGuests] = useState(Number(searchParams.get('guests') ?? '2') || 2);
+  const [packedIds, setPackedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(PACKING_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as string[];
+        if (Array.isArray(parsed)) setPackedIds(parsed);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  function togglePacked(id: string) {
+    const next = packedIds.includes(id)
+      ? packedIds.filter((x) => x !== id)
+      : [...packedIds, id];
+    setPackedIds(next);
+    try {
+      window.localStorage.setItem(PACKING_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  }
+
+  function resetPacking() {
+    setPackedIds([]);
+    try {
+      window.localStorage.removeItem(PACKING_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  }
 
   const filteredBlueprints = useMemo(
     () => (theme === 'All' ? VACATION_BLUEPRINTS : VACATION_BLUEPRINTS.filter((b) => b.theme === theme)),
@@ -247,6 +294,50 @@ export function VacationsClient() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="etn-planner-card" aria-label="Smart Holiday Packing Checklist">
+        <div className="etn-planner-section-head">
+          <div>
+            <h2 className="etn-planner-card-title">Smart Holiday Packing Checklist</h2>
+            <p className="etn-section-sub">
+              Saved on your device · {packedIds.length}/{PACKING_ITEMS.length} packed for {destination || 'your holiday'}.
+            </p>
+          </div>
+          {packedIds.length > 0 && (
+            <button type="button" className="etn-btn-sm" onClick={resetPacking}>
+              Reset
+            </button>
+          )}
+        </div>
+
+        <div className="etn-check-progress" aria-hidden="true">
+          <div
+            className="etn-check-progress-fill"
+            style={{ width: `${Math.round((packedIds.length / PACKING_ITEMS.length) * 100)}%` }}
+          />
+        </div>
+
+        <ul className="etn-check-grid">
+          {PACKING_ITEMS.map((item) => {
+            const done = packedIds.includes(item.id);
+            return (
+              <li key={item.id}>
+                <label className={`etn-check-item ${done ? 'etn-check-item--done' : ''}`}>
+                  <input
+                    type="checkbox"
+                    checked={done}
+                    onChange={() => togglePacked(item.id)}
+                  />
+                  <span>
+                    {item.label}
+                    <em className="etn-check-tag">{item.tag}</em>
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
       </section>
     </div>
   );

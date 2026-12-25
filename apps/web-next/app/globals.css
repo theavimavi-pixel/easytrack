@@ -4801,3 +4801,257 @@ img, svg, canvas, video {
   border-color: #137333;
   color: #F7F7F7;
 }
+
+/* =====================================================================
+   Bilingual Language Toggle (EN / हिं)
+   ===================================================================== */
+
+.etn-lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1.5px solid #E3C2CB;
+  background: #F5F5F5;
+  color: #1D1D1F;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.etn-lang-toggle:hover {
+  background: #F5E6EA;
+  border-color: #800020;
+}
+
+.etn-lang-pill {
+  color: #64748b;
+  padding: 0.1rem 0.25rem;
+  border-radius: 6px;
+}
+
+.etn-lang-pill--active {
+  background: #800020;
+  color: #F7F7F7;
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
+}
+
+.etn-lang-sep {
+  color: #cbd5e1;
+  font-weight: 400;
+}
+
+.etn-topnav-active {
+  color: #800020 !important;
+  font-weight: 800;
+}
+
+/* =====================================================================
+   1-Tap Near Me Official Bus Hub Finder (/buses)
+   ===================================================================== */
+
+.etn-near-bus-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  background: #F5E6EA;
+  border: 1px solid #E3C2CB;
+}
+
+.etn-near-bus-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.etn-near-bus-title {
+  display: block;
+  font-size: 0.92rem;
+  color: #4A0012;
+}
+
+.etn-near-bus-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: #630019;
+  margin-top: 0.1rem;
+}
+
+.etn-near-bus-btn {
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  border: none;
+  background: #800020;
+  color: #F7F7F7;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.etn-near-bus-btn:hover {
+  background: #630019;
+}
+
+.etn-near-bus-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.etn-near-bus-error {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #800020;
+  font-weight: 600;
+}
+
+.etn-near-bus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 0.55rem;
+}
+
+.etn-near-bus-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid #E3C2CB;
+  background: #F5F5F5;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.etn-near-bus-chip:hover {
+  border-color: #800020;
+  transform: translateY(-1px);
+}
+
+.etn-near-bus-chip-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1D1D1F;
+}
+
+.etn-near-bus-chip-meta {
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.etn-near-bus-chip-meta strong {
+  color: #800020;
+}
+
+/* =====================================================================
+   Smart Stay & Holiday Packing Checklists (/hotels & /vacations)
+   ===================================================================== */
+
+.etn-check-progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #E5E5E7;
+  overflow: hidden;
+  margin: 0.6rem 0 1rem;
+}
+
+.etn-check-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #800020 0%, #137333 100%);
+  transition: width 0.2s ease;
+}
+
+.etn-check-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0.6rem;
+}
+
+.etn-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 12px;
+  background: #F5F5F5;
+  border: 1px solid #E2E8F0;
+  font-size: 0.85rem;
+  color: #1D1D1F;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.etn-check-item input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.1rem;
+  accent-color: #800020;
+  flex-shrink: 0;
+}
+
+.etn-check-item--done {
+  background: #E6F4EA;
+  border-color: #B6DFC2;
+  color: #137333;
+}
+
+.etn-check-item--done span {
+  text-decoration: line-through;
+}
+
+.etn-check-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background: #F5E6EA;
+  color: #630019;
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.etn-quick-transit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #E2E8F0;
+}
+
+.etn-quick-transit-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #4A0012;
+}
+
+.etn-quick-transit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.etn-quick-transit-links a {
+  text-decoration: none;
+}

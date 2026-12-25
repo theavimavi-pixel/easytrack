@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
 import { OFFICIAL_BUS_NETWORKS, type CompactBusRouteTuple } from '../../../../packages/buses/data/official-buses.ts';
+import { NearestBusWidget } from './NearestBusWidget';
 
 type BusCoachType = 'All' | 'Volvo / Multi-Axle' | 'AC Sleeper' | 'State RTC';
 type BusWorkspaceTab = 'city' | 'intercity';
@@ -239,6 +240,18 @@ export function BusesClient() {
               Live Radar →
             </Link>
           </div>
+
+          <NearestBusWidget
+            onSelectHub={(networkId, searchTerm) => {
+              setActiveBusNetId(networkId);
+              setBusFromStop(searchTerm);
+              setBusToStop('');
+              setBusRouteCode('');
+              setVisibleBusLimit(INITIAL_BUS_ROWS);
+              setExpandedRouteKey(null);
+              setReverseBusDir(false);
+            }}
+          />
 
           <div className="etn-filter-row" role="group" aria-label="Select Official Bus Network">
             {OFFICIAL_BUS_NETWORKS.map((net) => (

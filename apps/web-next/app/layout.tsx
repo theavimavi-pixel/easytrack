@@ -4,6 +4,8 @@ import './globals.css';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileMenu } from './components/MobileMenu';
+import { LanguageToggle } from './components/LanguageToggle';
+import { HeaderNav, HeaderAccountLink } from './components/HeaderNav';
 
 export const viewport: Viewport = {
   themeColor: '#F5F5F5',
@@ -66,19 +68,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 className="etn-brand-logo"
               />
             </Link>
-            <nav className="etn-topnav" aria-label="Main">
-              <Link href="/">Explore</Link>
-              <Link href="/trip-planner">Trip Planner</Link>
-              <Link href="/hotels">Hotels</Link>
-              <Link href="/vacations">Vacations</Link>
-              <Link href="/metro">Metro</Link>
-              <Link href="/rail">Trains</Link>
-              <Link href="/live">Live Map</Link>
-            </nav>
+            <HeaderNav />
             <div className="etn-topbar-actions">
-              <Link href="/account" className="etn-header-account">
-                My Account
-              </Link>
+              <LanguageToggle />
+              <HeaderAccountLink />
               <MobileMenu />
             </div>
           </div>

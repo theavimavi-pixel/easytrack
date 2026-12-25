@@ -4,18 +4,19 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useAppLang } from './LanguageToggle';
 
 const DRAWER_LINKS = [
-  { href: '/', label: 'Explore', icon: 'explore' },
-  { href: '/trip-planner', label: 'Trip Planner', icon: 'planner' },
-  { href: '/flights', label: 'Flights', icon: 'flights' },
-  { href: '/rail', label: 'Trains', icon: 'trains' },
-  { href: '/buses', label: 'Buses', icon: 'buses' },
-  { href: '/metro', label: 'Metro', icon: 'metro' },
-  { href: '/hotels', label: 'Hotels', icon: 'hotels' },
-  { href: '/vacations', label: 'Vacations', icon: 'vacations' },
-  { href: '/live', label: 'Live Map', icon: 'live' },
-  { href: '/account', label: 'My Account', icon: 'account' },
+  { href: '/', label: 'Explore', hi: 'एक्सप्लोर', icon: 'explore' },
+  { href: '/trip-planner', label: 'Trip Planner', hi: 'ट्रिप प्लानर', icon: 'planner' },
+  { href: '/flights', label: 'Flights', hi: 'फ्लाइट्स', icon: 'flights' },
+  { href: '/rail', label: 'Trains', hi: 'ट्रेन', icon: 'trains' },
+  { href: '/buses', label: 'Buses', hi: 'बसें', icon: 'buses' },
+  { href: '/metro', label: 'Metro', hi: 'मेट्रो', icon: 'metro' },
+  { href: '/hotels', label: 'Hotels', hi: 'होटल', icon: 'hotels' },
+  { href: '/vacations', label: 'Vacations', hi: 'वेकेशन', icon: 'vacations' },
+  { href: '/live', label: 'Live Map', hi: 'लाइव मैप', icon: 'live' },
+  { href: '/account', label: 'My Account', hi: 'मेरा खाता', icon: 'account' },
 ] as const;
 
 function DrawerIcon({ kind }: { kind: (typeof DRAWER_LINKS)[number]['icon'] }) {
@@ -96,6 +97,7 @@ export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname() || '/';
+  const [lang] = useAppLang();
 
   useEffect(() => {
     setMounted(true);
@@ -136,14 +138,14 @@ export function MobileMenu() {
               aria-label="EasyTrackNow menu"
             >
               <div className="etn-mmenu-head">
-                <span className="etn-mmenu-title">All Services</span>
+                <span className="etn-mmenu-title">{lang === 'hi' ? 'सभी सेवाएं' : 'All Services'}</span>
                 <button
                   type="button"
                   className="etn-mmenu-close"
                   onClick={() => setOpen(false)}
                   aria-label="Close menu"
                 >
-                  Done
+                  {lang === 'hi' ? 'बंद करें' : 'Done'}
                 </button>
               </div>
               <div className="etn-mmenu-grid">
@@ -162,7 +164,7 @@ export function MobileMenu() {
                       <span className="etn-mmenu-icon" aria-hidden="true">
                         <DrawerIcon kind={item.icon} />
                       </span>
-                      <strong>{item.label}</strong>
+                      <strong>{lang === 'hi' ? item.hi : item.label}</strong>
                     </Link>
                   );
                 })}
