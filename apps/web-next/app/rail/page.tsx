@@ -1,11 +1,64 @@
 import Link from 'next/link';
 import { FIXTURE_RAIL_CATALOGUE } from '../../../../packages/rail/data/fixture-timetable.ts';
 import { searchTrains, trainsBetweenStations } from '../../../../packages/rail/src/search.ts';
+import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners.ts';
+import { TrainPassengerToolkit, type StationWeatherInfo } from './TrainPassengerToolkit';
 
 export const dynamic = 'force-dynamic';
 
 interface RailPageProps {
   searchParams: Promise<{ q?: string; from?: string; to?: string; train?: string }>;
+}
+
+function describeWeatherCode(code: number): { label: string; alert: boolean } {
+  if (code === 0) return { label: 'Clear Sky', alert: false };
+  if (code <= 3) return { label: 'Partly Cloudy', alert: false };
+  if (code === 45 || code === 48) return { label: 'Fog / Mist', alert: true };
+  if (code >= 51 && code <= 67) return { label: 'Rain / Drizzle', alert: true };
+  if (code >= 71 && code <= 77) return { label: 'Snow / Sleet', alert: true };
+  if (code >= 80 && code <= 82) return { label: 'Rain Showers', alert: true };
+  if (code >= 95) return { label: 'Thunderstorm', alert: true };
+  return { label: 'Fair', alert: false };
+}
+
+async function fetchOpenMeteoWeather(
+  stationName: string,
+  lat: number,
+  lon: number,
+): Promise<StationWeatherInfo | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2000);
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m`;
+    const res = await fetch(url, {
+      signal: controller.signal,
+      next: { revalidate: 900 },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      current?: {
+        temperature_2m?: number;
+        weather_code?: number;
+        wind_speed_10m?: number;
+      };
+    };
+    const temp = data.current?.temperature_2m;
+    const code = data.current?.weather_code;
+    const wind = data.current?.wind_speed_10m;
+    if (typeof temp !== 'number' || typeof code !== 'number') return null;
+    const desc = describeWeatherCode(code);
+    return {
+      stationName,
+      temperatureC: temp,
+      windKmh: typeof wind === 'number' ? wind : 0,
+      conditionLabel: desc.label,
+      fogOrRainAlert: desc.alert,
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export default async function RailPage({ searchParams }: RailPageProps) {
@@ -18,18 +71,46 @@ export default async function RailPage({ searchParams }: RailPageProps) {
       ? FIXTURE_RAIL_CATALOGUE.trains.find((t) => t.trainNumber === train.trim())
       : null) ?? FIXTURE_RAIL_CATALOGUE.trains[0] ?? null;
 
+  const destStation = selectedTrain
+    ? FIXTURE_RAIL_CATALOGUE.stations.find((s) => s.code === selectedTrain.destinationCode) ?? null
+    : null;
+
+  const destinationWeather =
+    destStation && typeof destStation.lat === 'number' && typeof destStation.lon === 'number'
+      ? await fetchOpenMeteoWeather(destStation.name, destStation.lat, destStation.lon)
+      : null;
+
+  const trainPartners = getPartnerBookingOptions('trains', {
+    from: selectedTrain?.originCode,
+    to: selectedTrain?.destinationCode,
+  });
+
   return (
     <div className="etn-page-stack">
       <section className="etn-mode-banner etn-mode-banner--rail">
         <div className="etn-mode-banner-top">
           <span className="etn-banner-chip">RAILWAYS &amp; TRAINS</span>
-          <span className="etn-trust-badge etn-trust-badge--scheduled">SCHEDULED TIMETABLE</span>
+          <span className="etn-trust-badge etn-trust-badge--official">ZERO ADS · LAST-MILE READY</span>
         </div>
-        <h1>Train Search &amp; Stop Timelines</h1>
+        <h1>Train Search, Weather &amp; Last-Mile Connect</h1>
         <p className="etn-mode-banner-sub">
-          Search trains by 5-digit number, name, or station code to inspect complete stop timelines
-          and distances. Live running status and authorised partner booking are clearly labelled.
+          Inspect stop timelines, live destination fog/weather alerts, offline coach cards, and
+          direct Metro/City Bus connections right from your arrival station.
         </p>
+
+        <div className="etn-filter-row" aria-label="Quick Train Selector">
+          {FIXTURE_RAIL_CATALOGUE.trains.map((t) => (
+            <Link
+              key={t.trainNumber}
+              href={`/rail?train=${t.trainNumber}`}
+              className={`etn-filter-chip ${
+                selectedTrain?.trainNumber === t.trainNumber ? 'etn-filter-chip--active' : ''
+              }`}
+            >
+              {t.trainNumber} · {t.originCode}→{t.destinationCode}
+            </Link>
+          ))}
+        </div>
       </section>
 
       <div className="etn-split-workspace">
@@ -85,26 +166,32 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                 <p>Check direct train corridors in the schedule directory.</p>
               </div>
             </div>
-            <div className="etn-inline-form">
-              <input
-                type="text"
-                name="from"
-                defaultValue={from}
-                placeholder="From (e.g. MMCT)"
-                aria-label="From station"
-                className="etn-input"
-              />
-              <input
-                type="text"
-                name="to"
-                defaultValue={to}
-                placeholder="To (e.g. NDLS)"
-                aria-label="To station"
-                className="etn-input"
-              />
-              <button type="submit" className="etn-btn-primary">
-                Find Trains
-              </button>
+            <div className="etn-planner-form-grid">
+              <label className="etn-planner-field">
+                <span>From Code</span>
+                <input
+                  type="text"
+                  name="from"
+                  defaultValue={from}
+                  placeholder="e.g. MMCT"
+                  aria-label="From station"
+                />
+              </label>
+              <label className="etn-planner-field">
+                <span>To Code</span>
+                <input
+                  type="text"
+                  name="to"
+                  defaultValue={to}
+                  placeholder="e.g. NDLS"
+                  aria-label="To station"
+                />
+              </label>
+              <div className="etn-planner-actions">
+                <button type="submit" className="etn-btn-primary">
+                  Find Trains
+                </button>
+              </div>
             </div>
             {from.trim() && to.trim() && (
               <div className="etn-result-box">
@@ -121,7 +208,7 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                           <span>
                             {item.from.stationCode} {item.from.scheduledDeparture ?? ''} →{' '}
                             {item.to.stationCode} {item.to.scheduledArrival ?? ''} ·{' '}
-                            {item.distanceKm} km · booking unavailable
+                            {item.distanceKm} km
                           </span>
                         </Link>
                       </li>
@@ -131,23 +218,6 @@ export default async function RailPage({ searchParams }: RailPageProps) {
               </div>
             )}
           </form>
-
-          <div className="etn-panel-card">
-            <span className="etn-preset-label">Quick Train Selector</span>
-            <div className="etn-preset-links">
-              {FIXTURE_RAIL_CATALOGUE.trains.map((t) => (
-                <Link
-                  key={t.trainNumber}
-                  href={`/rail?train=${t.trainNumber}`}
-                  className={`etn-preset-chip ${
-                    selectedTrain?.trainNumber === t.trainNumber ? 'etn-preset-chip--active' : ''
-                  }`}
-                >
-                  {t.trainNumber} · {t.originCode}→{t.destinationCode}
-                </Link>
-              ))}
-            </div>
-          </div>
         </div>
 
         <aside className="etn-panel-card etn-panel-card--sheet" aria-label="Train Running Status & Stop Timeline">
@@ -165,21 +235,30 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                 </div>
               </div>
 
+              <TrainPassengerToolkit
+                trainNumber={selectedTrain.trainNumber}
+                trainName={selectedTrain.name}
+                originCode={selectedTrain.originCode}
+                destinationCode={selectedTrain.destinationCode}
+                destinationName={destStation?.name ?? selectedTrain.destinationCode}
+                weather={destinationWeather}
+                partnerOptions={trainPartners}
+              />
+
               <div className="etn-status-strip">
                 <div>
                   <span className="etn-trust-badge etn-trust-badge--unavailable">
-                    LIVE FEED PENDING
+                    LIVE GPS KEY READY
                   </span>
                   <p className="etn-status-strip-text">
-                    Live GPS train tracking is not active on this corridor yet — we never guess or
-                    simulate train positions.
+                    Live running status activates automatically once RailRadar API key is connected
+                    — we never guess or simulate train positions.
                   </p>
                 </div>
                 <div>
                   <span className="etn-trust-badge etn-trust-badge--scheduled">SCHEDULED</span>
                   <p className="etn-status-strip-text">
-                    Stops below reflect published timetable schedules and are clearly separated from
-                    live GPS.
+                    Stop timeline below is separated from live GPS per EasyTrackNow Trust Contract.
                   </p>
                 </div>
               </div>
@@ -212,9 +291,9 @@ export default async function RailPage({ searchParams }: RailPageProps) {
               </ol>
 
               <div className="etn-honest-callout">
-                <strong>Transparent Booking Notice:</strong> Direct train ticket booking, PNR, and
-                seat availability will open here once our authorised IRCTC partner integration goes
-                live.
+                <strong>Weather &amp; Booking Attribution:</strong> Live destination weather by
+                Open-Meteo (CC BY 4.0). Official ticket booking and PNR checks open directly on
+                IRCTC and authorised partners.
               </div>
             </>
           ) : (
