@@ -29,32 +29,24 @@ type TravelVertical =
 const VERTICAL_OPTIONS: Array<{
   id: TravelVertical;
   label: string;
-  tag?: string;
   fromPlaceholder: string;
   toPlaceholder: string;
   trackPlaceholder: string;
   isStay?: boolean;
 }> = [
   {
-    id: 'flights',
-    label: 'Flights',
-    fromPlaceholder: 'From city or airport (e.g. Delhi)',
-    toPlaceholder: 'To destination (e.g. Goa)',
-    trackPlaceholder: 'Enter Flight # (e.g. AI 101)...',
+    id: 'trip-planner',
+    label: 'All-in-One',
+    fromPlaceholder: 'From city (e.g. Delhi)',
+    toPlaceholder: 'To destination (e.g. Jaipur)',
+    trackPlaceholder: 'Enter Train # or Flight #...',
   },
   {
     id: 'trains',
     label: 'Trains',
-    fromPlaceholder: 'From station (e.g. MMCT)',
-    toPlaceholder: 'To station (e.g. NDLS)',
+    fromPlaceholder: 'From station (e.g. NDLS)',
+    toPlaceholder: 'To station (e.g. MMCT)',
     trackPlaceholder: 'Enter 5-digit Train # (e.g. 12951)...',
-  },
-  {
-    id: 'buses',
-    label: 'Buses',
-    fromPlaceholder: 'From city (e.g. Delhi)',
-    toPlaceholder: 'To city (e.g. Jaipur)',
-    trackPlaceholder: 'Search city or intercity bus route...',
   },
   {
     id: 'metro',
@@ -64,38 +56,42 @@ const VERTICAL_OPTIONS: Array<{
     trackPlaceholder: 'Search Delhi, Kochi or RRTS station...',
   },
   {
+    id: 'buses',
+    label: 'Buses',
+    fromPlaceholder: 'From city (e.g. Delhi)',
+    toPlaceholder: 'To city (e.g. Jaipur)',
+    trackPlaceholder: 'Search city or intercity bus route...',
+  },
+  {
+    id: 'flights',
+    label: 'Flights',
+    fromPlaceholder: 'From airport (e.g. Delhi)',
+    toPlaceholder: 'To destination (e.g. Goa)',
+    trackPlaceholder: 'Enter Flight # (e.g. AI 101)...',
+  },
+  {
     id: 'hotels',
     label: 'Hotels',
-    tag: 'Book',
     fromPlaceholder: 'City or hotel area',
-    toPlaceholder: 'Where are you staying? (e.g. Goa, Kochi)',
+    toPlaceholder: 'Where are you staying? (e.g. Goa, Jaipur)',
     trackPlaceholder: 'Search city for hotels...',
     isStay: true,
   },
-  {
-    id: 'vacations',
-    label: 'Vacations',
-    tag: 'New',
-    fromPlaceholder: 'Starting city',
-    toPlaceholder: 'Dream destination (e.g. Kerala, Dubai)',
-    trackPlaceholder: 'Search holiday destination...',
-    isStay: true,
-  },
-  {
-    id: 'trip-planner',
-    label: 'Planner',
-    tag: 'Plan',
-    fromPlaceholder: 'Starting city (e.g. Delhi)',
-    toPlaceholder: 'Destination (e.g. Kochi)',
-    trackPlaceholder: 'Enter destination to plan your trip...',
-  },
-  {
-    id: 'live',
-    label: 'Live Map',
-    fromPlaceholder: 'City or corridor',
-    toPlaceholder: 'Track live trains, metro & flights',
-    trackPlaceholder: 'Enter Train # or Flight #...',
-  },
+];
+
+interface CompareCorridor {
+  id: string;
+  from: string;
+  to: string;
+  trainTime: string;
+  flightTime: string;
+  busTime: string;
+}
+
+const COMPARE_CORRIDORS: readonly CompareCorridor[] = [
+  { id: 'del-jai', from: 'Delhi', to: 'Jaipur', trainTime: '~4h 30m', flightTime: '~1h 05m', busTime: '~5h 30m' },
+  { id: 'del-goa', from: 'Delhi', to: 'Goa', trainTime: '~26h', flightTime: '~2h 35m', busTime: 'Connecting' },
+  { id: 'bom-pnq', from: 'Mumbai', to: 'Pune', trainTime: '~3h 15m', flightTime: '~50m', busTime: '~3h 30m' },
 ];
 
 const SUGGESTIONS_BY_MODE: Record<TravelVertical, readonly SuggestionOption[]> = {
@@ -252,14 +248,20 @@ export function SmartSearchBar() {
   const [fromVal, setFromVal] = useState('');
   const [toVal, setToVal] = useState('');
   const [dateVal, setDateVal] = useState('');
-  const [guestsVal, setGuestsVal] = useState('2');
+  const [guestsVal, setGuestsVal] = useState('1');
   const [trackVal, setTrackVal] = useState('');
   const [activeField, setActiveField] = useState<'from' | 'to' | 'dest' | 'track' | null>(null);
   const [searchHint, setSearchHint] = useState('');
   const [recentSearches, setRecentSearches] = useState<RecentSearchItem[]>([]);
+  const [compareId, setCompareId] = useState<string>(COMPARE_CORRIDORS[0].id);
 
   const activeMode = VERTICAL_OPTIONS.find((m) => m.id === mode) ?? VERTICAL_OPTIONS[0];
   const isStayMode = Boolean(activeMode.isStay);
+  const selectedCorridor = COMPARE_CORRIDORS.find((c) => c.id === compareId) ?? COMPARE_CORRIDORS[0];
+  const hasCustomRoute = Boolean(fromVal.trim() && toVal.trim());
+  const compareFrom = hasCustomRoute ? fromVal.trim() : selectedCorridor.from;
+  const compareTo = hasCustomRoute ? toVal.trim() : selectedCorridor.to;
+  const compareQuery = `from=${encodeURIComponent(compareFrom)}&to=${encodeURIComponent(compareTo)}${dateVal ? `&date=${encodeURIComponent(dateVal)}` : ''}`;
   const modeSuggestions = SUGGESTIONS_BY_MODE[mode] ?? SUGGESTIONS_BY_MODE['trip-planner'];
   const todayIso = new Date().toISOString().slice(0, 10);
 
@@ -300,6 +302,15 @@ export function SmartSearchBar() {
       }
       return next;
     });
+  }
+
+  function clearRecentSearches() {
+    setRecentSearches([]);
+    try {
+      window.localStorage.removeItem(RECENT_SEARCHES_KEY);
+    } catch {
+      // Ignore unavailable storage
+    }
   }
 
   function handleSwap() {
@@ -447,7 +458,6 @@ export function SmartSearchBar() {
                   <VerticalIcon id={item.id} />
                 </span>
                 <span>{item.label}</span>
-                {item.tag && <span className="etn-cmode-soon">{item.tag}</span>}
               </button>
             );
           })}
@@ -534,7 +544,7 @@ export function SmartSearchBar() {
               </button>
             </div>
           ) : (
-            <div className="etn-route-inputs">
+            <div className={mode === 'metro' ? 'etn-route-inputs' : 'etn-route-inputs--extended'}>
               <div className="etn-input-box">
                 <span className="etn-input-label">From</span>
                 <div className="etn-input-field-row">
@@ -599,8 +609,39 @@ export function SmartSearchBar() {
                 {renderSuggestions('to', toVal, setToVal)}
               </div>
 
+              {mode !== 'metro' && (
+                <>
+                  <div className="etn-input-box">
+                    <span className="etn-input-label">Date</span>
+                    <input
+                      type="date"
+                      min={todayIso}
+                      value={dateVal}
+                      onChange={(e) => setDateVal(e.target.value)}
+                      aria-label="Departure date"
+                    />
+                  </div>
+
+                  <div className="etn-input-box etn-input-box--narrow">
+                    <span className="etn-input-label">Travelers</span>
+                    <select
+                      value={guestsVal}
+                      onChange={(e) => setGuestsVal(e.target.value)}
+                      aria-label="Number of travelers"
+                      className="etn-inline-select"
+                    >
+                      <option value="1">1 Adult</option>
+                      <option value="2">2 Adults</option>
+                      <option value="3">3 Adults</option>
+                      <option value="4">4 Adults</option>
+                      <option value="6">6 Adults</option>
+                    </select>
+                  </div>
+                </>
+              )}
+
               <button type="submit" className="etn-csearch-cta">
-                {mode === 'trip-planner' ? 'Build Trip Plan' : 'Search & Book'}
+                {mode === 'metro' ? 'Find Route' : mode === 'trip-planner' ? 'Compare & Plan' : 'Search'}
               </button>
             </div>
           )
@@ -644,24 +685,77 @@ export function SmartSearchBar() {
         )}
       </form>
 
+      {intent === 'book' && !isStayMode && mode !== 'metro' && (
+        <div className="etn-compare-strip" aria-label="Multimodal route comparison">
+          <div className="etn-compare-head">
+            <span className="etn-compare-title">
+              <span className="etn-compare-badge">Compare Modes</span>
+              <span>{compareFrom} → {compareTo}</span>
+            </span>
+            {!hasCustomRoute && (
+              <div className="etn-compare-presets">
+                {COMPARE_CORRIDORS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`etn-compare-preset ${c.id === compareId ? 'etn-compare-preset--active' : ''}`}
+                    onClick={() => setCompareId(c.id)}
+                  >
+                    {c.from} → {c.to}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="etn-compare-grid">
+            <Link href={`/rail?${compareQuery}`} className="etn-compare-card">
+              <span className="etn-compare-mode">
+                <strong>Train</strong>
+                <span>{hasCustomRoute ? 'Direct rail & IRCTC' : `Est. ${selectedCorridor.trainTime} · Rail`}</span>
+              </span>
+              <span className="etn-compare-action">View →</span>
+            </Link>
+            <Link href={`/flights?${compareQuery}`} className="etn-compare-card">
+              <span className="etn-compare-mode">
+                <strong>Flight</strong>
+                <span>{hasCustomRoute ? 'Fastest air routes' : `Est. ${selectedCorridor.flightTime} · Fastest`}</span>
+              </span>
+              <span className="etn-compare-action">View →</span>
+            </Link>
+            <Link href={`/buses?${compareQuery}`} className="etn-compare-card">
+              <span className="etn-compare-mode">
+                <strong>Bus</strong>
+                <span>{hasCustomRoute ? 'Intercity AC & Volvo' : `Est. ${selectedCorridor.busTime} · Road`}</span>
+              </span>
+              <span className="etn-compare-action">View →</span>
+            </Link>
+          </div>
+        </div>
+      )}
+
       <div className="etn-popular-row">
-        <span className="etn-popular-lbl">{recentSearches.length > 0 ? 'Recent & Quick:' : 'Quick Start:'}</span>
+        <span className="etn-popular-lbl">{recentSearches.length > 0 ? 'Recent:' : 'Popular:'}</span>
         {recentSearches.map((item) => (
           <Link key={item.href} href={item.href} className="etn-popular-chip etn-recent-chip">
             ↺ {item.label}
           </Link>
         ))}
-        <Link href="/trip-planner?from=Delhi&to=Goa&tab=flights" className="etn-popular-chip">
-          Delhi → Goa Trip &amp; Hotels
-        </Link>
-        <Link href="/metro/kochi/route?from=aluva&to=mg-road" className="etn-popular-chip">
-          Aluva → M. G. Road (Metro)
+        {recentSearches.length > 0 && (
+          <button type="button" className="etn-recent-clear" onClick={clearRecentSearches}>
+            Clear
+          </button>
+        )}
+        <Link href="/metro/delhi/route?from=rajiv-chowk&to=kashmere-gate" className="etn-popular-chip">
+          Delhi Metro Route
         </Link>
         <Link href="/rail?train=12951" className="etn-popular-chip">
           12951 Mumbai Rajdhani
         </Link>
-        <Link href="/trip-planner?to=Dubai&tab=vacations" className="etn-popular-chip">
-          Dubai Vacations
+        <Link href="/hotels?to=Goa" className="etn-popular-chip">
+          Goa Hotels
+        </Link>
+        <Link href="/vacations?to=Kerala" className="etn-popular-chip">
+          Kerala Vacations
         </Link>
       </div>
     </div>

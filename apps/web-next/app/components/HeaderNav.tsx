@@ -15,8 +15,6 @@ import {
 const NAV_ITEMS = [
   { href: '/', en: 'Explore', hi: 'एक्सप्लोर' },
   { href: '/trip-planner', en: 'Trip Planner', hi: 'ट्रिप प्लानर' },
-  { href: '/hotels', en: 'Hotels', hi: 'होटल' },
-  { href: '/vacations', en: 'Vacations', hi: 'वेकेशन' },
   { href: '/metro', en: 'Metro', hi: 'मेट्रो' },
   { href: '/rail', en: 'Trains', hi: 'ट्रेन' },
   { href: '/live', en: 'Live Map', hi: 'लाइव मैप' },
