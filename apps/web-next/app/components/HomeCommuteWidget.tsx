@@ -115,7 +115,7 @@ export function HomeCommuteWidget() {
             </button>
           )}
           <Link href={active.href} className="etn-commute-go-btn">
-            {lang === 'hi' ? 'लाइव रूट खोलें →' : 'Open Live Route →'}
+            {lang === 'hi' ? 'रूट खोलें →' : 'Open Route →'}
           </Link>
         </div>
       </div>

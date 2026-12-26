@@ -328,7 +328,7 @@ export function SmartSearchBar() {
 
     if (intent === 'track') {
       if (!cleanTrack && mode !== 'metro') {
-        setSearchHint('Tip: Enter a train number, flight code, or corridor name — or pick a quick chip below.');
+        setSearchHint('Enter a 5-digit train number, flight code, or metro station — or tap a popular route below.');
         return;
       }
       if (mode === 'trains') {

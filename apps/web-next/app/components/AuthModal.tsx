@@ -55,20 +55,22 @@ export function AuthModal() {
     };
   }, []);
 
-  // Polite auto-popup after 10 seconds for non-logged-in visitors (once per session)
+  // Polite auto-popup after 25 seconds for non-logged-in visitors (never interrupts typing)
   useEffect(() => {
     if (getCurrentUser()) return;
     if (hasSeenAutoPrompt()) return;
     if (pathname === '/account') return;
 
     const timer = window.setTimeout(() => {
+      const activeTag = document.activeElement?.tagName?.toLowerCase();
+      if (activeTag === 'input' || activeTag === 'select' || activeTag === 'textarea') return;
       if (!getCurrentUser() && !hasSeenAutoPrompt()) {
         markAutoPromptSeen();
         setMode('login');
         setStep('choose');
         setOpen(true);
       }
-    }, 10000);
+    }, 25000);
 
     return () => window.clearTimeout(timer);
   }, [pathname]);

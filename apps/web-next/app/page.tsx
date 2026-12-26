@@ -110,8 +110,8 @@ export default function HomePage() {
 
         <div className="etn-trust-strip">
           <span>✓ Verified partner booking with zero hidden fees</span>
-          <span>✓ Real live GPS vs. timetable clearly marked</span>
-          <span>✓ Save trips privately without creating an account</span>
+          <span>✓ Live GPS vs. timetable clearly labelled</span>
+          <span>✓ Save trips privately — no account required</span>
         </div>
       </section>
 
