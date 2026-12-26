@@ -11,6 +11,7 @@ import {
   openAuthModal,
   type EasyUserProfile,
 } from './auth-store';
+import { openQuickJump } from './QuickJumpModal';
 
 const NAV_ITEMS = [
   { href: '/', en: 'Explore', hi: 'एक्सप्लोर' },
@@ -59,9 +60,26 @@ export function HeaderAccountLink() {
     };
   }, []);
 
+  const quickSearchBtn = (
+    <button
+      type="button"
+      className="etn-header-search-btn"
+      onClick={() => openQuickJump()}
+      title="Quick Search (Ctrl+K)"
+      aria-label="Quick Search"
+    >
+      <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <circle cx="9" cy="9" r="5.8" />
+        <path d="M13.5 13.5L17.2 17.2" strokeLinecap="round" />
+      </svg>
+      <span className="etn-header-search-kbd">Ctrl K</span>
+    </button>
+  );
+
   if (!user) {
     return (
       <div className="etn-header-auth-wrap">
+        {quickSearchBtn}
         <button
           type="button"
           className="etn-header-account"
@@ -82,6 +100,7 @@ export function HeaderAccountLink() {
 
   return (
     <div className="etn-header-auth-wrap">
+      {quickSearchBtn}
       <Link href="/account" className="etn-header-account etn-header-account--signed">
         <span className="etn-avatar-mini" aria-hidden="true">
           {initials || 'ET'}

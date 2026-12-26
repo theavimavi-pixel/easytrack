@@ -6532,3 +6532,174 @@ button {
 .etn-qdate-link:hover {
   text-decoration: underline;
 }
+
+/* =====================================================================
+   Phase 5 UI/UX Benchmark Upgrade — Global Quick Search / Command Palette
+   ===================================================================== */
+
+.etn-header-search-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 36px;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #D4D4DA;
+  background: #ECECEC;
+  color: #1D1D1F;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.etn-header-search-btn:hover {
+  border-color: #800020;
+  color: #800020;
+  background: #F5E6EA;
+}
+
+.etn-header-search-kbd {
+  font-size: 0.68rem;
+  color: #5A5A60;
+  padding: 0.08rem 0.35rem;
+  border-radius: 5px;
+  background: #F5F5F5;
+  border: 1px solid #DFDFE4;
+}
+
+@media (max-width: 1024px) {
+  .etn-header-search-kbd {
+    display: none;
+  }
+}
+
+.etn-qjump-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 1rem 1rem;
+}
+
+.etn-qjump-dialog {
+  width: 100%;
+  max-width: 560px;
+  border-radius: 18px;
+  background: #F5F5F5;
+  border: 1px solid #DFDFE4;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  overflow: hidden;
+}
+
+.etn-qjump-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #E5E5EA;
+  color: #800020;
+}
+
+.etn-qjump-input-wrap input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 0.95rem;
+  color: #1D1D1F;
+  min-width: 0;
+}
+
+.etn-qjump-esc {
+  appearance: none;
+  border: 1px solid #D4D4DA;
+  background: #ECECEC;
+  color: #5A5A60;
+  font-size: 0.72rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.etn-qjump-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.45rem;
+  max-height: 55vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.etn-qjump-item {
+  width: 100%;
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 12px;
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.etn-qjump-item:hover {
+  background: #ECECEC;
+  border-color: #DFDFE4;
+}
+
+.etn-qjump-item--direct {
+  background: #F5E6EA;
+  border-color: #800020;
+}
+
+.etn-qjump-item strong {
+  display: block;
+  font-size: 0.88rem;
+  color: #1D1D1F;
+  font-weight: 500;
+}
+
+.etn-qjump-item span {
+  display: block;
+  font-size: 0.75rem;
+  color: #5A5A60;
+}
+
+.etn-qjump-cat {
+  flex-shrink: 0;
+  font-size: 0.7rem !important;
+  color: #800020 !important;
+  background: #F5E6EA;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+}
+
+.etn-qjump-empty {
+  padding: 1rem;
+  font-size: 0.84rem;
+  color: #5A5A60;
+  text-align: center;
+}
+
+.etn-qjump-inline-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #800020;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+}

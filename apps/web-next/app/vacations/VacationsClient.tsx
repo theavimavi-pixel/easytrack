@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
+import { QuickDatePills } from '../components/QuickDatePills';
 
 type VacationTheme = 'All' | 'Beach & Island' | 'Hills & Nature' | 'Heritage & Culture' | 'International';
 
@@ -106,6 +107,7 @@ export function VacationsClient() {
   const searchParams = useSearchParams();
   const [fromCity, setFromCity] = useState(searchParams.get('from') ?? 'Delhi');
   const [destination, setDestination] = useState(searchParams.get('to') ?? 'Goa');
+  const [travelDate, setTravelDate] = useState(searchParams.get('date') ?? '');
   const [theme, setTheme] = useState<VacationTheme>('All');
   const [guests, setGuests] = useState(Number(searchParams.get('guests') ?? '2') || 2);
   const [packedIds, setPackedIds] = useState<string[]>([]);
@@ -212,6 +214,16 @@ export function VacationsClient() {
             </Link>
           </div>
         </div>
+
+        <QuickDatePills
+          currentDate={travelDate}
+          onSelectDate={(iso) => setTravelDate(iso)}
+          vaultEntry={{
+            type: 'Hotel',
+            title: `${fromCity || 'India'} → ${destination || 'Holiday'} Vacation (${guests} Traveler${guests > 1 ? 's' : ''})`,
+            partner: 'Verified Vacation Partners',
+          }}
+        />
 
         <div className="etn-partner-grid etn-partner-grid--spaced">
           {partnerOptions.map((partner) => (
