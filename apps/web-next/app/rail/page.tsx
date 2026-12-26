@@ -4,8 +4,7 @@ import { searchTrains, trainsBetweenStations } from '../../../../packages/rail/s
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners.ts';
 import { TrainPassengerToolkit, type StationWeatherInfo } from './TrainPassengerToolkit';
 import { CoachPositionFinder } from './CoachPositionFinder';
-import type { RouteMapStop } from './RailRouteMap';
-import { LazyRailRouteMap } from './LazyRailRouteMap';
+import { RailRouteMap, type RouteMapStop } from './RailRouteMap';
 import { RailSmartExtras, type UpcomingAlertStop } from './RailSmartExtras';
 import { RailInteractiveTimeline, type InteractiveStopItem } from './RailInteractiveTimeline';
 import { RailRecentTrains } from './RailRecentTrains';
@@ -323,7 +322,7 @@ async function fetchRailRadarLiveStatus(trainNumber: string): Promise<RailRadarL
 
   const baseUrl = (process.env.RAILRADAR_BASE_URL ?? 'https://api.railradar.in').replace(/\/+$/, '');
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2800);
+  const timer = setTimeout(() => controller.abort(), 3500);
 
   try {
     const res = await fetch(`${baseUrl}/v1/trains/${trainNumber}/live?haltsOnly=true&includeCoordinates=true`, {
@@ -1066,7 +1065,7 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                   }
                 }
                 return mapStops.length >= 2 ? (
-                  <LazyRailRouteMap trainNumber={activeTrainNumber} stops={mapStops} />
+                  <RailRouteMap trainNumber={activeTrainNumber} stops={mapStops} />
                 ) : null;
               })()}
 

@@ -1,11 +1,21 @@
 import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
 import Link from 'next/link';
 import './globals.css';
+import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileMenu } from './components/MobileMenu';
 import { LanguageToggle } from './components/LanguageToggle';
 import { HeaderNav, HeaderAccountLink } from './components/HeaderNav';
-import { DeferredGlobalOverlays } from './components/DeferredGlobalOverlays';
+import { AuthModal } from './components/AuthModal';
+import { QuickJumpModal } from './components/QuickJumpModal';
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 export const viewport: Viewport = {
   themeColor: '#F5F5F5',
@@ -55,7 +65,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body className="etn-next-body">
         <header className="etn-topbar">
           <div className="etn-topbar-inner">
@@ -65,8 +75,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 alt="EasyTrackNow — Anytime, Anywhere"
                 width={225}
                 height={46}
-                fetchPriority="high"
-                decoding="async"
                 className="etn-brand-logo"
               />
             </Link>
@@ -89,8 +97,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 alt="EasyTrackNow — Anytime, Anywhere"
                 width={200}
                 height={41}
-                loading="lazy"
-                decoding="async"
                 className="etn-footer-logo"
               />
               <p className="etn-footer-copy">
@@ -122,7 +128,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </footer>
 
         <MobileBottomNav />
-        <DeferredGlobalOverlays />
+        <PwaInstallBanner />
+        <AuthModal />
+        <QuickJumpModal />
       </body>
     </html>
   );

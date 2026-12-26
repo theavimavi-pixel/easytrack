@@ -5,7 +5,7 @@ import {
   POPULAR_CORRIDORS_BY_NETWORK,
   getOfficialMetroNetwork,
 } from '../../../../packages/metro/data/catalogue.ts';
-import { LazyMetroMap } from '../components/LazyMetroMap';
+import MetroMap from '../components/MetroMap';
 import { MetroRouteForm } from './MetroRouteForm';
 import { MetroStationsExplorer, type CompactStationItem } from './MetroStationsExplorer';
 import { NearestMetroWidget } from './NearestMetroWidget';
@@ -112,7 +112,7 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
           </span>
         </summary>
         <div className="etn-collapse-body">
-          <LazyMetroMap networkName={active.name} stations={active.stations} lines={compactLines} />
+          <MetroMap networkName={active.name} stations={active.stations} lines={compactLines} />
         </div>
       </details>
 
