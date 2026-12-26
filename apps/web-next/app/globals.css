@@ -248,7 +248,10 @@ img, svg, canvas, video {
   color: #F7F7F7;
 }
 
-.etn-mode-tab--active {
+.etn-mode-tab--active,
+.etn-mode-tab--active:hover,
+.etn-mode-tab--active:focus,
+.etn-mode-tab--active:active {
   background: #F5F5F5;
   color: #0f172a;
   border-color: #F5F5F5;
@@ -5863,7 +5866,10 @@ button {
   color: #800020;
 }
 
-.etn-dash-tab--active {
+.etn-dash-tab--active,
+.etn-dash-tab--active:hover,
+.etn-dash-tab--active:focus,
+.etn-dash-tab--active:active {
   background: #800020;
   border-color: #800020;
   color: #FFFFFF;
@@ -6333,7 +6339,10 @@ button {
   background: #F5E6EA;
 }
 
-.etn-rail-ftab--active {
+.etn-rail-ftab--active,
+.etn-rail-ftab--active:hover,
+.etn-rail-ftab--active:focus,
+.etn-rail-ftab--active:active {
   background: #800020;
   color: #F7F7F7;
   border-color: #800020;
@@ -6449,7 +6458,10 @@ button {
   color: #800020;
 }
 
-.etn-live-mode-pill--active {
+.etn-live-mode-pill--active,
+.etn-live-mode-pill--active:hover,
+.etn-live-mode-pill--active:focus,
+.etn-live-mode-pill--active:active {
   background: #800020;
   border-color: #800020;
   color: #FFFFFF;
