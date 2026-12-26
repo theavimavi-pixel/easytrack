@@ -13,48 +13,67 @@ export default function LivePage() {
     <div className="etn-page-stack">
       <section className="etn-mode-banner etn-mode-banner--live">
         <div className="etn-mode-banner-top">
-          <span className="etn-banner-chip">LIVE CORRIDOR RADAR</span>
-          <span className="etn-trust-badge etn-trust-badge--official">VERIFIED TRANSIT</span>
+          <span className="etn-banner-chip">CORRIDOR RADAR · DEMO SIMULATION</span>
+          <span className="etn-trust-badge etn-trust-badge--predicted">SIMULATED PREVIEW</span>
         </div>
-        <h1>Live Corridor Radar &amp; Indian Transit Command Center</h1>
+        <h1>Corridor Radar Preview &amp; Indian Transit Command Center</h1>
         <p className="etn-mode-banner-sub">
-          Inspect multi-city corridors across Metro, Rail, City Bus, and Airport links with honest
-          separation between Live GPS, Official API feeds, Scheduled timetables, and Offline units.
+          Explore our multi-city corridor UI (interactive simulation preview) alongside direct links
+          to real-time live Flight ADS-B and Indian Railways APIs plus verified static GTFS metro
+          and bus directories.
         </p>
         <div className="etn-hero-jump-row">
           <a href="#corridor-radar" className="etn-filter-chip">
-            Interactive Corridor Radar
+            Interactive Corridor Preview
           </a>
           <a href="#live-tools" className="etn-filter-chip">
-            Real-Time Train &amp; Flight Trackers
+            Real-Time Train &amp; Flight APIs
           </a>
           <a href="#transit-directory" className="etn-filter-chip">
             Official Metro &amp; Bus Directory
           </a>
+          <Link href="/disclosures" className="etn-filter-chip">
+            Signal Honesty Policy →
+          </Link>
         </div>
       </section>
+
+      <div className="etn-honest-callout">
+        <strong>Transparency Notice:</strong> The corridor radar below is an{' '}
+        <strong>interactive simulation preview</strong> demonstrating how EasyTrackNow displays
+        multi-modal telemetry and hides stale GPS (&gt;120s). For real-time live feeds right now,
+        use{' '}
+        <Link href="/flights" className="etn-section-link">
+          Live Flights (AirLabs ADS-B)
+        </Link>{' '}
+        and{' '}
+        <Link href="/rail" className="etn-section-link">
+          Live Trains (RailRadar)
+        </Link>
+        .
+      </div>
 
       {/* Compact Network Coverage KPI Strip */}
       <section className="etn-live-kpi-row" aria-label="Verified transit coverage summary">
         <div className="etn-live-kpi-card">
           <span>Metro Networks</span>
           <strong>{OFFICIAL_METRO_NETWORKS.length} Cities</strong>
-          <span>{totalMetroStations} stations · {totalMetroLines} lines</span>
+          <span>{totalMetroStations} stations · {totalMetroLines} lines (Static GTFS)</span>
         </div>
         <div className="etn-live-kpi-card">
           <span>City Bus Networks</span>
           <strong>{totalBusRoutes.toLocaleString()} Routes</strong>
-          <span>{totalBusStops.toLocaleString()} official stops</span>
+          <span>{totalBusStops.toLocaleString()} official stops (Static)</span>
         </div>
         <div className="etn-live-kpi-card">
-          <span>Interactive Corridors</span>
+          <span>Interactive Previews</span>
           <strong>4 Major Hubs</strong>
           <span>Delhi NCR · Kochi · Mumbai · Bengaluru</span>
         </div>
         <div className="etn-live-kpi-card">
           <span>Signal Honesty Policy</span>
           <strong>Zero Fake GPS</strong>
-          <span>Offline units (&gt;120s) automatically hide location</span>
+          <span>Simulations labeled; offline units (&gt;120s) hidden</span>
         </div>
       </section>
 

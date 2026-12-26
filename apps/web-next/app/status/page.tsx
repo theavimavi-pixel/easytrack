@@ -1,15 +1,27 @@
+import Link from 'next/link';
 import { PRODUCTION_SLO_TARGETS } from '../../../../packages/observability/src/telemetry.ts';
 
 const PROVIDERS = [
   {
-    name: 'Kochi Metro GTFS (Static)',
-    mode: 'Metro',
-    trust: 'SCHEDULED',
-    trustCls: 'etn-trust-badge--scheduled',
-    licence: 'Demo Dataset (Awaiting Official Operator Verification)',
-    quota: 'Local static file · 0 external calls',
+    name: 'AirLabs v9 Aviation API',
+    mode: 'Flights',
+    trust: 'OFFICIAL_API',
+    trustCls: 'etn-trust-badge--official',
+    licence: 'Live ADS-B Sky Radar, Schedules, Delays & Airport Boards (Display-Only)',
+    quota: 'Server-proxied via Cloudflare Worker with response caching',
     allowed: 'display_own_app',
-    state: 'Active Demo',
+    state: 'Active Live',
+    stateCls: 'etn-pill--live',
+  },
+  {
+    name: 'Travelpayouts v3 Fare Cache',
+    mode: 'Flights',
+    trust: 'OPERATOR_REPORTED',
+    trustCls: 'etn-trust-badge--operator',
+    licence: 'Indicative INR Fares & Affiliate Partner Redirects (₹0 Extra Markup)',
+    quota: 'Cached server-side per route',
+    allowed: 'affiliate_discovery',
+    state: 'Active Live',
     stateCls: 'etn-pill--live',
   },
   {
@@ -17,21 +29,32 @@ const PROVIDERS = [
     mode: 'Railways',
     trust: 'THIRD_PARTY_CROWDSOURCED',
     trustCls: 'etn-trust-badge--crowd',
-    licence: 'Display-Only (No PNR, Seat, Fare, or B2B)',
-    quota: '30,000 req/month shared cache cap',
+    licence: 'Display-Only Train Status & Boards (No Ticket Issuance / Section 143 Safe Harbor)',
+    quota: 'Shared server cache cap; commercial upgrade planned at scale',
     allowed: 'display_own_app only',
-    state: 'Key Not Set',
-    stateCls: 'etn-pill--gated',
+    state: 'Active Live',
+    stateCls: 'etn-pill--live',
   },
   {
-    name: 'FlightAware AeroAPI Standard',
-    mode: 'Flights',
-    trust: 'OFFICIAL_API',
-    trustCls: 'etn-trust-badge--official',
-    licence: 'Commercial Display-Only',
-    quota: '1,000 req/month hard cap',
-    allowed: 'display_own_app only',
-    state: 'Licence-Gated',
+    name: 'Indian Metro & City Bus GTFS',
+    mode: 'Metro & Buses',
+    trust: 'SCHEDULED',
+    trustCls: 'etn-trust-badge--scheduled',
+    licence: 'Verified Static Station Graphs & Published Timetables (Zero Fake GPS)',
+    quota: 'Local static catalogue · 0 external calls',
+    allowed: 'display_own_app',
+    state: 'Active Static',
+    stateCls: 'etn-pill--live',
+  },
+  {
+    name: 'Corridor Radar (/live)',
+    mode: 'Multi-Modal UI',
+    trust: 'PREDICTED',
+    trustCls: 'etn-trust-badge--predicted',
+    licence: 'Client-Side Interactive Simulation Preview (Awaiting Municipal GTFS-RT Licences)',
+    quota: 'Client-side preview · Clearly badged as Demo Simulation',
+    allowed: 'ui_demo_preview',
+    state: 'Demo Preview',
     stateCls: 'etn-pill--gated',
   },
   {
@@ -39,33 +62,11 @@ const PROVIDERS = [
     mode: 'Flights',
     trust: 'DATA_UNAVAILABLE',
     trustCls: 'etn-trust-badge--unavailable',
-    licence: 'Non-Commercial Only (Permanently Blocked)',
+    licence: 'Non-Commercial Only (Permanently Blocked for Commercial Safety)',
     quota: '0 req/month (hard-blocked)',
     allowed: 'None',
     state: 'Blocked',
     stateCls: 'etn-pill--blocked',
-  },
-  {
-    name: 'Delhi OTD GTFS-Realtime',
-    mode: 'Buses',
-    trust: 'OPERATOR_REPORTED',
-    trustCls: 'etn-trust-badge--operator',
-    licence: 'Open Transit Data Terms (Display-Only)',
-    quota: 'Polled within rate budget',
-    allowed: 'display_own_app only',
-    state: 'Licence-Gated',
-    stateCls: 'etn-pill--gated',
-  },
-  {
-    name: 'AIS-140 Fleet Telemetry',
-    mode: 'Logistics',
-    trust: 'VERIFIED_LIVE_GPS',
-    trustCls: 'etn-trust-badge--gps',
-    licence: 'Requires Explicit Unrevoked Owner Consent (DPDP)',
-    quota: 'Per-tenant B2B quota enforced',
-    allowed: 'display_own_app, b2b_api (consented)',
-    state: 'Consent-Gated',
-    stateCls: 'etn-pill--gated',
   },
 ] as const;
 
@@ -75,13 +76,16 @@ export default function StatusPage() {
       <section className="etn-mode-banner etn-mode-banner--status">
         <div className="etn-mode-banner-top">
           <span className="etn-banner-chip">SYSTEM HEALTH &amp; GOVERNANCE</span>
-          <span className="etn-trust-badge etn-trust-badge--official">PUBLIC /V1/HEALTH</span>
+          <span className="etn-trust-badge etn-trust-badge--official">CLOUDFLARE + RENDER LIVE</span>
         </div>
         <h1>Provider Health, Quotas &amp; SLOs</h1>
         <p className="etn-mode-banner-sub">
-          Public health is served at <code>/v1/health</code> (aggregate status and degraded provider
-          count only). Detailed per-provider diagnostics at <code>/v1/health/providers</code> require
-          an allow-listed admin session with TOTP MFA verified.
+          Transparent status of every live API, static timetable, and simulated preview running on
+          EasyTrackNow. See also our{' '}
+          <Link href="/disclosures" className="etn-section-link">
+            Data &amp; Affiliate Disclosures
+          </Link>
+          .
         </p>
       </section>
 
@@ -113,8 +117,8 @@ export default function StatusPage() {
       <section className="etn-section">
         <h2 className="etn-section-title">Provider Licence &amp; Quota Matrix</h2>
         <p className="etn-section-sub">
-          Every upstream request declares its exact <code>use</code>. Unconfirmed licences fail
-          closed and never call upstream APIs.
+          Every upstream request declares its exact <code>use</code>. Unconfirmed or non-commercial
+          licences fail closed and never disguise simulated data as live GPS.
         </p>
         <div className="etn-table-wrap">
           <table className="etn-status-table">
@@ -154,8 +158,11 @@ export default function StatusPage() {
       </section>
 
       <div className="etn-honest-callout">
-        <strong>Deployment Honesty:</strong> Live cloud hosting on AWS Mumbai (<code>ap-south-1</code>)
-        behind Cloudflare is defined in <code>infra/terraform/</code> but has not yet been deployed.
+        <strong>Deployment Architecture:</strong> Production web frontend runs live on{' '}
+        <strong>Cloudflare Workers</strong> (<code>easytracknow.in</code>) paired with our API
+        backend on <strong>Render</strong> (<code>easytracknow-api.onrender.com</code>). AWS Mumbai
+        (<code>ap-south-1</code>) Terraform blueprints in <code>infra/terraform/</code> are staged
+        for future enterprise scale and Indian data-residency expansion.
       </div>
     </div>
   );

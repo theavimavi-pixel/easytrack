@@ -117,6 +117,19 @@ export function CheckoutClient() {
           </div>
 
           {notice && <p className="etn-inline-notice">{notice}</p>}
+
+          <div className="etn-honest-callout" style={{ marginTop: '1rem' }}>
+            <strong>Partner Handoff Disclosure:</strong> EasyTrackNow is an independent travel
+            discovery platform and does not collect payments or issue IRCTC/airline tickets
+            directly. Clicking partner links redirects you to verified operators at ₹0 extra markup.{' '}
+            <Link href="/disclosures" className="etn-section-link">
+              Read Disclosures
+            </Link>{' '}
+            ·{' '}
+            <Link href="/terms" className="etn-section-link">
+              Terms
+            </Link>
+          </div>
         </section>
 
         <section className="etn-planner-card">

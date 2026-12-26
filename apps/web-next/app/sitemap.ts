@@ -37,6 +37,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/hotels`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${SITE_URL}/vacations`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/live`, lastModified: now, changeFrequency: 'hourly', priority: 0.85 },
+    { url: `${SITE_URL}/status`, lastModified: now, changeFrequency: 'daily', priority: 0.6 },
+    { url: `${SITE_URL}/disclosures`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
   ];
 
   const metroNetworkPages: MetadataRoute.Sitemap = OFFICIAL_METRO_NETWORKS.map((net) => ({

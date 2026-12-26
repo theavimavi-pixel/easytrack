@@ -122,8 +122,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <ul className="etn-footer-links">
                 <li><Link href="/metro">Metro Planner</Link></li>
                 <li><Link href="/rail">Railways &amp; Trains</Link></li>
-                <li><Link href="/live">Live Corridor Map</Link></li>
-                <li><Link href="/account">Saved Trips &amp; Privacy</Link></li>
+                <li><Link href="/live">Corridor Radar (Preview)</Link></li>
+                <li><Link href="/account">Saved Trips &amp; Account</Link></li>
+                <li><Link href="/status">System Health &amp; Status</Link></li>
+                <li><Link href="/disclosures">Data &amp; Affiliate Disclosures</Link></li>
+                <li><Link href="/privacy">Privacy Policy (DPDP)</Link></li>
+                <li><Link href="/terms">Terms of Service</Link></li>
               </ul>
             </div>
           </div>

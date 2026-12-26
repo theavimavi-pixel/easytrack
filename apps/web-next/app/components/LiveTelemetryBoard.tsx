@@ -407,10 +407,10 @@ const CORRIDOR_PRESETS: readonly CorridorPreset[] = [
 ];
 
 const DISPLAY_LABELS: Record<TrustLabel, string> = {
-  VERIFIED_LIVE_GPS: 'Live GPS',
-  OFFICIAL_API: 'Official Live',
-  OPERATOR_REPORTED: 'Operator Update',
-  THIRD_PARTY_CROWDSOURCED: 'Passenger GPS',
+  VERIFIED_LIVE_GPS: 'Simulated GPS',
+  OFFICIAL_API: 'Simulated Feed',
+  OPERATOR_REPORTED: 'Simulated Dispatch',
+  THIRD_PARTY_CROWDSOURCED: 'Simulated Crowd',
   SCHEDULED: 'Scheduled',
   PREDICTED: 'Estimated',
   DATA_UNAVAILABLE: 'Signal Unavailable',
@@ -424,7 +424,9 @@ function evaluateTrust(v: CorridorVehicle) {
       liveAllowed: false,
       hidePosition: false,
       statusText:
-        v.baseLabel === 'SCHEDULED' ? 'Based on official timetable' : 'Estimated arrival model',
+        v.baseLabel === 'SCHEDULED'
+          ? 'Demo preview · Based on published timetable'
+          : 'Demo preview · Estimated arrival model',
     };
   }
   if (v.ageSeconds >= v.maxAgeSeconds) {
@@ -432,7 +434,7 @@ function evaluateTrust(v: CorridorVehicle) {
       effectiveLabel: 'DATA_UNAVAILABLE' as TrustLabel,
       liveAllowed: false,
       hidePosition: true,
-      statusText: 'Signal offline — location hidden for accuracy',
+      statusText: 'Signal offline (>120s) — location automatically hidden',
     };
   }
   if (v.ageSeconds > v.freshLimitSeconds) {
@@ -440,14 +442,14 @@ function evaluateTrust(v: CorridorVehicle) {
       effectiveLabel: v.baseLabel,
       liveAllowed: false,
       hidePosition: false,
-      statusText: 'Delayed update — waiting for fresh GPS ping',
+      statusText: 'Simulated delayed update — waiting for fresh ping',
     };
   }
   return {
     effectiveLabel: v.baseLabel,
     liveAllowed: true,
     hidePosition: false,
-    statusText: 'Live signal active & verified',
+    statusText: 'Interactive corridor simulation (demo preview)',
   };
 }
 
@@ -583,11 +585,11 @@ export function LiveTelemetryBoard() {
 
       <div className="etn-split-workspace">
         {/* LEFT: INTERACTIVE CORRIDOR RADAR + UNIT INSPECTOR */}
-        <section className="etn-panel-card etn-panel-card--map" aria-label="Interactive Live Corridor Radar">
+        <section className="etn-panel-card etn-panel-card--map" aria-label="Interactive Corridor Simulation Radar">
           <div className="etn-panel-head">
             <div>
               <h2>{activeCorridor.title}</h2>
-              <p>{activeCorridor.subtitle} · Tap any unit or station for live telemetry.</p>
+              <p>{activeCorridor.subtitle} · Demo simulation preview — tap any unit or station.</p>
             </div>
             <div className="etn-radar-controls">
               <button
@@ -595,16 +597,16 @@ export function LiveTelemetryBoard() {
                 className="etn-btn-sm"
                 onClick={() => setRunning((r) => !r)}
               >
-                {running ? 'Pause Live' : 'Resume Live'}
+                {running ? 'Pause Demo' : 'Resume Demo'}
               </button>
               <button type="button" className="etn-btn-sm" onClick={refreshFreshSignals}>
-                Refresh Signals
+                Reset Signals
               </button>
             </div>
           </div>
 
           <div className="etn-live-mini-stats">
-            <span><strong>{liveCount}</strong> Live Active</span>
+            <span><strong>{liveCount}</strong> Active (Demo)</span>
             <span><strong>{scheduledCount}</strong> Scheduled / Delayed</span>
             <span><strong>{offlineCount}</strong> Offline (Hidden)</span>
             <span>Corridor: <strong>{activeCorridor.lengthKm}</strong></span>
@@ -767,7 +769,7 @@ export function LiveTelemetryBoard() {
 
           <div className="etn-radar-legend">
             <span>
-              <i className="etn-dot etn-dot--live" /> Live GPS / Official API
+              <i className="etn-dot etn-dot--live" /> Simulated Active Unit
             </span>
             <span>
               <i className="etn-dot etn-dot--stale" /> Delayed Update

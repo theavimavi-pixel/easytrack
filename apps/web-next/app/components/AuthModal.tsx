@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   AUTH_CHANGE_EVENT,
@@ -125,8 +126,8 @@ export function AuthModal() {
     setStep('otp');
     setInfoMsg(
       lang === 'hi'
-        ? `6-अंकों का वेरिफिकेशन कोड तैयार है (${code}) — नीचे डालकर जारी रखें।`
-        : `Your 6-digit verification code is ${code}. Enter it below to continue.`,
+        ? `लोकल प्रीव्यू कोड (${code}) — अभी डेटा केवल आपके डिवाइस पर सेव होगा; क्लाउड SMS/OAuth जल्द आ रहा है।`
+        : `Local preview code: ${code} — your profile saves on this device only until Cloud Sync launches.`,
     );
   }
 
@@ -184,7 +185,7 @@ export function AuthModal() {
       <div className="etn-auth-card">
         <div className="etn-auth-top">
           <div>
-            <span className="etn-auth-kicker">EASYTRACKNOW ACCOUNT</span>
+            <span className="etn-auth-kicker">EASYTRACKNOW · LOCAL DEVICE PREVIEW</span>
             <h2 id="etn-auth-title" className="etn-auth-title">
               {mode === 'login'
                 ? lang === 'hi'
@@ -207,8 +208,8 @@ export function AuthModal() {
 
         <p className="etn-auth-sub">
           {lang === 'hi'
-            ? 'अपने सेव किए गए ट्रिप्स, डेली मेट्रो रूट, सह-यात्री और लाइव ट्रेन अलर्ट एक जगह पाएं।'
-            : 'Sync saved trips, pinned daily metro commute, co-travellers, and live train delay alerts.'}
+            ? 'अपने सेव किए गए ट्रिप्स, डेली मेट्रो रूट और सह-यात्री इस डिवाइस पर सुरक्षित रखें (क्लाउड सिंक जल्द)।'
+            : 'Save trips, pinned daily commutes, and co-travellers privately on this device (Cloud Sync coming soon).'}
         </p>
 
         {/* Sign In / Create Account Switch */}
@@ -460,6 +461,17 @@ export function AuthModal() {
         )}
 
         <div className="etn-auth-footer">
+          <p style={{ fontSize: '0.78rem', opacity: 0.85, marginBottom: '0.5rem', textAlign: 'center' }}>
+            {lang === 'hi' ? 'जारी रखकर आप हमारी ' : 'By continuing, you agree to our '}
+            <Link href="/terms" onClick={closeModal} className="etn-section-link">
+              {lang === 'hi' ? 'शर्तों' : 'Terms'}
+            </Link>
+            {lang === 'hi' ? ' और ' : ' & '}
+            <Link href="/privacy" onClick={closeModal} className="etn-section-link">
+              {lang === 'hi' ? 'DPDP प्राइवेसी पॉलिसी' : 'DPDP Privacy Policy'}
+            </Link>
+            {lang === 'hi' ? ' से सहमत होते हैं।' : '.'}
+          </p>
           <button type="button" className="etn-auth-guest-btn" onClick={closeModal}>
             {lang === 'hi' ? 'अभी स्किप करें (Guest के रूप में देखें)' : 'Continue as Guest for now'}
           </button>
