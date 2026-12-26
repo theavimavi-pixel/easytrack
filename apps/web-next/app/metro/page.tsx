@@ -55,7 +55,7 @@ export default async function MetroIndexPage({ searchParams }: MetroIndexProps) 
       <section className="etn-mode-banner etn-mode-banner--metro">
         <div className="etn-mode-banner-top">
           <span className="etn-banner-chip">OFFICIAL CITY METRO · ROUTE PLANNER</span>
-          <span className="etn-trust-badge etn-trust-badge--official">OPERATOR GTFS VERIFIED</span>
+          <span className="etn-trust-badge etn-trust-badge--official">OFFICIAL METRO NETWORK</span>
         </div>
         <h1>{active.name}</h1>
         <p className="etn-mode-banner-sub">

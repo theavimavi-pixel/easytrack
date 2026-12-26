@@ -192,9 +192,8 @@ export function HotelsClient() {
         </div>
         <h1>Find Trusted Stays Near Every Station, Airport &amp; Beach</h1>
         <p className="etn-mode-banner-sub">
-          Compare global hotels, resorts, and serviced apartments with transparent transit tips.
-          Book directly on verified partner portals with zero hidden markup — direct in-app UPI
-          &amp; Razorpay checkout is coming soon.
+          Compare global hotels, resorts, and serviced apartments with transparent transit tips, and
+          book directly on verified partner portals with zero hidden markup.
         </p>
       </section>
 

@@ -213,7 +213,7 @@ export function TrainPassengerToolkit({
       },
       {
         label: 'City Metro & Bus Routes',
-        sub: 'Official Delhi, Kochi & Goa GTFS networks',
+        sub: 'Official Delhi, Kochi & Goa bus networks',
         href: '/metro',
       },
     ];

@@ -201,9 +201,8 @@ export function TripPlannerClient() {
         </div>
         <h1>Plan Your Entire Trip &amp; Book Every Step</h1>
         <p className="etn-mode-banner-sub">
-          Organize Flights, Trains, Buses, Metro Tickets, Hotels, and Vacation Packages in one
-          workspace. Book directly on official partner sites with zero hidden markup — direct
-          in-app UPI &amp; Razorpay checkout is coming soon.
+          Organize Flights, Trains, Buses, Metro, Hotels, and Vacation Packages in one clean
+          workspace — and book directly on verified partner sites with zero hidden markup.
         </p>
 
         <div className="etn-planner-presets">
@@ -317,7 +316,7 @@ export function TripPlannerClient() {
             </p>
           </div>
           <Link href="/checkout" className="etn-phase-pill">
-            Direct UPI / Razorpay Checkout (Coming Soon) →
+            Zero-Markup Booking Promise →
           </Link>
         </div>
 

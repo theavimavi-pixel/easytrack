@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: '%s | EasyTrackNow',
   },
   description:
-    'Plan multi-day trips, search official Delhi Metro, Kochi Metro, Namo Bharat & City Bus GTFS routes, and book Flights, Trains, Hotels, and Vacations via verified partners.',
+    'Plan multi-day trips, search official Delhi Metro, Kochi Metro, Namo Bharat & City Bus routes, and book Flights, Trains, Hotels, and Vacations via verified partners.',
   openGraph: {
     type: 'website',
     locale: 'en_IN',
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     siteName: 'EasyTrackNow',
     title: 'EasyTrackNow — Plan, Book & Track. Anytime. Anywhere.',
     description:
-      'Official Indian Metro & City Bus GTFS route planner plus verified partner booking for Flights, Trains, Hotels, and Vacations.',
+      'Official Indian Metro & City Bus route planner plus verified partner booking for Flights, Trains, Hotels, and Vacations.',
   },
   twitter: {
     card: 'summary_large_image',
@@ -112,7 +112,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <li><Link href="/buses">Intercity &amp; City Buses</Link></li>
                 <li><Link href="/hotels">Hotels &amp; Stays</Link></li>
                 <li><Link href="/vacations">Vacation Packages</Link></li>
-                <li><Link href="/checkout">Direct Checkout (Coming Soon)</Link></li>
+                <li><Link href="/checkout">Express Checkout</Link></li>
               </ul>
             </div>
             <div className="etn-footer-col">

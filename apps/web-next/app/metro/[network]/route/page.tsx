@@ -172,7 +172,7 @@ export default async function MetroRoutePage({ params, searchParams }: RoutePage
           <Link href={`/metro?network=${net.id}`} className="etn-banner-chip">
             ← {net.name}
           </Link>
-          <span className="etn-trust-badge etn-trust-badge--official">OPERATOR GTFS VERIFIED</span>
+          <span className="etn-trust-badge etn-trust-badge--official">OFFICIAL METRO ROUTE</span>
         </div>
         <h1>
           {body.from.name} → {body.to.name}

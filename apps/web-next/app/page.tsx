@@ -58,9 +58,9 @@ const TRAVEL_MODES = [
 const POPULAR_JOURNEYS = [
   {
     title: 'New Delhi → IGI Airport (T3)',
-    mode: 'Delhi Metro · Official DMRC GTFS',
+    mode: 'Delhi Metro · Official Timetable',
     meta: '262 stations · 14 corridors & interchanges',
-    badge: 'Operator GTFS',
+    badge: 'Official Network',
     badgeCls: 'etn-trust-badge--official',
     href: '/metro/delhi/route?from=49&to=154',
   },

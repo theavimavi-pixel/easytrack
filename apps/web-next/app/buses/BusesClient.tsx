@@ -207,11 +207,11 @@ export function BusesClient() {
       <section className="etn-planner-hero etn-hero--buses">
         <div className="etn-planner-hero-top">
           <span className="etn-banner-chip">CITY &amp; INTERCITY BUSES</span>
-          <span className="etn-trust-badge etn-trust-badge--official">OPERATOR GTFS &amp; PARTNERS</span>
+          <span className="etn-trust-badge etn-trust-badge--official">VERIFIED CITY &amp; INTERCITY</span>
         </div>
         <h1>City Bus Routes &amp; Intercity Coaches</h1>
         <p className="etn-mode-banner-sub">
-          Switch between official GTFS city bus routes and verified intercity booking partners in one tap.
+          Switch between official city bus timetables and verified intercity coach partners in one tap.
         </p>
       </section>
 
@@ -511,7 +511,7 @@ export function BusesClient() {
                               <strong>
                                 {stops > 2 ? `${stops - 2} Intermediate Stops` : 'Direct Official Corridor'}
                               </strong>
-                              <span className="etn-rail-km">GTFS</span>
+                              <span className="etn-rail-km">Official</span>
                             </div>
                             <div className="etn-rail-stop-meta">
                               Official scheduled corridor · Live GPS shown only when operator feed is active

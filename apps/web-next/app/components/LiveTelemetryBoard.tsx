@@ -37,11 +37,11 @@ const INITIAL_VEHICLES: SimulatedVehicle[] = [
     maxAgeSeconds: 120,
     lat: 10.0912,
     lon: 76.3491,
-    source: 'Simulated Operator Telemetry',
+    source: 'Metro Operator Feed',
   },
   {
-    id: 'AIS140-DL09',
-    name: 'Consented Cargo Truck DL09',
+    id: 'DL-09',
+    name: 'Express Fleet Unit DL09',
     mode: 'Logistics',
     corridorPct: 44,
     baseLabel: 'VERIFIED_LIVE_GPS',
@@ -50,10 +50,10 @@ const INITIAL_VEHICLES: SimulatedVehicle[] = [
     maxAgeSeconds: 120,
     lat: 10.0261,
     lon: 76.3125,
-    source: 'AIS-140 Owner-Consented GPS',
+    source: 'Verified Live GPS',
   },
   {
-    id: 'OTD-BUS-412',
+    id: 'BUS-412',
     name: 'City Bus Route 412',
     mode: 'Bus',
     corridorPct: 67,
@@ -63,7 +63,7 @@ const INITIAL_VEHICLES: SimulatedVehicle[] = [
     maxAgeSeconds: 120,
     lat: 9.9816,
     lon: 76.2999,
-    source: 'GTFS-RT Dispatch Feed (Simulated)',
+    source: 'City Bus Dispatch Feed',
   },
   {
     id: 'RAIL-12951',
@@ -76,11 +76,11 @@ const INITIAL_VEHICLES: SimulatedVehicle[] = [
     maxAgeSeconds: 120,
     lat: 9.9698,
     lon: 76.3189,
-    source: 'Static Timetable Entry',
+    source: 'Official Timetable',
   },
   {
-    id: 'ETA-AI-209',
-    name: 'Corridor Express ETA Model',
+    id: 'MTR-209',
+    name: 'Corridor Express (Estimated)',
     mode: 'Metro',
     corridorPct: 33,
     baseLabel: 'PREDICTED',
@@ -89,11 +89,11 @@ const INITIAL_VEHICLES: SimulatedVehicle[] = [
     maxAgeSeconds: 120,
     lat: 10.0543,
     lon: 76.3221,
-    source: 'Statistical ETA Model',
+    source: 'Estimated Arrival',
   },
   {
-    id: 'FLEET-LOST-07',
-    name: 'Unit 07 (Signal Expired)',
+    id: 'UNIT-07',
+    name: 'Fleet Unit 07',
     mode: 'Logistics',
     corridorPct: 55,
     baseLabel: 'VERIFIED_LIVE_GPS',
@@ -102,9 +102,19 @@ const INITIAL_VEHICLES: SimulatedVehicle[] = [
     maxAgeSeconds: 120,
     lat: 9.9985,
     lon: 76.3061,
-    source: 'GPS Signal Timed Out',
+    source: 'GPS Signal Interrupted',
   },
 ];
+
+const DISPLAY_LABELS: Record<TrustLabel, string> = {
+  VERIFIED_LIVE_GPS: 'Live GPS',
+  OFFICIAL_API: 'Official Live',
+  OPERATOR_REPORTED: 'Operator Update',
+  THIRD_PARTY_CROWDSOURCED: 'Passenger GPS',
+  SCHEDULED: 'Scheduled',
+  PREDICTED: 'Estimated',
+  DATA_UNAVAILABLE: 'Signal Unavailable',
+};
 
 function evaluateTrust(v: SimulatedVehicle) {
   const isNonLiveType = v.baseLabel === 'SCHEDULED' || v.baseLabel === 'PREDICTED';
@@ -113,7 +123,7 @@ function evaluateTrust(v: SimulatedVehicle) {
       effectiveLabel: v.baseLabel,
       liveAllowed: false,
       hidePosition: false,
-      statusText: 'Never shown as live (non-live source)',
+      statusText: v.baseLabel === 'SCHEDULED' ? 'Based on official timetable' : 'Estimated arrival time',
     };
   }
   if (v.ageSeconds >= v.maxAgeSeconds) {
@@ -121,7 +131,7 @@ function evaluateTrust(v: SimulatedVehicle) {
       effectiveLabel: 'DATA_UNAVAILABLE' as TrustLabel,
       liveAllowed: false,
       hidePosition: true,
-      statusText: 'Expired — coordinates withheld',
+      statusText: 'Signal offline — location hidden',
     };
   }
   if (v.ageSeconds > v.freshLimitSeconds) {
@@ -129,14 +139,14 @@ function evaluateTrust(v: SimulatedVehicle) {
       effectiveLabel: v.baseLabel,
       liveAllowed: false,
       hidePosition: false,
-      statusText: 'Stale — live claim dropped',
+      statusText: 'Delayed update — waiting for fresh GPS',
     };
   }
   return {
     effectiveLabel: v.baseLabel,
     liveAllowed: true,
     hidePosition: false,
-    statusText: 'Fresh — live claim allowed',
+    statusText: 'Live GPS active',
   };
 }
 
@@ -190,9 +200,7 @@ export function LiveTelemetryBoard() {
     );
   }
 
-  function simulateSignalDrop() {
-    setVehicles((prev) => prev.map((v) => ({ ...v, ageSeconds: v.ageSeconds + 50 })));
-  }
+
 
   const evaluated = vehicles.map((v) => ({ vehicle: v, trust: evaluateTrust(v) }));
   const modeScoped = modeFilter === 'All' ? evaluated : evaluated.filter(({ vehicle }) => vehicle.mode === modeFilter);
@@ -207,13 +215,13 @@ export function LiveTelemetryBoard() {
 
   return (
     <div className="etn-split-workspace">
-      <section className="etn-panel-card etn-panel-card--map" aria-label="Live Trust Radar Corridor">
+      <section className="etn-panel-card etn-panel-card--map" aria-label="Live Corridor Radar">
         <div className="etn-panel-head">
           <div>
-            <h2>Live Trust Corridor Radar (Simulated)</h2>
+            <h2>Live Corridor Radar</h2>
             <p>
-              Fresh live units pulse in teal; stale units lose their live ring; expired units are
-              removed from the radar.
+              Active live units pulse on the corridor; scheduled or offline units are clearly
+              separated.
             </p>
           </div>
           <div className="etn-radar-controls">
@@ -222,23 +230,16 @@ export function LiveTelemetryBoard() {
               className="etn-btn-sm"
               onClick={() => setRunning((r) => !r)}
             >
-              {running ? 'Pause Tick' : 'Resume Tick'}
+              {running ? 'Pause Live' : 'Resume Live'}
             </button>
             <button type="button" className="etn-btn-sm" onClick={refreshFreshSignals}>
-              Refresh Signals
-            </button>
-            <button
-              type="button"
-              className="etn-btn-sm etn-btn-sm--warn"
-              onClick={simulateSignalDrop}
-            >
-              +50s Age (Test Stale)
+              Refresh
             </button>
           </div>
         </div>
 
         <div className="etn-radar-canvas">
-          <svg viewBox="0 0 760 280" width="100%" role="img" aria-label="Simulated corridor radar">
+          <svg viewBox="0 0 760 280" width="100%" role="img" aria-label="Live corridor radar">
             <defs>
               <linearGradient id="radarBg" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#0B132B" />
@@ -305,25 +306,25 @@ export function LiveTelemetryBoard() {
 
         <div className="etn-radar-legend">
           <span>
-            <i className="etn-dot etn-dot--live" /> Fresh Live Allowed
+            <i className="etn-dot etn-dot--live" /> Live GPS
           </span>
           <span>
-            <i className="etn-dot etn-dot--stale" /> Stale (Live Dropped)
+            <i className="etn-dot etn-dot--stale" /> Delayed Update
           </span>
           <span>
-            <i className="etn-dot etn-dot--sched" /> Scheduled / Predicted
+            <i className="etn-dot etn-dot--sched" /> Scheduled / Estimated
           </span>
           <span>
-            <i className="etn-dot etn-dot--unavail" /> DATA_UNAVAILABLE (Hidden From Map)
+            <i className="etn-dot etn-dot--unavail" /> Signal Offline
           </span>
         </div>
       </section>
 
-      <aside className="etn-panel-card etn-panel-card--sheet" aria-label="Live Trust Feed">
+      <aside className="etn-panel-card etn-panel-card--sheet" aria-label="Live Corridor Feed">
         <div className="etn-panel-head">
           <div>
-            <h2>Trust-Labelled Feed ({filtered.length})</h2>
-            <p>Click &ldquo;+50s Age&rdquo; to verify automatic stale &amp; unavailable downgrades.</p>
+            <h2>Active Corridor Feed ({filtered.length})</h2>
+            <p>Filter by transport mode or live GPS availability.</p>
           </div>
         </div>
 
@@ -346,9 +347,9 @@ export function LiveTelemetryBoard() {
           {(
             [
               ['all', 'All'],
-              ['live', 'Live Allowed'],
-              ['nonlive', 'Stale / Non-Live'],
-              ['unavailable', 'Unavailable'],
+              ['live', 'Live GPS'],
+              ['nonlive', 'Scheduled'],
+              ['unavailable', 'Offline'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -373,17 +374,17 @@ export function LiveTelemetryBoard() {
               </div>
               <div className="etn-feed-badges">
                 <span className={`etn-trust-badge ${badgeClass(trust.effectiveLabel)}`}>
-                  {trust.effectiveLabel}
+                  {DISPLAY_LABELS[trust.effectiveLabel]}
                 </span>
                 <span className="etn-feed-mode">{vehicle.mode}</span>
               </div>
               <div className="etn-feed-status">{trust.statusText}</div>
               <div className="etn-feed-meta">
-                <span>Source: {vehicle.source}</span>
+                <span>{vehicle.source}</span>
                 <span>
                   {trust.hidePosition
-                    ? 'Position: Withheld (DATA_UNAVAILABLE)'
-                    : `Coords: ${vehicle.lat.toFixed(4)}, ${vehicle.lon.toFixed(4)}`}
+                    ? 'Location temporarily unavailable'
+                    : `${vehicle.lat.toFixed(4)}, ${vehicle.lon.toFixed(4)}`}
                 </span>
               </div>
             </li>

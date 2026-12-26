@@ -81,7 +81,7 @@ export function NearestMetroWidget({
         <div>
           <h2 className="etn-nearby-title">Nearest {networkName} Stations</h2>
           <p className="etn-nearby-sub">
-            1-tap single-shot GPS check against {stations.length} official GTFS stations — zero
+            1-tap location check across {stations.length} official metro stations — zero
             background tracking.
           </p>
         </div>

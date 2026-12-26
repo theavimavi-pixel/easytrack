@@ -601,7 +601,7 @@ export function AccountConsole() {
                 </Link>
                 <Link href="/buses" className="etn-dash-quick-tile">
                   <strong>Near Me Buses</strong>
-                  <span>Official GTFS bus hubs</span>
+                  <span>Official city bus hubs</span>
                 </Link>
                 <Link href="/flights" className="etn-dash-quick-tile">
                   <strong>Flights</strong>

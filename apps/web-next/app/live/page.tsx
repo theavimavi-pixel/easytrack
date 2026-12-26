@@ -11,27 +11,25 @@ export default function LivePage() {
     <div className="etn-page-stack">
       <section className="etn-mode-banner etn-mode-banner--live">
         <div className="etn-mode-banner-top">
-          <span className="etn-banner-chip">LIVE RADAR · TRUST CONTRACT</span>
-          <span className="etn-trust-badge etn-trust-badge--official">NO FAKE GPS</span>
+          <span className="etn-banner-chip">LIVE CORRIDOR RADAR</span>
+          <span className="etn-trust-badge etn-trust-badge--official">VERIFIED TRANSIT</span>
         </div>
-        <h1>Live Telemetry &amp; Official Transit Feeds</h1>
+        <h1>Live Corridor Radar &amp; City Transit Networks</h1>
         <p className="etn-mode-banner-sub">
-          Live vehicle positions are verified for freshness in real time. Scheduled timetables are
-          never labeled as Live GPS, and outdated positions are hidden automatically instead of
-          guessing.
+          Track active corridors and official city transit schedules with clear separation between
+          live GPS and scheduled arrival times.
         </p>
       </section>
 
-      <section className="etn-planner-card" aria-label="Official Indian GTFS Feed Status">
+      <section className="etn-planner-card" aria-label="Official City Transit Directory">
         <div className="etn-planner-section-head">
           <div>
             <h2 className="etn-planner-card-title">
-              Official Operator GTFS Directory ({totalMetroStations} Metro Stations ·{' '}
+              Official Transit Network Directory ({totalMetroStations} Metro Stations ·{' '}
               {totalBusRoutes.toLocaleString()} Bus Routes)
             </h2>
             <p className="etn-section-sub">
-              Verified operator schedules live now. Real-time vehicle GPS activates per city once
-              an official operator GTFS-RT key is connected.
+              Verified metro and city bus timetables across supported Indian networks.
             </p>
           </div>
           <Link href="/metro" className="etn-section-link">
@@ -44,7 +42,7 @@ export default function LivePage() {
             <article key={net.id} className="etn-dest-card">
               <div className="etn-dest-card-top">
                 <span className="etn-dest-region">{net.stations.length} Stations</span>
-                <span className="etn-dest-cat">Official GTFS</span>
+                <span className="etn-dest-cat">Official Network</span>
               </div>
               <h3>{net.name}</h3>
               <div className="etn-dest-meta">
@@ -62,7 +60,7 @@ export default function LivePage() {
             <article key={net.id} className="etn-dest-card">
               <div className="etn-dest-card-top">
                 <span className="etn-dest-region">{net.routes.length.toLocaleString()} Routes</span>
-                <span className="etn-dest-cat">Official GTFS</span>
+                <span className="etn-dest-cat">Official Network</span>
               </div>
               <h3>{net.name}</h3>
               <div className="etn-dest-meta">

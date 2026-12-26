@@ -59,7 +59,7 @@ export default async function StationPage({ params }: StationPageProps) {
             ← {net.name}
           </Link>
           <span className="etn-trust-badge etn-trust-badge--official">
-            {servingLines.length > 1 ? 'INTERCHANGE STATION' : 'OPERATOR GTFS VERIFIED'}
+            {servingLines.length > 1 ? 'INTERCHANGE STATION' : 'OFFICIAL METRO STATION'}
           </span>
         </div>
         <h1>{st.name}</h1>

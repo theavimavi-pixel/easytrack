@@ -619,7 +619,7 @@ export default async function RailPage({ searchParams }: RailPageProps) {
         <div className="etn-mode-banner-top">
           <span className="etn-banner-chip">RAILWAYS &amp; TRAINS</span>
           <span className="etn-trust-badge etn-trust-badge--official">
-            {liveStatus.state === 'live' ? 'RAILRADAR LIVE ACTIVE' : 'ZERO ADS · LAST-MILE READY'}
+            {liveStatus.state === 'live' ? 'LIVE TRACKING ACTIVE' : 'ZERO ADS · LAST-MILE READY'}
           </span>
         </div>
         <h1>Train Search, Live Status &amp; Last-Mile Connect</h1>
@@ -791,7 +791,7 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                     }}
                   >
                     <span className="etn-trust-badge etn-trust-badge--official">
-                      LIVE · RAILRADAR GPS
+                      LIVE GPS
                     </span>
                     <strong style={{ color: '#800020', fontSize: '0.88rem' }}>
                       {liveStatus.delayMinutes === null || liveStatus.delayMinutes === undefined
@@ -943,19 +943,18 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                 <div className="etn-status-strip">
                   <div>
                     <span className="etn-trust-badge etn-trust-badge--unavailable">
-                      {liveStatus.state === 'unconfigured' ? 'LIVE KEY NOT SET' : 'LIVE UNAVAILABLE'}
+                      {liveStatus.state === 'unconfigured' ? 'SCHEDULED VIEW' : 'LIVE UNAVAILABLE'}
                     </span>
                     <p className="etn-status-strip-text">
                       {liveStatus.state === 'unconfigured'
-                        ? 'Add RAILRADAR_API_KEY in Cloudflare Workers Secrets to activate real-time running status — we never simulate positions.'
+                        ? 'Live GPS is currently unavailable for this train. Showing the verified timetable below.'
                         : liveStatus.reason ?? 'No live signal available right now.'}
                     </p>
                   </div>
                   <div>
                     <span className="etn-trust-badge etn-trust-badge--scheduled">SCHEDULED</span>
                     <p className="etn-status-strip-text">
-                      Stop timeline below is clearly separated from live GPS per EasyTrackNow Trust
-                      Contract.
+                      Stop timings below are based on the official train schedule.
                     </p>
                   </div>
                 </div>
@@ -1160,20 +1159,19 @@ export default async function RailPage({ searchParams }: RailPageProps) {
               })()}
 
               <div className="etn-honest-callout">
-                <strong>Data Attribution:</strong> Live running status via RailRadar passenger GPS
-                (cached 2 min; verify critical timings on official NTES/IRCTC). Weather via
-                Open-Meteo (CC BY 4.0).
+                <strong>Note:</strong> Live running updates refresh every 2 minutes. Please verify
+                critical boarding timings on official IRCTC / NTES. Weather data via Open-Meteo.
               </div>
             </>
           ) : (
             <div className="etn-rail-idle-card">
               <span className="etn-trust-badge etn-trust-badge--official">
-                ON-DEMAND LIVE · API QUOTA PROTECTED
+                LIVE TRAIN TRACKER
               </span>
               <h2 className="etn-rail-idle-title">Ready to Track Any Indian Train</h2>
               <p className="etn-rail-idle-sub">
-                Enter a 5-digit train number and press <strong>Track</strong>, or tap a sample train
-                below. Zero background API calls are made until you explicitly search.
+                Enter any 5-digit Indian Railways train number and tap <strong>Track</strong>, or
+                choose a popular train below.
               </p>
               <div className="etn-rail-idle-actions">
                 <Link href="/rail?train=12951" className="etn-filter-chip etn-filter-chip--active">

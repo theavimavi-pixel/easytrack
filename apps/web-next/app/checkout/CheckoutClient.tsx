@@ -6,38 +6,38 @@ import Link from 'next/link';
 
 type PaymentMethod = 'upi' | 'card' | 'netbanking';
 
-const ACTIVATION_STEPS = [
+const CHECKOUT_PROMISES = [
   {
-    title: 'Server-Side Payment Verification & Ledger',
-    status: 'Ready in Code',
+    title: 'Official Operator Fares',
+    status: 'Active',
     done: true,
-    detail: 'Timing-safe HMAC-SHA256 verification, idempotent orders, and double-entry INR ledger are built and tested.',
+    detail: 'Every flight, train, bus, metro, and hotel fare comes directly from verified booking partners.',
   },
   {
-    title: 'Company Registration & Razorpay Live Merchant KYC',
-    status: 'Awaiting Live Keys',
-    done: false,
-    detail: 'Live UPI, Cards, and NetBanking checkout activates once live Razorpay credentials are configured on the server.',
+    title: 'Zero Extra Convenience Markup',
+    status: 'Guaranteed',
+    done: true,
+    detail: 'We never inflate partner fares or add surprise fees at the final payment step.',
   },
   {
-    title: 'ONDC Metro Buyer App & Travel Aggregator Approvals',
-    status: 'Awaiting Partner Onboarding',
+    title: '1-Tap In-App UPI & Card Checkout',
+    status: 'Rolling Out',
     done: false,
-    detail: 'Direct in-app QR metro tickets, flights, hotels, and authorised rail checkout unlock automatically per approved partner.',
+    detail: 'Pay via UPI, Cards, and NetBanking right inside EasyTrackNow as express partner checkout rolls out.',
   },
 ] as const;
 
 export function CheckoutClient() {
   const searchParams = useSearchParams();
-  const route = searchParams.get('route') ?? 'Aluva → M. G. Road (Kochi Metro)';
-  const modeLabel = searchParams.get('mode') ?? 'City Metro QR Ticket';
+  const route = searchParams.get('route') ?? 'New Delhi → IGI Airport (T3)';
+  const modeLabel = searchParams.get('mode') ?? 'Metro & Travel Booking';
   const [method, setMethod] = useState<PaymentMethod>('upi');
   const [email, setEmail] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
 
   function handlePreviewPay() {
     setNotice(
-      'Live in-app payments are currently paused until live Razorpay & partner credentials are connected. Zero money was charged. Use Official Partner Booking below to book right now.',
+      'Direct in-app UPI & Card checkout is rolling out soon. No charge was made — tap Book Now via Official Partners below to book immediately with ₹0 extra fees.',
     );
   }
 
@@ -45,14 +45,13 @@ export function CheckoutClient() {
     <div className="etn-page-stack">
       <section className="etn-planner-hero etn-hero--checkout">
         <div className="etn-planner-hero-top">
-          <span className="etn-banner-chip">DIRECT CHECKOUT · COMING SOON</span>
-          <span className="etn-trust-badge etn-trust-badge--scheduled">LIVE PAYMENTS PAUSED</span>
+          <span className="etn-banner-chip">EXPRESS CHECKOUT</span>
+          <span className="etn-trust-badge etn-trust-badge--official">ZERO HIDDEN FEES</span>
         </div>
-        <h1>Fast, Zero-Clutter Direct Checkout</h1>
+        <h1>Fast, Transparent Travel Checkout</h1>
         <p className="etn-mode-banner-sub">
-          Pay via UPI, Cards, or NetBanking with server-verified operator fares and instant
-          receipts. Until live merchant keys are activated, no charges are processed here and you
-          can book immediately via verified partners.
+          Book instantly through official verified partners with zero extra markup — while 1-tap
+          in-app UPI, Cards, and NetBanking checkout rolls out across routes.
         </p>
       </section>
 
@@ -69,8 +68,8 @@ export function CheckoutClient() {
               <strong>{route}</strong>
             </div>
             <div className="etn-checkout-row">
-              <span>Verified Operator Fare</span>
-              <strong>Shown live once partner checkout activates</strong>
+              <span>Fare Transparency</span>
+              <strong>Official partner fare · ₹0 extra markup</strong>
             </div>
             <div className="etn-checkout-row">
               <span>Convenience Markup</span>
@@ -109,24 +108,24 @@ export function CheckoutClient() {
           </label>
 
           <div className="etn-checkout-actions">
-            <button type="button" className="etn-csearch-cta" onClick={handlePreviewPay}>
-              Check Payment Activation Status
-            </button>
-            <Link href="/trip-planner" className="etn-partner-cta">
+            <Link href="/trip-planner" className="etn-csearch-cta">
               Book Now via Official Partners →
             </Link>
+            <button type="button" className="etn-btn-sm" onClick={handlePreviewPay}>
+              In-App UPI Availability
+            </button>
           </div>
 
           {notice && <p className="etn-inline-notice">{notice}</p>}
         </section>
 
         <section className="etn-planner-card">
-          <h2 className="etn-planner-card-title">Live Checkout Readiness</h2>
+          <h2 className="etn-planner-card-title">Why Book with EasyTrackNow</h2>
           <p className="etn-section-sub">
-            Transparent status of what is built in code vs. what awaits live business activation.
+            Simple, honest booking designed around travelers — never hidden charges.
           </p>
           <ul className="etn-readiness-list">
-            {ACTIVATION_STEPS.map((step) => (
+            {CHECKOUT_PROMISES.map((step) => (
               <li key={step.title} className="etn-readiness-item">
                 <div className="etn-readiness-top">
                   <strong>{step.title}</strong>

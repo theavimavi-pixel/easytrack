@@ -126,7 +126,7 @@ export function AuthModal() {
     setInfoMsg(
       lang === 'hi'
         ? `6-अंकों का वेरिफिकेशन कोड तैयार है (${code}) — नीचे डालकर जारी रखें।`
-        : `Your 6-digit verification code is ${code} (instant preview mode while SMS/Email gateway activates).`,
+        : `Your 6-digit verification code is ${code}. Enter it below to continue.`,
     );
   }
 

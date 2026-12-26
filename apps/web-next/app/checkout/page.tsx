@@ -4,7 +4,7 @@ import { CheckoutClient } from './CheckoutClient';
 export const metadata = {
   title: 'Direct Checkout & Payments — EasyTrackNow',
   description:
-    'Transparent direct in-app UPI & Razorpay checkout powered by verified operator fares and server-side signature verification.',
+    'Transparent partner booking and express UPI, Card & NetBanking checkout with official operator fares and zero hidden markup.',
 };
 
 export default function CheckoutPage() {

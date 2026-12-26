@@ -18,7 +18,7 @@ const JUMP_ITEMS: readonly QuickJumpItem[] = [
   { id: 'metro', label: 'City Metro & Interactive Map', sub: 'Delhi Metro, Kochi Metro & Namo Bharat RRTS', category: 'Pages', href: '/metro', keywords: 'metro map delhi kochi rrts' },
   { id: 'rail', label: 'Indian Railways & Live Train Status', sub: 'Track any 5-digit train & stop timeline', category: 'Pages', href: '/rail', keywords: 'trains railway irctc live status' },
   { id: 'flights', label: 'Global Flights', sub: 'Domestic & international fares + airport metro', category: 'Pages', href: '/flights', keywords: 'flights airport airfare' },
-  { id: 'buses', label: 'City & Intercity Buses', sub: 'Official GTFS city buses & AC sleeper coaches', category: 'Pages', href: '/buses', keywords: 'bus dtc volvo sleeper rtc' },
+  { id: 'buses', label: 'City & Intercity Buses', sub: 'Official city buses & AC sleeper coaches', category: 'Pages', href: '/buses', keywords: 'bus dtc volvo sleeper rtc' },
   { id: 'hotels', label: 'Hotels & Stays', sub: 'Verified resorts, city hotels & apartments', category: 'Pages', href: '/hotels', keywords: 'hotels resorts stays rooms' },
   { id: 'vacations', label: 'Vacation Packages', sub: 'Curated weekend getaways & holidays', category: 'Pages', href: '/vacations', keywords: 'vacations holidays packages' },
   { id: 'live', label: 'Live Corridor Radar', sub: 'Honest GPS vs timetable trust monitor', category: 'Pages', href: '/live', keywords: 'live map radar gps' },
