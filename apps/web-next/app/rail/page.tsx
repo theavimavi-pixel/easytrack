@@ -619,31 +619,37 @@ export default async function RailPage({ searchParams }: RailPageProps) {
     <div className="etn-page-stack">
       <section className="etn-mode-banner etn-mode-banner--rail">
         <div className="etn-mode-banner-top">
-          <span className="etn-banner-chip">RAILWAYS &amp; TRAINS</span>
+          <span className="etn-banner-chip">INDIAN RAILWAYS</span>
           <span className="etn-trust-badge etn-trust-badge--official">
-            {liveStatus.state === 'live' ? 'LIVE TRACKING ACTIVE' : 'ZERO ADS · LAST-MILE READY'}
+            {liveStatus.state === 'live' ? 'LIVE TRACKING ACTIVE' : 'ZERO ADS · OFFICIAL LINKS'}
           </span>
         </div>
-        <h1>Train Search, Live Status &amp; Last-Mile Connect</h1>
+        <h1>Trains, PNR Status &amp; Live Tracking</h1>
         <p className="etn-mode-banner-sub">
-          Track any 5-digit Indian Railways train live, inspect stop timelines, destination fog
-          alerts, offline coach cards, and direct Metro/City Bus connections.
+          Check PNR, book official tickets, track any 5-digit train live, or view station boards — all in one clean workspace.
         </p>
 
-        <RailSmartFilters
-          trains={FIXTURE_RAIL_CATALOGUE.trains.map((t) => ({
-            trainNumber: t.trainNumber,
-            name: t.name,
-            originCode: t.originCode,
-            destinationCode: t.destinationCode,
-          }))}
-          activeTrainNumber={activeTrainNumber}
-        />
+        <nav className="etn-hero-jump-row" aria-label="Rail sections">
+          <a href="#rail-pnr-booking" className="etn-hero-jump-pill">
+            01 · PNR &amp; Booking
+          </a>
+          <a href="#rail-live-tracker" className="etn-hero-jump-pill">
+            02 · Live Train Tracker
+          </a>
+          <a href="#rail-live-tools" className="etn-hero-jump-pill">
+            03 · Station Board &amp; Alerts
+          </a>
+        </nav>
       </section>
 
-      <RailBookingPnrHub initialPnr={pnr} initialFrom={from} initialTo={to} />
+      <div className="etn-rail-section-block" id="rail-pnr-booking">
+        <div className="etn-rail-section-eyebrow">01 · PNR Status &amp; Official Ticket Booking</div>
+        <RailBookingPnrHub initialPnr={pnr} initialFrom={from} initialTo={to} />
+      </div>
 
-      <div className="etn-split-workspace">
+      <div className="etn-rail-section-block" id="rail-live-tracker">
+        <div className="etn-rail-section-eyebrow">02 · Live Train Tracker &amp; Route Timetable</div>
+        <div className="etn-split-workspace">
         <div className="etn-stack-col">
           <form method="GET" action="/rail" className="etn-panel-card">
             <div className="etn-panel-head">
@@ -665,6 +671,15 @@ export default async function RailPage({ searchParams }: RailPageProps) {
                 Track
               </button>
             </div>
+            <RailSmartFilters
+              trains={FIXTURE_RAIL_CATALOGUE.trains.map((t) => ({
+                trainNumber: t.trainNumber,
+                name: t.name,
+                originCode: t.originCode,
+                destinationCode: t.destinationCode,
+              }))}
+              activeTrainNumber={activeTrainNumber}
+            />
             <RailRecentTrains
               currentTrainNumber={activeTrainNumber || undefined}
               currentTrainName={liveStatus.trainName ?? selectedTrain?.name}
@@ -1191,9 +1206,13 @@ export default async function RailPage({ searchParams }: RailPageProps) {
             </div>
           )}
         </aside>
+        </div>
       </div>
 
-      <RailLiveToolsHub initialTrainNumber={activeTrainNumber ?? ''} />
+      <div className="etn-rail-section-block" id="rail-live-tools">
+        <div className="etn-rail-section-eyebrow">03 · Live Station Board, Cancelled Trains &amp; Punctuality</div>
+        <RailLiveToolsHub initialTrainNumber={activeTrainNumber ?? ''} />
+      </div>
     </div>
   );
 }
