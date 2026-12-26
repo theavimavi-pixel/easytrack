@@ -9,11 +9,12 @@ import { RailSmartExtras, type UpcomingAlertStop } from './RailSmartExtras';
 import { RailInteractiveTimeline, type InteractiveStopItem } from './RailInteractiveTimeline';
 import { RailRecentTrains } from './RailRecentTrains';
 import { RailSmartFilters } from './RailSmartFilters';
+import { RailBookingPnrHub } from './RailBookingPnrHub';
 
 export const dynamic = 'force-dynamic';
 
 interface RailPageProps {
-  searchParams: Promise<{ q?: string; from?: string; to?: string; train?: string }>;
+  searchParams: Promise<{ q?: string; from?: string; to?: string; train?: string; pnr?: string }>;
 }
 
 interface RailRadarStationRef {
@@ -523,7 +524,7 @@ async function fetchRailRadarLiveStatus(trainNumber: string): Promise<RailRadarL
 }
 
 export default async function RailPage({ searchParams }: RailPageProps) {
-  const { q = '', from = '', to = '', train = '' } = await searchParams;
+  const { q = '', from = '', to = '', train = '', pnr = '' } = await searchParams;
   const trimmedQ = q.trim();
   const isDirectFiveDigitQuery = /^\d{5}$/.test(trimmedQ);
   const requestedTrainNumber = train.trim() || (isDirectFiveDigitQuery ? trimmedQ : '');
@@ -638,6 +639,8 @@ export default async function RailPage({ searchParams }: RailPageProps) {
           activeTrainNumber={activeTrainNumber}
         />
       </section>
+
+      <RailBookingPnrHub initialPnr={pnr} initialFrom={from} initialTo={to} />
 
       <div className="etn-split-workspace">
         <div className="etn-stack-col">

@@ -39,14 +39,14 @@ const VERTICAL_OPTIONS: Array<{
     label: 'All-in-One',
     fromPlaceholder: 'From city (e.g. Delhi)',
     toPlaceholder: 'To destination (e.g. Jaipur)',
-    trackPlaceholder: 'Enter Train # or Flight #...',
+    trackPlaceholder: 'Enter Train #, 10-digit PNR, or Flight #...',
   },
   {
     id: 'trains',
     label: 'Trains',
     fromPlaceholder: 'From station (e.g. NDLS)',
     toPlaceholder: 'To station (e.g. MMCT)',
-    trackPlaceholder: 'Enter 5-digit Train # (e.g. 12951)...',
+    trackPlaceholder: 'Enter 5-digit Train # or 10-digit PNR...',
   },
   {
     id: 'metro',
@@ -329,7 +329,13 @@ export function SmartSearchBar() {
 
     if (intent === 'track') {
       if (!cleanTrack && mode !== 'metro') {
-        setSearchHint('Enter a 5-digit train number, flight code, or metro station — or tap a popular route below.');
+        setSearchHint('Enter a 5-digit train number, 10-digit PNR, flight code, or metro station.');
+        return;
+      }
+      if (/^\d{10}$/.test(cleanTrack)) {
+        const href = `/rail?pnr=${cleanTrack}`;
+        saveRecentSearch(`PNR ${cleanTrack}`, href);
+        router.push(href);
         return;
       }
       if (/^\d{5}$/.test(cleanTrack)) {
@@ -377,6 +383,18 @@ export function SmartSearchBar() {
     }
 
     if (mode === 'trains') {
+      if (/^\d{10}$/.test(cleanFrom)) {
+        const href = `/rail?pnr=${cleanFrom}`;
+        saveRecentSearch(`PNR ${cleanFrom}`, href);
+        router.push(href);
+        return;
+      }
+      if (/^\d{10}$/.test(cleanTo)) {
+        const href = `/rail?pnr=${cleanTo}`;
+        saveRecentSearch(`PNR ${cleanTo}`, href);
+        router.push(href);
+        return;
+      }
       if (/^\d{5}$/.test(cleanFrom) && !cleanTo) {
         const href = `/rail?train=${cleanFrom}`;
         saveRecentSearch(`Train ${cleanFrom}`, href);

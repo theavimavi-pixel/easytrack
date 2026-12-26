@@ -76,6 +76,7 @@ export function QuickJumpModal() {
 
   const trimmed = query.trim();
   const isFiveDigitTrain = /^\d{5}$/.test(trimmed);
+  const isTenDigitPnr = /^\d{10}$/.test(trimmed);
 
   const results = useMemo(() => {
     if (!trimmed) return JUMP_ITEMS.slice(0, 8);
@@ -120,7 +121,9 @@ export function QuickJumpModal() {
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault();
-                if (isFiveDigitTrain) {
+                if (isTenDigitPnr) {
+                  navigateTo(`/rail?pnr=${trimmed}`);
+                } else if (isFiveDigitTrain) {
                   navigateTo(`/rail?train=${trimmed}`);
                 } else if (results[0]) {
                   navigateTo(results[0].href);
@@ -129,7 +132,7 @@ export function QuickJumpModal() {
                 }
               }
             }}
-            placeholder="Jump to Metro, 5-digit Train # (e.g. 12951), Hotels, or Flights..."
+            placeholder="Jump to Metro, 5-digit Train #, 10-digit PNR, Hotels, or Flights..."
             aria-label="Quick search across EasyTrackNow"
           />
           <button type="button" className="etn-qjump-esc" onClick={() => setOpen(false)}>
@@ -138,6 +141,21 @@ export function QuickJumpModal() {
         </div>
 
         <ul className="etn-qjump-list" role="listbox">
+          {isTenDigitPnr && (
+            <li>
+              <button
+                type="button"
+                className="etn-qjump-item etn-qjump-item--direct"
+                onClick={() => navigateTo(`/rail?pnr=${trimmed}`)}
+              >
+                <div>
+                  <strong>Check PNR {trimmed} Status</strong>
+                  <span>Open 10-digit Indian Railways PNR check &amp; 139 SMS</span>
+                </div>
+                <span className="etn-qjump-cat">Direct PNR</span>
+              </button>
+            </li>
+          )}
           {isFiveDigitTrain && (
             <li>
               <button
@@ -168,7 +186,7 @@ export function QuickJumpModal() {
               </button>
             </li>
           ))}
-          {!isFiveDigitTrain && results.length === 0 && (
+          {!isFiveDigitTrain && !isTenDigitPnr && results.length === 0 && (
             <li className="etn-qjump-empty">
               No direct match — press Esc or search &ldquo;{trimmed}&rdquo; in{' '}
               <button
