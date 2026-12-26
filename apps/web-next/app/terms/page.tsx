@@ -85,8 +85,8 @@ export default function TermsOfServicePage() {
               These terms are governed by the laws of India. Any disputes arising from use of
               EasyTrackNow shall be subject to the exclusive jurisdiction of the competent courts in
               New Delhi, India. Questions? Contact{' '}
-              <a href="mailto:ceo@easytracknow.com" className="etn-section-link">
-                ceo@easytracknow.com
+              <a href="mailto:ceo@easytracknow.in" className="etn-section-link">
+                ceo@easytracknow.in
               </a>
               .
             </p>

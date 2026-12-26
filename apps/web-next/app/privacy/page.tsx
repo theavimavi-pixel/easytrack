@@ -125,8 +125,8 @@ export default function PrivacyPolicyPage() {
                 privacy@easytracknow.in
               </a>{' '}
               (CC:{' '}
-              <a href="mailto:ceo@easytracknow.com" className="etn-section-link">
-                ceo@easytracknow.com
+              <a href="mailto:ceo@easytracknow.in" className="etn-section-link">
+                ceo@easytracknow.in
               </a>
               ). We acknowledge privacy grievances within 7 business days and resolve them within
               the statutory 30-day window.
