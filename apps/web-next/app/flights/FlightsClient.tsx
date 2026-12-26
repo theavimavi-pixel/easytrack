@@ -5,8 +5,21 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
 import { QuickDatePills } from '../components/QuickDatePills';
+import { FlightLiveToolsHub } from './FlightLiveToolsHub';
 
 type FlightRegion = 'All' | 'Domestic India' | 'International';
+
+interface LiveFlightFareItem {
+  airline: string;
+  flightNumber: string;
+  origin: string;
+  destination: string;
+  priceInr: number;
+  departureAt: string;
+  returnAt: string | null;
+  transfers: number;
+  durationMinutes: number | null;
+}
 
 interface FlightCorridor {
   id: string;
@@ -102,6 +115,13 @@ export function FlightsClient() {
   const [cabin, setCabin] = useState<'Economy' | 'Premium Economy' | 'Business'>('Economy');
   const [region, setRegion] = useState<FlightRegion>('All');
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
+  const [faresLoading, setFaresLoading] = useState(false);
+  const [faresError, setFaresError] = useState('');
+  const [liveFares, setLiveFares] = useState<{
+    origin: string;
+    destination: string;
+    fares: LiveFlightFareItem[];
+  } | null>(null);
 
   useEffect(() => {
     const f = searchParams.get('from');
@@ -172,6 +192,43 @@ export function FlightsClient() {
   function handleSwap() {
     setFromCity(toCity);
     setToCity(fromCity);
+  }
+
+  async function loadLiveFares() {
+    setFaresLoading(true);
+    setFaresError('');
+    try {
+      const qs = new URLSearchParams({
+        type: 'fares',
+        from: fromCity,
+        to: toCity,
+      });
+      if (departDate) qs.set('date', departDate);
+      if (returnDate) qs.set('returnDate', returnDate);
+      const res = await fetch(`/api/flights/tools?${qs.toString()}`);
+      const json = (await res.json()) as {
+        ok?: boolean;
+        message?: string;
+        origin?: string;
+        destination?: string;
+        fares?: LiveFlightFareItem[];
+      };
+      if (!res.ok || !json.ok) {
+        setLiveFares(null);
+        setFaresError(json.message ?? 'Live INR fares are temporarily unavailable.');
+      } else {
+        setLiveFares({
+          origin: json.origin ?? fromCity,
+          destination: json.destination ?? toCity,
+          fares: Array.isArray(json.fares) ? json.fares : [],
+        });
+      }
+    } catch {
+      setLiveFares(null);
+      setFaresError('Could not load live INR fares right now.');
+    } finally {
+      setFaresLoading(false);
+    }
   }
 
   return (
@@ -274,6 +331,56 @@ export function FlightsClient() {
           }}
         />
 
+        <div className="etn-rail-book-ctas">
+          <button
+            type="button"
+            className="etn-btn-primary"
+            onClick={() => void loadLiveFares()}
+            disabled={faresLoading}
+          >
+            {faresLoading ? 'Fetching Live INR Fares…' : 'Check Live INR Fares (Travelpayouts)'}
+          </button>
+        </div>
+
+        {faresError && (
+          <p className="etn-rail-quick-err" role="alert">
+            {faresError}
+          </p>
+        )}
+
+        {liveFares && (
+          <div className="etn-between-results">
+            <div className="etn-station-board-head">
+              <strong>
+                {liveFares.origin} → {liveFares.destination} · Cheapest INR Fares
+              </strong>
+              <span>{liveFares.fares.length} fares found</span>
+            </div>
+            {liveFares.fares.length === 0 ? (
+              <p className="etn-rail-tools-empty">
+                No cached fares returned for this corridor &amp; month. Compare live prices via partners below.
+              </p>
+            ) : (
+              <div className="etn-seat-days-grid">
+                {liveFares.fares.slice(0, 8).map((f, idx) => (
+                  <div key={`${f.flightNumber}-${f.departureAt}-${idx}`} className="etn-seat-day-chip">
+                    <span className="etn-seat-day-date">
+                      {f.flightNumber} · {f.departureAt.slice(0, 10) || 'Flexible'}
+                    </span>
+                    <strong className="etn-seat-day-status">
+                      ₹{f.priceInr.toLocaleString('en-IN')}
+                    </strong>
+                    <span className="etn-seat-day-prob">
+                      {f.transfers === 0 ? 'Nonstop' : `${f.transfers} stop`}
+                      {f.durationMinutes ? ` · ${Math.floor(f.durationMinutes / 60)}h ${f.durationMinutes % 60}m` : ''}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="etn-partner-grid etn-partner-grid--spaced">
           {partnerOptions.map((partner) => (
             <div key={partner.id} className="etn-partner-card">
@@ -299,6 +406,8 @@ export function FlightsClient() {
           ))}
         </div>
       </section>
+
+      <FlightLiveToolsHub />
 
       <details className="etn-collapse-card">
         <summary className="etn-collapse-summary">
