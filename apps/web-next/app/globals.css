@@ -6703,3 +6703,10 @@ button {
   cursor: pointer;
   text-decoration: underline;
 }
+
+.etn-metro-route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { COMMUTE_KEY, type PinnedCommute } from './auth-store';
+import { useAppLang } from './LanguageToggle';
 
 const DEFAULT_COMMUTES: readonly PinnedCommute[] = [
   {
@@ -36,6 +37,7 @@ const DEFAULT_COMMUTES: readonly PinnedCommute[] = [
 ];
 
 export function HomeCommuteWidget() {
+  const [lang] = useAppLang();
   const [pinned, setPinned] = useState<PinnedCommute | null>(null);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -82,10 +84,12 @@ export function HomeCommuteWidget() {
         <div className="etn-commute-strip-info">
           <div className="etn-commute-strip-badges">
             <span className="etn-commute-pill">
-              {pinned ? 'Pinned Commute' : 'Daily Commute'}
+              {lang === 'hi'
+                ? pinned ? 'पिन किया गया रूट' : 'डेली कम्यूट'
+                : pinned ? 'Pinned Commute' : 'Daily Commute'}
             </span>
             <span className="etn-commute-net">{active.networkLabel}</span>
-            {savedNotice && <span className="etn-commute-saved">Saved ✓</span>}
+            {savedNotice && <span className="etn-commute-saved">{lang === 'hi' ? 'सेव हुआ ✓' : 'Saved ✓'}</span>}
           </div>
           <strong className="etn-commute-strip-title">
             {active.from} → {active.to}
@@ -99,7 +103,7 @@ export function HomeCommuteWidget() {
               className="etn-commute-pin-btn"
               onClick={() => handlePinPreset(active)}
             >
-              Pin Route
+              {lang === 'hi' ? 'रूट पिन करें' : 'Pin Route'}
             </button>
           ) : (
             <button
@@ -107,11 +111,11 @@ export function HomeCommuteWidget() {
               className="etn-commute-pin-btn"
               onClick={handleClearPinned}
             >
-              Switch
+              {lang === 'hi' ? 'बदलें' : 'Switch'}
             </button>
           )}
           <Link href={active.href} className="etn-commute-go-btn">
-            Open Live Route →
+            {lang === 'hi' ? 'लाइव रूट खोलें →' : 'Open Live Route →'}
           </Link>
         </div>
       </div>

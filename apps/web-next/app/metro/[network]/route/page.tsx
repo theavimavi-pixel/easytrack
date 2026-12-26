@@ -9,6 +9,7 @@ import {
 } from '../../../../../../packages/metro/data/catalogue.ts';
 import type { Network } from '../../../../../../packages/metro/src/model.ts';
 import { handleMetro } from '../../../../../api/src/metro-api.ts';
+import { MetroRouteActions } from '../../MetroRouteActions';
 
 export const dynamic = 'force-dynamic';
 
@@ -209,6 +210,14 @@ export default async function MetroRoutePage({ params, searchParams }: RoutePage
             ⇄ Reverse Journey
           </Link>
         </div>
+
+        <MetroRouteActions
+          fromName={body.from.name}
+          toName={body.to.name}
+          networkName={net.name}
+          href={`/metro/${net.id}/route?from=${encodeURIComponent(body.from.id)}&to=${encodeURIComponent(body.to.id)}&mode=${safeMode}`}
+          summaryText={`${primary.stops} stops · ${primary.interchanges === 0 ? 'Direct' : `${primary.interchanges} interchange(s)`}${fareAmt !== null ? ` · ₹${fareAmt}` : ''}`}
+        />
       </section>
 
       <section className="etn-panel-card" aria-label="Stops on Route">
