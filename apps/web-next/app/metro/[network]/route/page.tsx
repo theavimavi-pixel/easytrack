@@ -22,8 +22,10 @@ export async function generateMetadata({ params, searchParams }: RoutePageProps)
   const { network } = await params;
   const { from, to } = await searchParams;
   const net = getOfficialMetroNetwork(network) ?? DEFAULT_METRO_NETWORK;
-  const fromSt = from ? net.stations.find((s) => s.id.toLowerCase() === from.toLowerCase()) : null;
-  const toSt = to ? net.stations.find((s) => s.id.toLowerCase() === to.toLowerCase()) : null;
+  const fromResolved = from ? resolveStationId(net, from) : '';
+  const toResolved = to ? resolveStationId(net, to) : '';
+  const fromSt = fromResolved ? net.stations.find((s) => s.id.toLowerCase() === fromResolved.toLowerCase()) : null;
+  const toSt = toResolved ? net.stations.find((s) => s.id.toLowerCase() === toResolved.toLowerCase()) : null;
   if (fromSt && toSt) {
     return {
       title: `${fromSt.name} to ${toSt.name} Metro Route — ${net.name}`,

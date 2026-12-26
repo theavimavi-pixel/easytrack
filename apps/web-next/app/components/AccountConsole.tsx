@@ -162,9 +162,38 @@ export function AccountConsole() {
 
   function handleSaveCommute(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const nextHref =
-      commute.mode === 'Metro' ? '/metro' : commute.mode === 'Train' ? '/rail' : '/buses';
-    const next: PinnedCommute = { ...commute, href: nextHref };
+    const cleanFrom = commute.from.trim();
+    const cleanTo = commute.to.trim();
+    let nextHref = '/metro';
+    if (commute.mode === 'Metro') {
+      if (cleanFrom && cleanTo) {
+        const combined = `${cleanFrom} ${cleanTo} ${commute.networkLabel}`.toLowerCase();
+        const netId = /(kochi|aluva|edapally|vyttila|pettah|kaloor|ernakulam)/.test(combined)
+          ? 'kochi'
+          : /(ncrtc|rrts|sahibabad|modinagar|ghaziabad|duhai)/.test(combined)
+            ? 'ncrtc'
+            : 'delhi';
+        nextHref = `/metro/${netId}/route?from=${encodeURIComponent(cleanFrom)}&to=${encodeURIComponent(cleanTo)}`;
+      } else {
+        nextHref = '/metro';
+      }
+    } else if (commute.mode === 'Train') {
+      if (/^\d{5}$/.test(cleanFrom)) {
+        nextHref = `/rail?train=${cleanFrom}`;
+      } else if (/^\d{5}$/.test(cleanTo)) {
+        nextHref = `/rail?train=${cleanTo}`;
+      } else if (cleanFrom && cleanTo) {
+        nextHref = `/rail?from=${encodeURIComponent(cleanFrom)}&to=${encodeURIComponent(cleanTo)}`;
+      } else {
+        nextHref = '/rail';
+      }
+    } else {
+      nextHref =
+        cleanFrom && cleanTo
+          ? `/buses?from=${encodeURIComponent(cleanFrom)}&to=${encodeURIComponent(cleanTo)}`
+          : '/buses';
+    }
+    const next: PinnedCommute = { ...commute, from: cleanFrom, to: cleanTo, href: nextHref };
     setCommute(next);
     setEditingCommute(false);
     try {

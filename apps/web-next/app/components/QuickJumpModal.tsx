@@ -124,6 +124,8 @@ export function QuickJumpModal() {
                   navigateTo(`/rail?train=${trimmed}`);
                 } else if (results[0]) {
                   navigateTo(results[0].href);
+                } else if (trimmed) {
+                  navigateTo(`/trip-planner?to=${encodeURIComponent(trimmed)}`);
                 }
               }
             }}

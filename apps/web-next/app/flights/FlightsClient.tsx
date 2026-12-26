@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
@@ -90,6 +90,8 @@ const FLIGHT_CHECKLIST_ITEMS = [
   { id: 'arrive', label: 'Reach Airport 2h before Domestic / 3h before International' },
 ] as const;
 
+const FLIGHT_CHECKLIST_KEY = 'etn_flight_checklist_v1';
+
 export function FlightsClient() {
   const searchParams = useSearchParams();
   const [fromCity, setFromCity] = useState(searchParams.get('from') ?? 'Delhi');
@@ -101,10 +103,39 @@ export function FlightsClient() {
   const [region, setRegion] = useState<FlightRegion>('All');
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
 
+  useEffect(() => {
+    const f = searchParams.get('from');
+    const t = searchParams.get('to');
+    const d = searchParams.get('date');
+    const g = searchParams.get('guests');
+    if (f) setFromCity(f);
+    if (t) setToCity(t);
+    if (d) setDepartDate(d);
+    if (g && Number(g) > 0) setGuests(Number(g));
+  }, [searchParams]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(FLIGHT_CHECKLIST_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as string[];
+        if (Array.isArray(parsed)) setCheckedIds(parsed);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   function toggleChecklist(id: string) {
-    setCheckedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
+    setCheckedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      try {
+        window.localStorage.setItem(FLIGHT_CHECKLIST_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
   }
 
   const webCheckInInfo = useMemo(() => {
@@ -194,13 +225,18 @@ export function FlightsClient() {
             <input
               type="date"
               value={departDate}
-              onChange={(e) => setDepartDate(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setDepartDate(next);
+                if (returnDate && next && returnDate < next) setReturnDate('');
+              }}
             />
           </label>
           <label className="etn-planner-field">
             <span>Return (Optional)</span>
             <input
               type="date"
+              min={departDate || undefined}
               value={returnDate}
               onChange={(e) => setReturnDate(e.target.value)}
             />

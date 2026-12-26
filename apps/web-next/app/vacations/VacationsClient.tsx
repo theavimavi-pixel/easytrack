@@ -113,6 +113,17 @@ export function VacationsClient() {
   const [packedIds, setPackedIds] = useState<string[]>([]);
 
   useEffect(() => {
+    const f = searchParams.get('from');
+    const t = searchParams.get('to');
+    const d = searchParams.get('date');
+    const g = searchParams.get('guests');
+    if (f) setFromCity(f);
+    if (t) setDestination(t);
+    if (d) setTravelDate(d);
+    if (g && Number(g) > 0) setGuests(Number(g));
+  }, [searchParams]);
+
+  useEffect(() => {
     try {
       const raw = window.localStorage.getItem(PACKING_STORAGE_KEY);
       if (raw) {
@@ -155,9 +166,10 @@ export function VacationsClient() {
       getPartnerBookingOptions('vacations', {
         from: fromCity,
         to: destination,
+        departDate: travelDate,
         guests,
       }),
-    [fromCity, destination, guests],
+    [fromCity, destination, travelDate, guests],
   );
 
   return (

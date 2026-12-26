@@ -29,6 +29,21 @@ export function RailSmartFilters({
 }) {
   const [filter, setFilter] = useState<FilterKey>('all');
 
+  const counts: Record<FilterKey, number> = {
+    all: trains.length,
+    rajdhani: trains.filter((t) => `${t.name} ${t.category ?? ''}`.toLowerCase().includes('rajdhani')).length,
+    shatabdi: trains.filter((t) => {
+      const txt = `${t.name} ${t.category ?? ''}`.toLowerCase();
+      return txt.includes('shatabdi') || txt.includes('vande');
+    }).length,
+    express: trains.filter((t) => {
+      const txt = `${t.name} ${t.category ?? ''}`.toLowerCase();
+      return !txt.includes('rajdhani') && !txt.includes('shatabdi') && !txt.includes('vande');
+    }).length,
+  };
+
+  const visibleFilters = FILTERS.filter((f) => f.id === 'all' || counts[f.id] > 0);
+
   const filtered = trains.filter((t) => {
     const text = `${t.name} ${t.category ?? ''}`.toLowerCase();
     if (filter === 'all') return true;
@@ -37,12 +52,10 @@ export function RailSmartFilters({
     return !text.includes('rajdhani') && !text.includes('shatabdi') && !text.includes('vande');
   });
 
-  const displayList = filtered.length > 0 ? filtered : trains;
-
   return (
     <div className="etn-rail-smart-bar">
       <div className="etn-rail-filter-tabs" role="tablist" aria-label="Filter trains by type">
-        {FILTERS.map((f) => (
+        {visibleFilters.map((f) => (
           <button
             key={f.id}
             type="button"
@@ -51,13 +64,13 @@ export function RailSmartFilters({
             className={`etn-rail-ftab ${filter === f.id ? 'etn-rail-ftab--active' : ''}`}
             onClick={() => setFilter(f.id)}
           >
-            {f.label}
+            {f.label} ({counts[f.id]})
           </button>
         ))}
       </div>
 
       <div className="etn-filter-row" aria-label="Quick Train Selector">
-        {displayList.map((t) => (
+        {filtered.map((t) => (
           <Link
             key={t.trainNumber}
             href={`/rail?train=${t.trainNumber}`}

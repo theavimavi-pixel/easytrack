@@ -22,6 +22,7 @@ interface SavedTripPlan {
 }
 
 const STORAGE_KEY = 'etn_saved_trips_v1';
+const TRIP_CHECKLIST_KEY = 'etn_trip_checklist_v1';
 
 const VERTICAL_META: Record<BookingVertical, { label: string; subtitle: string }> = {
   flights: { label: 'Flights', subtitle: 'Compare domestic & international airlines' },
@@ -100,16 +101,46 @@ export function TripPlannerClient() {
   const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
+    const tabParam = searchParams.get('tab') as BookingVertical | null;
+    const f = searchParams.get('from');
+    const t = searchParams.get('to');
+    const d = searchParams.get('date');
+    const g = searchParams.get('guests');
+    if (tabParam && ALL_BOOKING_VERTICALS.includes(tabParam)) setActiveTab(tabParam);
+    if (f) setFromCity(f);
+    if (t) setToCity(t);
+    if (d) setDepartDate(d);
+    if (g && Number(g) > 0) setGuests(Number(g));
+  }, [searchParams]);
+
+  useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as SavedTripPlan[];
         if (Array.isArray(parsed)) setSavedTrips(parsed);
       }
+      const rawChecks = window.localStorage.getItem(TRIP_CHECKLIST_KEY);
+      if (rawChecks) {
+        const parsedChecks = JSON.parse(rawChecks) as Record<string, boolean>;
+        if (parsedChecks && typeof parsedChecks === 'object') setCheckedTasks(parsedChecks);
+      }
     } catch {
       // Ignore storage errors in private browsing modes.
     }
   }, []);
+
+  function toggleTaskCheck(taskKey: string) {
+    setCheckedTasks((prev) => {
+      const next = { ...prev, [taskKey]: !prev[taskKey] };
+      try {
+        window.localStorage.setItem(TRIP_CHECKLIST_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }
 
   const partnerOptions = useMemo(
     () =>
@@ -221,13 +252,18 @@ export function TripPlannerClient() {
             <input
               type="date"
               value={departDate}
-              onChange={(e) => setDepartDate(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setDepartDate(next);
+                if (returnDate && next && returnDate < next) setReturnDate('');
+              }}
             />
           </label>
           <label className="etn-planner-field">
             <span>Return / Check-out</span>
             <input
               type="date"
+              min={departDate || undefined}
               value={returnDate}
               onChange={(e) => setReturnDate(e.target.value)}
             />
@@ -400,9 +436,7 @@ export function TripPlannerClient() {
                             <input
                               type="checkbox"
                               checked={done}
-                              onChange={() =>
-                                setCheckedTasks((prev) => ({ ...prev, [taskKey]: !prev[taskKey] }))
-                              }
+                              onChange={() => toggleTaskCheck(taskKey)}
                             />
                             <span>{task}</span>
                           </label>

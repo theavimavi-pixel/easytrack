@@ -263,7 +263,8 @@ export function SmartSearchBar() {
   const compareTo = hasCustomRoute ? toVal.trim() : selectedCorridor.to;
   const compareQuery = `from=${encodeURIComponent(compareFrom)}&to=${encodeURIComponent(compareTo)}${dateVal ? `&date=${encodeURIComponent(dateVal)}` : ''}`;
   const modeSuggestions = SUGGESTIONS_BY_MODE[mode] ?? SUGGESTIONS_BY_MODE['trip-planner'];
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const nowDate = new Date();
+  const todayIso = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
 
   function filterSuggestions(query: string): SuggestionOption[] {
     const q = query.trim().toLowerCase();
@@ -331,6 +332,12 @@ export function SmartSearchBar() {
         setSearchHint('Enter a 5-digit train number, flight code, or metro station — or tap a popular route below.');
         return;
       }
+      if (/^\d{5}$/.test(cleanTrack)) {
+        const href = `/rail?train=${cleanTrack}`;
+        saveRecentSearch(`Train ${cleanTrack}`, href);
+        router.push(href);
+        return;
+      }
       if (mode === 'trains') {
         const href = cleanTrack ? `/rail?q=${encodeURIComponent(cleanTrack)}` : '/rail';
         if (cleanTrack) saveRecentSearch(`Track ${cleanTrack}`, href);
@@ -338,7 +345,15 @@ export function SmartSearchBar() {
         return;
       }
       if (mode === 'metro') {
-        router.push('/metro');
+        const low = cleanTrack.toLowerCase();
+        const netId = /(kochi|aluva|edapally|vyttila|pettah|kaloor|ernakulam)/.test(low)
+          ? 'kochi'
+          : /(ncrtc|rrts|sahibabad|modinagar|ghaziabad|duhai)/.test(low)
+            ? 'ncrtc'
+            : 'delhi';
+        const href = cleanTrack ? `/metro?network=${netId}` : '/metro';
+        if (cleanTrack) saveRecentSearch(`Metro: ${cleanTrack}`, href);
+        router.push(href);
         return;
       }
       if (cleanTrack) saveRecentSearch(`Live ${cleanTrack}`, '/live');
@@ -362,6 +377,18 @@ export function SmartSearchBar() {
     }
 
     if (mode === 'trains') {
+      if (/^\d{5}$/.test(cleanFrom) && !cleanTo) {
+        const href = `/rail?train=${cleanFrom}`;
+        saveRecentSearch(`Train ${cleanFrom}`, href);
+        router.push(href);
+        return;
+      }
+      if (/^\d{5}$/.test(cleanTo) && !cleanFrom) {
+        const href = `/rail?train=${cleanTo}`;
+        saveRecentSearch(`Train ${cleanTo}`, href);
+        router.push(href);
+        return;
+      }
       if (cleanFrom && cleanTo) {
         const href = `/rail?from=${encodeURIComponent(cleanFrom)}&to=${encodeURIComponent(cleanTo)}`;
         saveRecentSearch(`${cleanFrom} → ${cleanTo} (Train)`, href);

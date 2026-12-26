@@ -4,10 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { BOOKINGS_KEY, type BookingReference } from './auth-store';
 
-function toIsoDate(offsetDays: number): string {
+function toLocalIsoDate(offsetDays: number): string {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 function getNextSaturdayOffset(): number {
@@ -29,31 +32,45 @@ export function QuickDatePills({
     partner: string;
   };
 }) {
-  const [saved, setSaved] = useState(false);
+  const [savedLabel, setSavedLabel] = useState('');
 
   const presets = [
-    { label: 'Today', iso: toIsoDate(0) },
-    { label: 'Tomorrow', iso: toIsoDate(1) },
-    { label: 'This Weekend', iso: toIsoDate(getNextSaturdayOffset()) },
+    { label: 'Today', iso: toLocalIsoDate(0) },
+    { label: 'Tomorrow', iso: toLocalIsoDate(1) },
+    { label: 'This Weekend', iso: toLocalIsoDate(getNextSaturdayOffset()) },
   ];
 
   function handleSaveToVault() {
     if (!vaultEntry) return;
     try {
       const raw = window.localStorage.getItem(BOOKINGS_KEY);
-      const existing: BookingReference[] = raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      const existing: BookingReference[] = Array.isArray(parsed) ? parsed : [];
+      const travelDate = currentDate || toLocalIsoDate(1);
+      const normTitle = vaultEntry.title.trim().toLowerCase();
+      const alreadyExists = existing.some(
+        (b) =>
+          b.type === vaultEntry.type &&
+          b.title.trim().toLowerCase() === normTitle &&
+          b.travelDate === travelDate,
+      );
+      if (alreadyExists) {
+        setSavedLabel('Already in My Trips ✓');
+        setTimeout(() => setSavedLabel(''), 2600);
+        return;
+      }
       const item: BookingReference = {
         id: `etn_${Date.now().toString(36)}`,
         type: vaultEntry.type,
-        title: vaultEntry.title,
+        title: vaultEntry.title.trim(),
         refCode: 'PLANNED',
-        travelDate: currentDate || toIsoDate(1),
+        travelDate,
         partner: vaultEntry.partner,
       };
-      const next = [item, ...(Array.isArray(existing) ? existing : [])].slice(0, 20);
+      const next = [item, ...existing].slice(0, 20);
       window.localStorage.setItem(BOOKINGS_KEY, JSON.stringify(next));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2600);
+      setSavedLabel('Saved to My Trips ✓');
+      setTimeout(() => setSavedLabel(''), 2600);
     } catch {
       // ignore storage errors
     }
@@ -78,9 +95,9 @@ export function QuickDatePills({
       {vaultEntry && (
         <div className="etn-qdate-vault">
           <button type="button" className="etn-qdate-save" onClick={handleSaveToVault}>
-            {saved ? 'Saved to My Trips ✓' : '+ Save to My Trips'}
+            {savedLabel || '+ Save to My Trips'}
           </button>
-          {saved && (
+          {savedLabel && (
             <Link href="/account" className="etn-qdate-link">
               View Vault →
             </Link>

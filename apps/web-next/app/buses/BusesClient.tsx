@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
@@ -86,6 +86,18 @@ export function BusesClient() {
   const [departDate, setDepartDate] = useState(searchParams.get('date') ?? '');
   const [guests, setGuests] = useState(Number(searchParams.get('guests') ?? '1') || 1);
   const [coachFilter, setCoachFilter] = useState<BusCoachType>('All');
+
+  useEffect(() => {
+    const f = searchParams.get('from');
+    const t = searchParams.get('to');
+    const d = searchParams.get('date');
+    const g = searchParams.get('guests');
+    if (f || t) setWorkspaceTab('intercity');
+    if (f) setFromCity(f);
+    if (t) setToCity(t);
+    if (d) setDepartDate(d);
+    if (g && Number(g) > 0) setGuests(Number(g));
+  }, [searchParams]);
 
   const [activeBusNetId, setActiveBusNetId] = useState<string>(OFFICIAL_BUS_NETWORKS[0]?.id ?? 'delhi-dtc');
   const [busFromStop, setBusFromStop] = useState('');

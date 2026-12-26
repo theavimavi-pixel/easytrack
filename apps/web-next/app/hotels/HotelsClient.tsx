@@ -106,6 +106,15 @@ export function HotelsClient() {
   const [checkedStayItems, setCheckedStayItems] = useState<string[]>([]);
 
   useEffect(() => {
+    const t = searchParams.get('to');
+    const d = searchParams.get('date');
+    const g = searchParams.get('guests');
+    if (t) setCity(t);
+    if (d) setCheckIn(d);
+    if (g && Number(g) > 0) setGuests(Number(g));
+  }, [searchParams]);
+
+  useEffect(() => {
     try {
       const raw = window.localStorage.getItem(SHORTLIST_KEY);
       if (raw) {
@@ -206,13 +215,18 @@ export function HotelsClient() {
             <input
               type="date"
               value={checkIn}
-              onChange={(e) => setCheckIn(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setCheckIn(next);
+                if (checkOut && next && checkOut < next) setCheckOut('');
+              }}
             />
           </label>
           <label className="etn-planner-field">
             <span>Check-out</span>
             <input
               type="date"
+              min={checkIn || undefined}
               value={checkOut}
               onChange={(e) => setCheckOut(e.target.value)}
             />
