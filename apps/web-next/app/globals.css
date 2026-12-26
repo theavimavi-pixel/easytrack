@@ -6872,12 +6872,20 @@ button {
 /* ==========================================================================
    Phase 7 — Rail PNR Status, Quick Ticket Booking & Tatkal Countdown Hub
    ========================================================================== */
+.etn-rail-smart-bar a.etn-filter-chip,
+.etn-filter-row a.etn-filter-chip {
+  text-decoration: none;
+}
+
 .etn-rail-hub {
   background: #FFFFFF;
   border: 1px solid #E2E2E7;
   border-radius: 18px;
   padding: 1rem 1.15rem 0.9rem;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .etn-rail-hub-head {
@@ -6938,7 +6946,7 @@ button {
   flex-direction: column;
   gap: 0.3rem;
   flex: 1 1 240px;
-  min-width: 210px;
+  min-width: 0;
 }
 
 .etn-pnr-input {
@@ -6952,6 +6960,7 @@ button {
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.08em;
+  box-sizing: border-box;
 }
 
 .etn-pnr-input:focus {
@@ -6994,9 +7003,23 @@ button {
 
 .etn-rail-book-grid {
   display: grid;
-  grid-template-columns: 1fr auto 1fr 1fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.6rem;
   align-items: end;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.etn-rail-book-grid > * {
+  min-width: 0;
+}
+
+.etn-rail-book-grid input,
+.etn-rail-book-grid select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .etn-rail-book-swap {
@@ -7009,6 +7032,36 @@ button {
   align-items: center;
   gap: 0.55rem;
   margin-top: 0.75rem;
+}
+
+.etn-rail-book-ctas > a,
+.etn-rail-book-ctas > button,
+.etn-pnr-actions > a,
+.etn-pnr-actions > button {
+  min-height: 40px;
+  padding: 0 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.etn-rail-book-ctas > .etn-btn-sm--link,
+.etn-pnr-actions > .etn-btn-sm--link {
+  background: #F5F5F5;
+  color: #1D1D1F;
+  border: 1px solid #D4D4DA;
+}
+
+.etn-rail-book-ctas > .etn-btn-sm--link:hover,
+.etn-pnr-actions > .etn-btn-sm--link:hover {
+  border-color: #800020;
+  color: #800020;
+  background: #F5E6EA;
 }
 
 .etn-tatkal-strip {
@@ -7046,9 +7099,28 @@ button {
   font-weight: 400;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1180px) {
   .etn-rail-book-grid {
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .etn-rail-book-grid > :nth-child(1) {
+    grid-column: span 5;
+  }
+
+  .etn-rail-book-swap {
+    grid-column: span 2;
+    justify-self: center;
+  }
+
+  .etn-rail-book-grid > :nth-child(3) {
+    grid-column: span 5;
+  }
+
+  .etn-rail-book-grid > :nth-child(4),
+  .etn-rail-book-grid > :nth-child(5),
+  .etn-rail-book-grid > :nth-child(6) {
+    grid-column: span 4;
   }
 }
 
@@ -7063,6 +7135,15 @@ button {
     grid-template-columns: 1fr 1fr;
   }
 
+  .etn-rail-tools-hub .etn-rail-hub-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .etn-rail-tools-hub .etn-rail-hub-tab {
+    padding: 0.45rem 0.4rem;
+    font-size: 0.78rem;
+  }
+
   .etn-pnr-actions {
     width: 100%;
   }
@@ -7073,7 +7154,7 @@ button {
   }
 
   .etn-rail-book-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .etn-rail-book-grid > :nth-child(1) {
@@ -7088,6 +7169,15 @@ button {
 
   .etn-rail-book-grid > :nth-child(3) {
     grid-column: 1 / -1;
+  }
+
+  .etn-rail-book-grid > :nth-child(4) {
+    grid-column: 1 / -1;
+  }
+
+  .etn-rail-book-grid > :nth-child(5),
+  .etn-rail-book-grid > :nth-child(6) {
+    grid-column: span 1;
   }
 
   .etn-rail-book-ctas > .etn-btn-primary {
