@@ -6438,3 +6438,97 @@ button {
     border: 1px solid #D4D4DA !important;
   }
 }
+
+/* =====================================================================
+   Phase 4 UI/UX Benchmark Upgrade — Quick Date Pills, Vault Sync &
+   Unified 2-Color Burgundy Hero Banners Across All Sub-Pages
+   ===================================================================== */
+
+.etn-hero--hotels,
+.etn-hero--flights,
+.etn-hero--buses,
+.etn-hero--vacations,
+.etn-mode-banner--rail,
+.etn-mode-banner--live,
+.etn-mode-banner--metro {
+  background: linear-gradient(135deg, #630019 0%, #800020 62%, #A31236 100%) !important;
+  color: #F7F7F7 !important;
+}
+
+.etn-qdate-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+}
+
+.etn-qdate-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.etn-qdate-lbl {
+  font-size: 0.74rem;
+  color: #5A5A60;
+  margin-right: 0.15rem;
+}
+
+.etn-qdate-pill {
+  appearance: none;
+  border: 1px solid #D4D4DA;
+  background: #F5F5F5;
+  color: #1D1D1F;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.etn-qdate-pill--active,
+.etn-qdate-pill:hover {
+  border-color: #800020;
+  background: #F5E6EA;
+  color: #800020;
+}
+
+.etn-qdate-vault {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.etn-qdate-save {
+  appearance: none;
+  border: 1px solid #800020;
+  background: #800020;
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.etn-qdate-save:hover {
+  background: #630019;
+}
+
+.etn-qdate-link {
+  font-size: 0.76rem;
+  color: #800020;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.etn-qdate-link:hover {
+  text-decoration: underline;
+}

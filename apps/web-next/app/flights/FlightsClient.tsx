@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
+import { QuickDatePills } from '../components/QuickDatePills';
 
 type FlightRegion = 'All' | 'Domestic India' | 'International';
 
@@ -226,6 +227,16 @@ export function FlightsClient() {
             </select>
           </label>
         </div>
+
+        <QuickDatePills
+          currentDate={departDate}
+          onSelectDate={(iso) => setDepartDate(iso)}
+          vaultEntry={{
+            type: 'Flight',
+            title: `${fromCity || 'Origin'} → ${toCity || 'Destination'} (${cabin})`,
+            partner: 'Verified Flight Partners',
+          }}
+        />
 
         <div className="etn-partner-grid etn-partner-grid--spaced">
           {partnerOptions.map((partner) => (

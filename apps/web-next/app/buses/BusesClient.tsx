@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
 import { OFFICIAL_BUS_NETWORKS, type CompactBusRouteTuple } from '../../../../packages/buses/data/official-buses.ts';
 import { NearestBusWidget } from './NearestBusWidget';
+import { QuickDatePills } from '../components/QuickDatePills';
 
 type BusCoachType = 'All' | 'Volvo / Multi-Axle' | 'AC Sleeper' | 'State RTC';
 type BusWorkspaceTab = 'city' | 'intercity';
@@ -623,6 +624,16 @@ export function BusesClient() {
                 </select>
               </label>
             </div>
+
+            <QuickDatePills
+              currentDate={departDate}
+              onSelectDate={(iso) => setDepartDate(iso)}
+              vaultEntry={{
+                type: 'Bus',
+                title: `${fromCity || 'Origin'} → ${toCity || 'Destination'} (${guests} Seat${guests > 1 ? 's' : ''})`,
+                partner: 'Verified Bus Partners',
+              }}
+            />
 
             <div className="etn-partner-grid etn-partner-grid--spaced">
               {partnerOptions.map((partner) => (

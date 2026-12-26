@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPartnerBookingOptions } from '../../../../packages/booking/src/partners';
+import { QuickDatePills } from '../components/QuickDatePills';
 
 type StayCategory = 'All' | 'City Hotels' | 'Beach Resorts' | 'Heritage' | 'Apartments';
 
@@ -227,6 +228,16 @@ export function HotelsClient() {
             </select>
           </label>
         </div>
+
+        <QuickDatePills
+          currentDate={checkIn}
+          onSelectDate={(iso) => setCheckIn(iso)}
+          vaultEntry={{
+            type: 'Hotel',
+            title: `${city || 'Destination'} Stay (${guests} Guest${guests > 1 ? 's' : ''})`,
+            partner: 'Verified Hotel Partners',
+          }}
+        />
 
         <div className="etn-partner-grid etn-partner-grid--spaced">
           {partnerOptions.map((partner) => (
