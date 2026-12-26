@@ -174,7 +174,7 @@ export default function HomePage() {
             <h3>Verified Partner Booking</h3>
             <p>
               Book Flights, Trains, Buses, Metro, Hotels, and Vacations directly through trusted
-              official portals — with direct in-app UPI checkout rolling out next.
+              official portals with zero hidden fees.
             </p>
             <Link href="/trip-planner" className="etn-benefit-link">
               Open booking hub →

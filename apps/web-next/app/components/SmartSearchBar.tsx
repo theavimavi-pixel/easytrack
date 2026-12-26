@@ -255,6 +255,8 @@ export function SmartSearchBar() {
   const [searchHint, setSearchHint] = useState('');
   const [quickPnr, setQuickPnr] = useState('');
   const [quickPnrError, setQuickPnrError] = useState('');
+  const [quickFlight, setQuickFlight] = useState('');
+  const [quickFlightError, setQuickFlightError] = useState('');
   const [tatkalBadge, setTatkalBadge] = useState<{ label: string; detail: string; isOpen: boolean }>({
     label: 'Tatkal',
     detail: 'AC 10:00 AM · Non-AC 11:00 AM IST',
@@ -363,6 +365,18 @@ export function SmartSearchBar() {
     const target = `/rail?pnr=${encodeURIComponent(digits)}`;
     saveRecentSearch(`PNR ${digits}`, target);
     router.push(target);
+  }
+
+  function handleQuickFlightSubmit(e: FormEvent) {
+    e.preventDefault();
+    const clean = quickFlight.trim().toUpperCase().replace(/[^A-Z0-9\s-]/g, '');
+    if (clean.length < 3) {
+      setQuickFlightError('Enter a flight code (e.g. 6E 2045, AI 101, UK 835).');
+      return;
+    }
+    setQuickFlightError('');
+    const url = `https://www.google.com/search?q=${encodeURIComponent(`flight status ${clean}`)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   function saveRecentSearch(label: string, href: string) {
@@ -872,6 +886,148 @@ export function SmartSearchBar() {
               >
                 Book on IRCTC ↗
               </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {mode === 'metro' && (
+        <div className="etn-rail-quick-strip" aria-label="Quick City Metro tools">
+          <div className="etn-rail-quick-meta">
+            <span className="etn-compare-badge">Official Metro</span>
+            <div className="etn-rail-quick-links">
+              <Link href="/metro?network=delhi" className="etn-compare-preset">
+                Delhi Metro
+              </Link>
+              <Link href="/metro?network=kochi" className="etn-compare-preset">
+                Kochi Metro
+              </Link>
+              <Link href="/metro?network=ncrtc" className="etn-compare-preset">
+                Namo Bharat RRTS
+              </Link>
+              <Link href="/metro" className="etn-compare-preset">
+                Nearest Station &amp; Map →
+              </Link>
+            </div>
+          </div>
+          <div className="etn-rail-quick-meta">
+            <span className="etn-rail-tatkal-pill">
+              <strong>Quick Routes:</strong> Fare, interchanges &amp; first/last train
+            </span>
+            <div className="etn-rail-quick-links">
+              <Link href="/metro/delhi/route?from=49&to=154" className="etn-compare-preset">
+                New Delhi → IGI Airport (T3)
+              </Link>
+              <Link href="/metro/delhi/route?from=50&to=8" className="etn-compare-preset">
+                Rajiv Chowk → Kashmere Gate
+              </Link>
+              <Link href="/metro/kochi/route?from=ALVA&to=MGRD" className="etn-compare-preset">
+                Aluva → MG Road
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {mode === 'buses' && (
+        <div className="etn-rail-quick-strip" aria-label="Quick Bus routes and tools">
+          <div className="etn-rail-quick-meta">
+            <span className="etn-compare-badge">Popular Bus Routes</span>
+            <div className="etn-rail-quick-links">
+              <Link href="/buses?from=Delhi&to=Jaipur" className="etn-compare-preset">
+                Delhi → Jaipur
+              </Link>
+              <Link href="/buses?from=Bengaluru&to=Hyderabad" className="etn-compare-preset">
+                Bengaluru → Hyderabad
+              </Link>
+              <Link href="/buses?from=Mumbai&to=Pune" className="etn-compare-preset">
+                Mumbai → Pune
+              </Link>
+              <Link href="/buses?from=Delhi&to=Manali" className="etn-compare-preset">
+                Delhi → Manali
+              </Link>
+            </div>
+          </div>
+          <div className="etn-rail-quick-meta">
+            <span className="etn-rail-tatkal-pill">
+              <strong>City &amp; Intercity:</strong> Official city bus routes + Volvo / AC Sleeper
+            </span>
+            <div className="etn-rail-quick-links">
+              <Link href="/buses" className="etn-compare-preset">
+                City Bus Directory →
+              </Link>
+              <a
+                href="https://www.redbus.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="etn-compare-preset"
+              >
+                Book on redBus ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {mode === 'flights' && (
+        <div className="etn-rail-quick-strip" aria-label="Quick Flight tools">
+          <form className="etn-rail-quick-pnr" onSubmit={handleQuickFlightSubmit}>
+            <span className="etn-compare-badge">Flight Status</span>
+            <div className="etn-rail-quick-input-wrap">
+              <input
+                type="text"
+                maxLength={12}
+                autoComplete="off"
+                value={quickFlight}
+                onChange={(e) => {
+                  setQuickFlight(e.target.value.toUpperCase());
+                  if (quickFlightError) setQuickFlightError('');
+                }}
+                placeholder="Flight code (e.g. 6E 2045, AI 101)"
+                aria-label="Flight number for live status"
+              />
+              {quickFlight && (
+                <button
+                  type="button"
+                  className="etn-input-clear"
+                  onClick={() => { setQuickFlight(''); setQuickFlightError(''); }}
+                  aria-label="Clear flight code"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            <button type="submit" className="etn-rail-quick-btn">
+              Check Status ↗
+            </button>
+          </form>
+
+          {quickFlightError && (
+            <p className="etn-rail-quick-err" role="alert">
+              {quickFlightError}
+            </p>
+          )}
+
+          <div className="etn-rail-quick-meta">
+            <span className="etn-rail-tatkal-pill">
+              <strong>Top Routes:</strong> Nonstop domestic &amp; international
+            </span>
+            <div className="etn-rail-quick-links">
+              <Link href="/flights?from=Delhi&to=Mumbai" className="etn-compare-preset">
+                DEL → BOM
+              </Link>
+              <Link href="/flights?from=Delhi&to=Goa" className="etn-compare-preset">
+                DEL → GOX
+              </Link>
+              <Link href="/flights?from=Bengaluru&to=Kochi" className="etn-compare-preset">
+                BLR → COK
+              </Link>
+              <Link href="/flights" className="etn-compare-preset">
+                Checklist &amp; Deals →
+              </Link>
+              <Link href="/metro/delhi/route?from=49&to=154" className="etn-compare-preset">
+                Airport Metro →
+              </Link>
             </div>
           </div>
         </div>
