@@ -1,98 +1,132 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  asNum,
+  asRecord,
+  asStr,
+  extractArray,
+  fetchCoachComposition,
+  fetchPnrStatus,
+  fetchRailRadarJson,
+  fetchSeatsAndFare,
+  fetchTrainsBetween,
+} from '../../../../lib/rail-provider';
 
 export const dynamic = 'force-dynamic';
-
-function asRecord(val: unknown): Record<string, unknown> | null {
-  return val && typeof val === 'object' && !Array.isArray(val)
-    ? (val as Record<string, unknown>)
-    : null;
-}
-
-function asStr(val: unknown): string | null {
-  if (typeof val === 'string' && val.trim()) return val.trim();
-  if (typeof val === 'number' && Number.isFinite(val)) return String(val);
-  return null;
-}
-
-function asNum(val: unknown): number | null {
-  if (typeof val === 'number' && Number.isFinite(val)) return val;
-  if (typeof val === 'string' && val.trim() && Number.isFinite(Number(val))) return Number(val);
-  return null;
-}
-
-function extractArray(payload: unknown, keys: string[]): Record<string, unknown>[] {
-  if (Array.isArray(payload)) {
-    return payload.map(asRecord).filter((x): x is Record<string, unknown> => Boolean(x));
-  }
-  const rec = asRecord(payload);
-  if (!rec) return [];
-  for (const k of keys) {
-    const candidate = rec[k];
-    if (Array.isArray(candidate)) {
-      return candidate.map(asRecord).filter((x): x is Record<string, unknown> => Boolean(x));
-    }
-  }
-  return [];
-}
-
-async function fetchRailRadarJson(path: string, revalidateSec: number) {
-  const apiKey = (process.env.RAILRADAR_API_KEY ?? '').trim();
-  if (!apiKey) {
-    return { ok: false as const, status: 503, message: 'Live rail updates are temporarily unavailable.' };
-  }
-
-  const baseUrl = (process.env.RAILRADAR_BASE_URL ?? 'https://api.railradar.in').replace(/\/+$/, '');
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4500);
-
-  try {
-    const res = await fetch(`${baseUrl}${path}`, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-        'X-API-Key': apiKey,
-      },
-      signal: controller.signal,
-      next: { revalidate: revalidateSec },
-    });
-
-    if (res.status === 429) {
-      return {
-        ok: false as const,
-        status: 429,
-        message: 'Live rail feed is busy right now. Please try again in a minute.',
-      };
-    }
-    if (res.status === 404 || res.status === 204) {
-      return { ok: true as const, data: null };
-    }
-    if (!res.ok) {
-      return {
-        ok: false as const,
-        status: res.status,
-        message: 'Could not reach live rail service right now. Please try again shortly.',
-      };
-    }
-
-    const raw = (await res.json()) as { data?: unknown };
-    const data = raw && typeof raw === 'object' && 'data' in raw && raw.data !== undefined ? raw.data : raw;
-    return { ok: true as const, data };
-  } catch {
-    return {
-      ok: false as const,
-      status: 504,
-      message: 'Live rail request timed out. Please try again.',
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const type = (searchParams.get('type') ?? '').trim().toLowerCase();
 
+  /* ── 1. Live PNR Status + WL Confirmation Prediction ─────────────────── */
+  if (type === 'pnr') {
+    const pnr = (searchParams.get('pnr') ?? '').replace(/\D/g, '').slice(0, 10);
+    if (!/^\d{10}$/.test(pnr)) {
+      return NextResponse.json(
+        { ok: false, message: 'Enter a valid 10-digit Indian Railways PNR number.' },
+        { status: 400 },
+      );
+    }
+
+    const res = await fetchPnrStatus(pnr);
+    if (!res.ok) {
+      return NextResponse.json({ ok: false, message: res.message }, { status: res.status });
+    }
+    return NextResponse.json(
+      { ok: true, ...res.result },
+      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } },
+    );
+  }
+
+  /* ── 2. 14-Day Seat Availability + Itemized Ticket Fare ─────────────── */
+  if (type === 'seats') {
+    const trainNumber = (searchParams.get('train') ?? '').replace(/\D/g, '').slice(0, 5);
+    const fromCode = (searchParams.get('from') ?? '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    const toCode = (searchParams.get('to') ?? '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    const journeyDate = (searchParams.get('date') ?? '').trim();
+    const classCode = (searchParams.get('class') ?? '3A').trim().toUpperCase();
+    const quotaCode = (searchParams.get('quota') ?? 'GN').trim().toUpperCase();
+
+    if (!/^\d{5}$/.test(trainNumber)) {
+      return NextResponse.json(
+        { ok: false, message: 'Enter a valid 5-digit train number.' },
+        { status: 400 },
+      );
+    }
+    if (fromCode.length < 2 || toCode.length < 2 || fromCode === toCode) {
+      return NextResponse.json(
+        { ok: false, message: 'Enter valid From and To station codes (e.g. NDLS and MMCT).' },
+        { status: 400 },
+      );
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(journeyDate)) {
+      return NextResponse.json(
+        { ok: false, message: 'Select a valid journey date (YYYY-MM-DD).' },
+        { status: 400 },
+      );
+    }
+
+    const validClass = classCode === 'ALL' ? '3A' : classCode;
+    const res = await fetchSeatsAndFare({
+      trainNumber,
+      fromCode,
+      toCode,
+      journeyDate,
+      classCode: validClass,
+      quotaCode,
+    });
+    if (!res.ok) {
+      return NextResponse.json({ ok: false, message: res.message }, { status: res.status });
+    }
+    return NextResponse.json(
+      { ok: true, ...res.result },
+      { headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300' } },
+    );
+  }
+
+  /* ── 3. Trains Between Stations (with Live Status) ──────────────────── */
+  if (type === 'between') {
+    const fromCode = (searchParams.get('from') ?? '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    const toCode = (searchParams.get('to') ?? '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    const journeyDate = (searchParams.get('date') ?? '').trim();
+
+    if (fromCode.length < 2 || toCode.length < 2 || fromCode === toCode) {
+      return NextResponse.json(
+        { ok: false, message: 'Enter valid different From and To station codes (e.g. NDLS to MMCT).' },
+        { status: 400 },
+      );
+    }
+
+    const res = await fetchTrainsBetween({ fromCode, toCode, journeyDate: journeyDate || undefined });
+    if (!res.ok) {
+      return NextResponse.json({ ok: false, message: res.message }, { status: res.status });
+    }
+    return NextResponse.json(
+      { ok: true, fromCode: res.fromCode, toCode: res.toCode, trains: res.trains },
+      { headers: { 'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=360' } },
+    );
+  }
+
+  /* ── 4. Live Coach Position & Rake Composition ──────────────────────── */
+  if (type === 'coaches') {
+    const trainNumber = (searchParams.get('train') ?? '').replace(/\D/g, '').slice(0, 5);
+    if (!/^\d{5}$/.test(trainNumber)) {
+      return NextResponse.json(
+        { ok: false, message: 'Enter a valid 5-digit train number for coach layout.' },
+        { status: 400 },
+      );
+    }
+
+    const res = await fetchCoachComposition(trainNumber);
+    if (!res.ok) {
+      return NextResponse.json({ ok: false, message: res.message }, { status: res.status });
+    }
+    return NextResponse.json(
+      { ok: true, ...res.result },
+      { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600' } },
+    );
+  }
+
+  /* ── 5. Live Station Arrivals & Departures Board ────────────────────── */
   if (type === 'station') {
     const code = (searchParams.get('code') ?? '').trim().toUpperCase();
     if (!/^[A-Z]{2,6}$/.test(code)) {
@@ -143,6 +177,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  /* ── 6. Cancelled, Diverted & Rescheduled Trains ────────────────────── */
   if (type === 'exceptions') {
     const result = await fetchRailRadarJson('/v1/trains/exceptions', 300);
     if (!result.ok) {
@@ -193,6 +228,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  /* ── 7. Train Punctuality & Historical Delay Report ─────────────────── */
   if (type === 'delay') {
     const train = (searchParams.get('train') ?? '').trim();
     if (!/^\d{5}$/.test(train)) {
@@ -255,7 +291,10 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json(
-    { ok: false, message: 'Specify a valid rail tool type (station, exceptions, or delay).' },
+    {
+      ok: false,
+      message: 'Specify a valid rail tool type (pnr, seats, between, coaches, station, exceptions, or delay).',
+    },
     { status: 400 },
   );
 }

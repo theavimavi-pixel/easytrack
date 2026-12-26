@@ -3,7 +3,23 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 
-type ToolTab = 'station' | 'exceptions' | 'delay';
+type ToolTab = 'station' | 'exceptions' | 'delay' | 'coaches';
+
+interface CoachPositionItem {
+  position: number;
+  code: string;
+  coachClass: string;
+  label: string;
+}
+
+interface CoachCompositionData {
+  trainNumber: string;
+  trainName: string;
+  totalCoaches: number;
+  coaches: CoachPositionItem[];
+  classSummary: string[];
+  reversalStations: string[];
+}
 
 interface StationBoardTrain {
   number: string;
@@ -79,6 +95,12 @@ export function RailLiveToolsHub({ initialTrainNumber = '' }: { initialTrainNumb
   const [delayLoading, setDelayLoading] = useState(false);
   const [delayError, setDelayError] = useState('');
   const [delayResult, setDelayResult] = useState<DelayReportData | null>(null);
+
+  // Live Coach Position & Rake Layout state
+  const [coachInput, setCoachInput] = useState(initialTrainNumber || '12951');
+  const [coachLoading, setCoachLoading] = useState(false);
+  const [coachError, setCoachError] = useState('');
+  const [coachResult, setCoachResult] = useState<CoachCompositionData | null>(null);
 
   async function loadStationBoard(rawCode: string) {
     const code = rawCode.trim().toUpperCase().replace(/[^A-Z]/g, '');
@@ -174,6 +196,41 @@ export function RailLiveToolsHub({ initialTrainNumber = '' }: { initialTrainNumb
     }
   }
 
+  async function loadCoachLayout(rawTrain: string) {
+    const digits = rawTrain.replace(/\D/g, '').slice(0, 5);
+    if (digits.length !== 5) {
+      setCoachError('Enter a valid 5-digit Indian Railways train number.');
+      return;
+    }
+    setCoachInput(digits);
+    setCoachLoading(true);
+    setCoachError('');
+    try {
+      const res = await fetch(`/api/rail/tools?type=coaches&train=${encodeURIComponent(digits)}`);
+      const json = (await res.json()) as Partial<CoachCompositionData> & {
+        ok?: boolean;
+        message?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setCoachError(json.message ?? 'Coach layout is temporarily unavailable for this train.');
+        setCoachResult(null);
+      } else {
+        setCoachResult({
+          trainNumber: json.trainNumber ?? digits,
+          trainName: json.trainName ?? `Train ${digits}`,
+          totalCoaches: json.totalCoaches ?? (Array.isArray(json.coaches) ? json.coaches.length : 0),
+          coaches: Array.isArray(json.coaches) ? json.coaches : [],
+          classSummary: Array.isArray(json.classSummary) ? json.classSummary : [],
+          reversalStations: Array.isArray(json.reversalStations) ? json.reversalStations : [],
+        });
+      }
+    } catch {
+      setCoachError('Could not load coach position layout right now.');
+    } finally {
+      setCoachLoading(false);
+    }
+  }
+
   function onStationSubmit(e: FormEvent) {
     e.preventDefault();
     void loadStationBoard(stationInput);
@@ -182,6 +239,11 @@ export function RailLiveToolsHub({ initialTrainNumber = '' }: { initialTrainNumb
   function onDelaySubmit(e: FormEvent) {
     e.preventDefault();
     void loadDelayReport(delayInput);
+  }
+
+  function onCoachSubmit(e: FormEvent) {
+    e.preventDefault();
+    void loadCoachLayout(coachInput);
   }
 
   const filteredExceptions = excItems.filter((item) => {
@@ -240,6 +302,15 @@ export function RailLiveToolsHub({ initialTrainNumber = '' }: { initialTrainNumb
             onClick={() => setActiveTab('delay')}
           >
             Delay Report
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'coaches'}
+            className={`etn-rail-hub-tab ${activeTab === 'coaches' ? 'etn-rail-hub-tab--active' : ''}`}
+            onClick={() => setActiveTab('coaches')}
+          >
+            Coach Layout
           </button>
         </div>
       </div>
@@ -520,6 +591,88 @@ export function RailLiveToolsHub({ initialTrainNumber = '' }: { initialTrainNumb
                     </div>
                   ))}
                 </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'coaches' && (
+        <div className="etn-rail-tools-body">
+          <form className="etn-rail-quick-pnr" onSubmit={onCoachSubmit}>
+            <div className="etn-rail-quick-input-wrap">
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={5}
+                autoComplete="off"
+                value={coachInput}
+                onChange={(e) => {
+                  setCoachInput(e.target.value.replace(/\D/g, '').slice(0, 5));
+                  if (coachError) setCoachError('');
+                }}
+                placeholder="5-digit train number (e.g. 12951)"
+                aria-label="5-digit train number for coach layout"
+              />
+            </div>
+            <button type="submit" className="etn-rail-quick-btn" disabled={coachLoading}>
+              {coachLoading ? 'Loading…' : 'Show Coach Order'}
+            </button>
+          </form>
+
+          <div className="etn-rail-quick-links">
+            {POPULAR_DELAY_TRAINS.map((tr) => (
+              <button
+                key={tr.number}
+                type="button"
+                className={`etn-compare-preset ${coachResult?.trainNumber === tr.number ? 'etn-compare-preset--active' : ''}`}
+                onClick={() => void loadCoachLayout(tr.number)}
+              >
+                {tr.label}
+              </button>
+            ))}
+          </div>
+
+          {coachError && (
+            <p className="etn-rail-quick-err" role="alert">
+              {coachError}
+            </p>
+          )}
+
+          {coachResult && (
+            <div className="etn-station-board-wrap">
+              <div className="etn-station-board-head">
+                <strong>
+                  {coachResult.trainNumber} · {coachResult.trainName}
+                </strong>
+                <span>{coachResult.totalCoaches} coaches (from Engine)</span>
+              </div>
+              {coachResult.coaches.length === 0 ? (
+                <p className="etn-rail-tools-empty">Coach rake sequence is not available for this train.</p>
+              ) : (
+                <div className="etn-coach-rake-strip" role="list" aria-label="Coach sequence from locomotive">
+                  {coachResult.coaches.map((c) => (
+                    <div
+                      key={`${c.position}-${c.code}`}
+                      role="listitem"
+                      className={`etn-coach-box ${
+                        c.code.toUpperCase().includes('ENG') || c.coachClass.toUpperCase() === 'LOCO'
+                          ? 'etn-coach-box--engine'
+                          : ''
+                      }`}
+                    >
+                      <span className="etn-coach-pos">#{c.position}</span>
+                      <strong className="etn-coach-code">{c.code}</strong>
+                      <span className="etn-coach-cls">{c.coachClass}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {coachResult.reversalStations.length > 0 && (
+                <p className="etn-pnr-source-note">
+                  Loco reversal stations: {coachResult.reversalStations.join(', ')}
+                </p>
               )}
             </div>
           )}
