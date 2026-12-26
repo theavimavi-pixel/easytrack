@@ -7,7 +7,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm ci --omit=dev || true
+    buildCommand: node -v
     startCommand: node apps/api/src/server.ts
     healthCheckPath: /v1/health
     autoDeploy: true
