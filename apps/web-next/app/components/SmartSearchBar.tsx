@@ -253,6 +253,13 @@ export function SmartSearchBar() {
   const [trackVal, setTrackVal] = useState('');
   const [activeField, setActiveField] = useState<'from' | 'to' | 'dest' | 'track' | null>(null);
   const [searchHint, setSearchHint] = useState('');
+  const [quickPnr, setQuickPnr] = useState('');
+  const [quickPnrError, setQuickPnrError] = useState('');
+  const [tatkalBadge, setTatkalBadge] = useState<{ label: string; detail: string; isOpen: boolean }>({
+    label: 'Tatkal',
+    detail: 'AC 10:00 AM · Non-AC 11:00 AM IST',
+    isOpen: false,
+  });
   const [recentSearches, setRecentSearches] = useState<RecentSearchItem[]>([]);
   const [compareId, setCompareId] = useState<string>(COMPARE_CORRIDORS[0].id);
 
@@ -291,6 +298,72 @@ export function SmartSearchBar() {
       // Ignore unavailable storage in private browsing
     }
   }, []);
+
+  useEffect(() => {
+    function computeTatkal() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).formatToParts(new Date());
+        const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
+        const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+        const mins = hour * 60 + minute;
+        const acStart = 10 * 60;
+        const nonAcStart = 11 * 60;
+        const peakEnd = 12 * 60;
+
+        if (mins < acStart) {
+          const diff = acStart - mins;
+          const h = Math.floor(diff / 60);
+          const m = diff % 60;
+          setTatkalBadge({
+            label: 'Tatkal',
+            detail: `AC in ${h > 0 ? `${h}h ${m}m` : `${m}m`} · Non-AC 11 AM`,
+            isOpen: false,
+          });
+        } else if (mins < nonAcStart) {
+          setTatkalBadge({
+            label: 'AC Tatkal OPEN',
+            detail: `Live now · Non-AC in ${nonAcStart - mins}m`,
+            isOpen: true,
+          });
+        } else if (mins < peakEnd) {
+          setTatkalBadge({
+            label: 'Tatkal OPEN',
+            detail: 'AC & Non-AC windows live now',
+            isOpen: true,
+          });
+        } else {
+          setTatkalBadge({
+            label: 'Next Tatkal',
+            detail: 'Tomorrow 10 AM (AC) · 11 AM (Non-AC) IST',
+            isOpen: false,
+          });
+        }
+      } catch {
+        // Keep default static text
+      }
+    }
+    computeTatkal();
+    const timer = window.setInterval(computeTatkal, 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  function handleQuickPnrSubmit(e: FormEvent) {
+    e.preventDefault();
+    const digits = quickPnr.replace(/\D/g, '');
+    if (digits.length !== 10) {
+      setQuickPnrError('Enter a valid 10-digit Indian Railways PNR number.');
+      return;
+    }
+    setQuickPnrError('');
+    const target = `/rail?pnr=${encodeURIComponent(digits)}`;
+    saveRecentSearch(`PNR ${digits}`, target);
+    router.push(target);
+  }
 
   function saveRecentSearch(label: string, href: string) {
     const cleanLabel = label.trim();
@@ -731,6 +804,78 @@ export function SmartSearchBar() {
           </p>
         )}
       </form>
+
+      {mode === 'trains' && (
+        <div className="etn-rail-quick-strip" aria-label="Quick Indian Railways tools">
+          <form className="etn-rail-quick-pnr" onSubmit={handleQuickPnrSubmit}>
+            <span className="etn-compare-badge">PNR Status</span>
+            <div className="etn-rail-quick-input-wrap">
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={10}
+                autoComplete="off"
+                value={quickPnr}
+                onChange={(e) => {
+                  setQuickPnr(e.target.value.replace(/\D/g, '').slice(0, 10));
+                  if (quickPnrError) setQuickPnrError('');
+                }}
+                placeholder="Enter 10-digit PNR number"
+                aria-label="10-digit PNR number"
+              />
+              {quickPnr && (
+                <button
+                  type="button"
+                  className="etn-input-clear"
+                  onClick={() => { setQuickPnr(''); setQuickPnrError(''); }}
+                  aria-label="Clear PNR"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            <button type="submit" className="etn-rail-quick-btn">
+              Check PNR
+            </button>
+          </form>
+
+          {quickPnrError && (
+            <p className="etn-rail-quick-err" role="alert">
+              {quickPnrError}
+            </p>
+          )}
+
+          <div className="etn-rail-quick-meta">
+            <span className={`etn-rail-tatkal-pill ${tatkalBadge.isOpen ? 'etn-rail-tatkal-pill--open' : ''}`}>
+              <strong>{tatkalBadge.label}:</strong> {tatkalBadge.detail}
+            </span>
+            <div className="etn-rail-quick-links">
+              <button
+                type="button"
+                className="etn-compare-preset"
+                onClick={() => {
+                  setIntent('track');
+                  setActiveField('track');
+                }}
+              >
+                Live Train Status
+              </button>
+              <Link href="/rail" className="etn-compare-preset">
+                Full Rail &amp; PNR Hub →
+              </Link>
+              <a
+                href="https://www.irctc.co.in/nget/train-search"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="etn-compare-preset"
+              >
+                Book on IRCTC ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {mode === 'trip-planner' && intent === 'book' && (
         <div className="etn-compare-strip" aria-label="Multimodal route comparison">

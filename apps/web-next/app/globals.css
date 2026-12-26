@@ -7095,3 +7095,145 @@ button {
     justify-content: center;
   }
 }
+
+/* Homepage Trains Tab Compact Quick Strip (PNR + Live Train + Tatkal) */
+.etn-rail-quick-strip {
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.etn-rail-quick-pnr {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.etn-rail-quick-input-wrap {
+  flex: 1 1 210px;
+  min-width: 180px;
+  display: flex;
+  align-items: center;
+  background: #F5F5F5;
+  border: 1px solid #D4D4DA;
+  border-radius: 10px;
+  padding: 0 0.55rem;
+  min-height: 38px;
+}
+
+.etn-rail-quick-input-wrap:focus-within {
+  border-color: #800020;
+  background: #FFFFFF;
+}
+
+.etn-rail-quick-input-wrap input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #1D1D1F;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  outline: none;
+  padding: 0.35rem 0;
+}
+
+.etn-rail-quick-btn {
+  appearance: none;
+  border: 1px solid #800020;
+  background: #800020;
+  color: #FFFFFF;
+  border-radius: 10px;
+  padding: 0 0.9rem;
+  min-height: 38px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.etn-rail-quick-btn:hover {
+  background: #66001A;
+}
+
+.etn-rail-quick-err {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #800020;
+  font-weight: 500;
+}
+
+.etn-rail-quick-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
+}
+
+.etn-rail-tatkal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  color: #4A4A50;
+  background: #F5F5F5;
+  border: 1px solid #D8D8DF;
+  border-radius: 999px;
+  padding: 0.22rem 0.62rem;
+}
+
+.etn-rail-tatkal-pill strong {
+  color: #1D1D1F;
+  font-weight: 600;
+}
+
+.etn-rail-tatkal-pill--open {
+  border-color: #800020;
+  background: #F5E6EA;
+  color: #800020;
+}
+
+.etn-rail-tatkal-pill--open strong {
+  color: #800020;
+}
+
+.etn-rail-quick-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.etn-rail-quick-links a.etn-compare-preset {
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .etn-rail-quick-strip {
+    padding: 0.65rem 0.7rem;
+  }
+
+  .etn-rail-quick-btn {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .etn-rail-quick-input-wrap {
+    flex: 1 1 100%;
+    min-height: 42px;
+  }
+
+  .etn-rail-tatkal-pill {
+    width: 100%;
+    justify-content: flex-start;
+    border-radius: 10px;
+  }
+}
