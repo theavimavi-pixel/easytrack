@@ -10,6 +10,7 @@ import { RailInteractiveTimeline, type InteractiveStopItem } from './RailInterac
 import { RailRecentTrains } from './RailRecentTrains';
 import { RailSmartFilters } from './RailSmartFilters';
 import { RailBookingPnrHub } from './RailBookingPnrHub';
+import { RailLiveToolsHub } from './RailLiveToolsHub';
 
 export const dynamic = 'force-dynamic';
 
@@ -1191,6 +1192,8 @@ export default async function RailPage({ searchParams }: RailPageProps) {
           )}
         </aside>
       </div>
+
+      <RailLiveToolsHub initialTrainNumber={activeTrainNumber ?? ''} />
     </div>
   );
 }

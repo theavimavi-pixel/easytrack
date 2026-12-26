@@ -7237,3 +7237,183 @@ button {
     border-radius: 10px;
   }
 }
+
+/* Rail Live Tools Hub (Station Board, Cancelled/Diverted, Punctuality) */
+.etn-rail-tools-hub {
+  margin-top: 1.25rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 16px;
+  background: #F5F5F5;
+  border: 1px solid #DFDFE4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.etn-rail-tools-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.etn-rail-tools-title {
+  margin: 0.35rem 0 0.2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1D1D1F;
+}
+
+.etn-rail-tools-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #5A5A60;
+}
+
+.etn-rail-tools-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.etn-station-board-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.35rem;
+}
+
+.etn-station-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #1D1D1F;
+}
+
+.etn-station-board-head span {
+  font-size: 0.76rem;
+  color: #5A5A60;
+}
+
+.etn-station-board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.etn-station-board-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+}
+
+.etn-station-board-main {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.etn-station-train-num {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #800020;
+  background: #F5E6EA;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+}
+
+.etn-station-train-name {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #1D1D1F;
+}
+
+.etn-station-board-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: #4A4A50;
+}
+
+.etn-station-pf {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #1D1D1F;
+  background: #F5F5F5;
+  border: 1px solid #D4D4DA;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+}
+
+.etn-station-delay {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #4A4A50;
+  background: #F5F5F5;
+  border: 1px solid #D4D4DA;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+}
+
+.etn-station-delay--late {
+  color: #800020;
+  background: #F5E6EA;
+  border-color: #800020;
+}
+
+.etn-delay-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 0.55rem;
+}
+
+.etn-delay-metric-card {
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  background: #ECECEC;
+  border: 1px solid #DFDFE4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.etn-delay-metric-card span {
+  font-size: 0.72rem;
+  color: #5A5A60;
+}
+
+.etn-delay-metric-card strong {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #1D1D1F;
+}
+
+.etn-rail-tools-empty {
+  margin: 0.25rem 0;
+  font-size: 0.84rem;
+  color: #5A5A60;
+}
+
+@media (max-width: 640px) {
+  .etn-rail-tools-hub {
+    padding: 0.85rem;
+  }
+
+  .etn-station-board-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
