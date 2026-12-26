@@ -7,9 +7,12 @@ import {
   AUTH_CHANGE_EVENT,
   AUTH_MODAL_EVENT,
   authenticateUser,
+  fetchCloudAuthStatus,
   getCurrentUser,
   hasSeenAutoPrompt,
   markAutoPromptSeen,
+  requestCloudEmailCode,
+  verifyCloudEmailCode,
   type AuthProvider,
 } from './auth-store';
 import { useAppLang } from './LanguageToggle';
@@ -31,6 +34,9 @@ export function AuthModal() {
   const [gmail, setGmail] = useState('');
   const [otpInput, setOtpInput] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
+  const [cloudAuthReady, setCloudAuthReady] = useState(false);
+  const [cloudOtpActive, setCloudOtpActive] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
 
@@ -43,7 +49,9 @@ export function AuthModal() {
       setErrorMsg('');
       setInfoMsg('');
       setOtpInput('');
+      setCloudOtpActive(false);
       setOpen(true);
+      void fetchCloudAuthStatus().then((st) => setCloudAuthReady(st.cloudAuthConfigured));
     };
     const onAuth = () => {
       if (getCurrentUser()) setOpen(false);
@@ -96,7 +104,7 @@ export function AuthModal() {
     setOpen(false);
   }
 
-  function handleSendOtp(e: FormEvent<HTMLFormElement>) {
+  async function handleSendOtp(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg('');
     setInfoMsg('');
@@ -118,22 +126,65 @@ export function AuthModal() {
         setErrorMsg(lang === 'hi' ? 'कृपया सही ईमेल पता डालें।' : 'Please enter a valid email address.');
         return;
       }
+      if (cloudAuthReady) {
+        setSubmitting(true);
+        const res = await requestCloudEmailCode(cleaned);
+        setSubmitting(false);
+        if (!res.ok) {
+          setErrorMsg(
+            lang === 'hi'
+              ? 'क्लाउड OTP भेजने में दिक्कत आई। कृपया थोड़ी देर बाद फिर प्रयास करें।'
+              : 'Could not send verification email right now. Please try again shortly.',
+          );
+          return;
+        }
+        setCloudOtpActive(true);
+        setGeneratedOtp('');
+        setOtpInput('');
+        setStep('otp');
+        setInfoMsg(
+          lang === 'hi'
+            ? `${cleaned} पर 6-अंकों का असली वेरिफिकेशन कोड भेजा गया है (10 मिनट में समाप्त होगा)।`
+            : `A 6-digit verification code has been emailed to ${cleaned} (expires in 10 min).`,
+        );
+        return;
+      }
     }
 
+    setCloudOtpActive(false);
     const code = String(Math.floor(100000 + Math.random() * 900000));
     setGeneratedOtp(code);
     setOtpInput('');
     setStep('otp');
     setInfoMsg(
       lang === 'hi'
-        ? `लोकल प्रीव्यू कोड (${code}) — अभी डेटा केवल आपके डिवाइस पर सेव होगा; क्लाउड SMS/OAuth जल्द आ रहा है।`
-        : `Local preview code: ${code} — your profile saves on this device only until Cloud Sync launches.`,
+        ? `लोकल प्रीव्यू कोड (${code}) — अभी डेटा केवल आपके डिवाइस पर सेव होगा; क्लाउड ईमेल OTP सेटअप होते ही लाइव सिंक शुरू हो जाएगा।`
+        : `Local preview code: ${code} — saved on this device until Cloud Email OTP is enabled.`,
     );
   }
 
-  function handleVerifyOtp(e: FormEvent<HTMLFormElement>) {
+  async function handleVerifyOtp(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg('');
+    if (cloudOtpActive && method === 'email') {
+      setSubmitting(true);
+      const res = await verifyCloudEmailCode(email.trim(), otpInput.trim());
+      setSubmitting(false);
+      if (!res.ok) {
+        setErrorMsg(lang === 'hi' ? 'गलत या एक्सपायर कोड। कृपया अपना ईमेल जांचें।' : 'Invalid or expired code. Please check your email.');
+        return;
+      }
+      authenticateUser({
+        mode,
+        provider: 'email',
+        name: fullName.trim() || undefined,
+        email: res.email || email.trim(),
+        cloudSynced: true,
+      });
+      markAutoPromptSeen();
+      setOpen(false);
+      return;
+    }
     if (otpInput.trim() !== generatedOtp) {
       setErrorMsg(lang === 'hi' ? 'कोड मैच नहीं हुआ। कृपया ऊपर दिखाया गया 6-अंकों का कोड डालें।' : 'Incorrect code. Please enter the 6-digit verification code shown above.');
       return;
@@ -145,6 +196,7 @@ export function AuthModal() {
       email: method === 'email' ? email.trim() : undefined,
       mobile: method === 'mobile' ? mobile.replace(/\D/g, '') : undefined,
       countryCode,
+      cloudSynced: false,
     });
     markAutoPromptSeen();
     setOpen(false);
@@ -185,7 +237,11 @@ export function AuthModal() {
       <div className="etn-auth-card">
         <div className="etn-auth-top">
           <div>
-            <span className="etn-auth-kicker">EASYTRACKNOW · LOCAL DEVICE PREVIEW</span>
+            <span className="etn-auth-kicker">
+              {cloudAuthReady && method === 'email'
+                ? 'EASYTRACKNOW · CLOUD EMAIL OTP'
+                : 'EASYTRACKNOW · LOCAL DEVICE PREVIEW'}
+            </span>
             <h2 id="etn-auth-title" className="etn-auth-title">
               {mode === 'login'
                 ? lang === 'hi'

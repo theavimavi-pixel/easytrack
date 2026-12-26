@@ -7,9 +7,12 @@ import {
   BOOKINGS_KEY,
   COMMUTE_KEY,
   COTRAVELLERS_KEY,
+  deleteCloudAccount,
   getCurrentUser,
   logoutUser,
   openAuthModal,
+  pushCloudVault,
+  signOutCloud,
   updateUserProfile,
   type BookingReference,
   type CoTraveller,
@@ -1015,23 +1018,67 @@ export function AccountConsole() {
             <section className="etn-panel-card">
               <div className="etn-panel-head">
                 <div>
-                  <h2>DPDP Privacy &amp; Data Control</h2>
-                  <p>Export or wipe your EasyTrackNow data in one click.</p>
+                  <h2>DPDP Privacy &amp; Cloud Sync Control</h2>
+                  <p>
+                    {user?.cloudSynced
+                      ? 'Cloud-synced account active. Sync, export, or erase your data anytime.'
+                      : 'Local Device Preview mode. Export or wipe your EasyTrackNow data in one click.'}
+                  </p>
                 </div>
               </div>
               <div className="etn-saved-trip-btns" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+                {user?.cloudSynced && (
+                  <button
+                    type="button"
+                    className="etn-btn-primary"
+                    onClick={async () => {
+                      const res = await pushCloudVault({
+                        commute,
+                        savedTrips,
+                        hotelShortlist,
+                        travellers,
+                        bookings,
+                        prefs: { delayAlerts, serviceAlerts, tapLocationOnly },
+                      });
+                      setNotice(
+                        res.ok
+                          ? 'Synced saved trips, commute, and travellers to EasyTrackNow Cloud.'
+                          : 'Cloud sync unavailable right now — your data remains safe on this device.',
+                      );
+                    }}
+                  >
+                    Sync to Cloud Now
+                  </button>
+                )}
                 <button type="button" className="etn-btn-primary" onClick={handleDownloadDeviceData}>
                   Download My Data (JSON)
                 </button>
                 <button type="button" className="etn-btn-sm etn-btn-sm--warn" onClick={handleClearDeviceData}>
                   Clear Device Data
                 </button>
+                {user?.cloudSynced && (
+                  <button
+                    type="button"
+                    className="etn-btn-sm etn-btn-sm--warn"
+                    onClick={async () => {
+                      const res = await deleteCloudAccount();
+                      if (res.ok) {
+                        handleClearDeviceData();
+                        setNotice('Cloud account and local data permanently erased (DPDP).');
+                      } else {
+                        setNotice('Could not reach Cloud API to erase account. Please retry.');
+                      }
+                    }}
+                  >
+                    Delete Cloud Account (DPDP)
+                  </button>
+                )}
                 {user && (
                   <button
                     type="button"
                     className="etn-btn-sm etn-btn-sm--warn"
-                    onClick={() => {
-                      logoutUser();
+                    onClick={async () => {
+                      await signOutCloud();
                       setNotice('Signed out cleanly.');
                     }}
                   >

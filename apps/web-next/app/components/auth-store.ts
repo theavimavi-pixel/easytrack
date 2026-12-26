@@ -10,8 +10,14 @@ export interface EasyUserProfile {
   countryCode: string;
   provider: AuthProvider;
   verified: boolean;
+  cloudSynced?: boolean;
   createdAt: string;
   lastLoginAt: string;
+}
+
+export interface CloudAuthStatus {
+  cloudAuthConfigured: boolean;
+  emailProvider: string | null;
 }
 
 export interface CoTraveller {
@@ -103,6 +109,7 @@ export function authenticateUser(params: {
   email?: string;
   mobile?: string;
   countryCode?: string;
+  cloudSynced?: boolean;
 }): { user: EasyUserProfile; isNew: boolean } {
   const accounts = getStoredAccounts();
   const normEmail = (params.email ?? '').trim().toLowerCase();
@@ -127,6 +134,7 @@ export function authenticateUser(params: {
       countryCode: cc || existing.countryCode,
       provider: params.provider,
       verified: true,
+      cloudSynced: params.cloudSynced ?? existing.cloudSynced ?? false,
       lastLoginAt: now,
     };
     accounts[existingIdx] = updated;
@@ -153,6 +161,7 @@ export function authenticateUser(params: {
     countryCode: cc,
     provider: params.provider,
     verified: true,
+    cloudSynced: params.cloudSynced ?? false,
     createdAt: now,
     lastLoginAt: now,
   };
@@ -163,7 +172,9 @@ export function authenticateUser(params: {
   return { user: fresh, isNew: true };
 }
 
-export function updateUserProfile(patch: Partial<Pick<EasyUserProfile, 'name' | 'email' | 'mobile' | 'countryCode'>>) {
+export function updateUserProfile(
+  patch: Partial<Pick<EasyUserProfile, 'name' | 'email' | 'mobile' | 'countryCode'>>,
+) {
   const current = getCurrentUser();
   if (!current) return null;
   const updated: EasyUserProfile = {
@@ -204,5 +215,115 @@ export function markAutoPromptSeen() {
     window.sessionStorage.setItem(PROMPT_SEEN_KEY, '1');
   } catch {
     // ignore
+  }
+}
+
+export async function fetchCloudAuthStatus(): Promise<CloudAuthStatus> {
+  try {
+    const res = await fetch('/api/account/status', { cache: 'no-store' });
+    if (!res.ok) return { cloudAuthConfigured: false, emailProvider: null };
+    const data = (await res.json()) as { cloudAuthConfigured?: boolean; emailProvider?: string | null };
+    return {
+      cloudAuthConfigured: data.cloudAuthConfigured === true,
+      emailProvider: data.emailProvider ?? null,
+    };
+  } catch {
+    return { cloudAuthConfigured: false, emailProvider: null };
+  }
+}
+
+export async function requestCloudEmailCode(email: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch('/api/account/request-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    if (res.ok) return { ok: true };
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    return { ok: false, error: data.error || 'request_failed' };
+  } catch {
+    return { ok: false, error: 'network_error' };
+  }
+}
+
+export async function verifyCloudEmailCode(
+  email: string,
+  code: string,
+): Promise<{ ok: boolean; email?: string; error?: string }> {
+  try {
+    const res = await fetch('/api/account/verify-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, code }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      user?: { email?: string };
+      error?: string;
+    };
+    if (res.ok && data.ok) return { ok: true, email: data.user?.email || email };
+    return { ok: false, error: data.error || 'invalid_code' };
+  } catch {
+    return { ok: false, error: 'network_error' };
+  }
+}
+
+export async function pushCloudVault(
+  vault: Record<string, unknown>,
+): Promise<{ ok: boolean; updatedAt?: string }> {
+  try {
+    const res = await fetch('/api/account/sync', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(vault),
+    });
+    if (!res.ok) return { ok: false };
+    const data = (await res.json().catch(() => ({}))) as { updatedAt?: string };
+    return { ok: true, updatedAt: data.updatedAt };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function pullCloudVault(): Promise<{
+  ok: boolean;
+  vault?: Record<string, unknown> | null;
+}> {
+  try {
+    const res = await fetch('/api/account/sync', { cache: 'no-store' });
+    if (!res.ok) return { ok: false };
+    const data = (await res.json().catch(() => ({}))) as {
+      vault?: Record<string, unknown> | null;
+    };
+    return { ok: true, vault: data.vault ?? null };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function signOutCloud(): Promise<void> {
+  try {
+    await fetch('/api/account/sign-out', { method: 'POST' });
+  } catch {
+    // ignore network failure on sign out
+  }
+  logoutUser();
+}
+
+export async function deleteCloudAccount(): Promise<{ ok: boolean }> {
+  try {
+    const res = await fetch('/api/account/delete-account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirm: 'DELETE' }),
+    });
+    if (res.ok) {
+      logoutUser();
+      return { ok: true };
+    }
+    return { ok: false };
+  } catch {
+    return { ok: false };
   }
 }

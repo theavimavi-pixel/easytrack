@@ -86,8 +86,9 @@ export function createApp(opts: AppOptions = {}) {
     const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
     if (reqOrigin && opts.allowedOrigins?.includes(reqOrigin)) {
       res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
       res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Idempotency-Key');
       if (req.method === 'OPTIONS') {
         res.writeHead(204);
@@ -100,6 +101,9 @@ export function createApp(opts: AppOptions = {}) {
     if (opts.accounts && (await opts.accounts.handle(req, res, path))) return;
     if (opts.booking && (await opts.booking.handle(req, res, path))) return;
     if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
+    if (path === '/v1/auth/status') {
+      return json(res, 200, { ok: true, cloudAuthConfigured: false, emailProvider: null });
+    }
     if (path === '/v1/health') {
       const providers = opts.hub?.health() ?? [];
       const degraded = providers.filter((p) => p.breaker !== 'closed').length;

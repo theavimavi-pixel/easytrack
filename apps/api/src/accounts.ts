@@ -19,6 +19,7 @@ export interface AccountsOptions {
   requireAdminMfa?: boolean; // production: true (administrators must complete TOTP MFA before admin endpoints work)
   secureCookies?: boolean; // production: true (HTTPS only; also switches to the __Host- cookie prefix)
   dev?: boolean; // development build: the account page explains that codes are printed on the server console
+  emailProvider?: string;
   now?: () => number;
   ipLimit?: { perWindow: number; windowMs: number };
   clientIp?: (req: IncomingMessage) => string; // behind a proxy, read the proxy's trusted header here
@@ -33,10 +34,11 @@ export interface Accounts {
 const SESSION_S = 12 * 3600; // keep equal to the session lifetime in packages/identity
 const TOKEN = /^[A-Za-z0-9_-]{43}$/; // 32 random bytes, base64url
 const MAX_BODY = 2048;
+const MAX_SYNC_BODY = 16_384;
 type Extra = Record<string, string | number>;
 type Body = { ok: true; value: unknown } | { ok: false; status: number; error: string };
 
-function readJson(req: IncomingMessage): Promise<Body> {
+function readJson(req: IncomingMessage, maxBytes = MAX_BODY): Promise<Body> {
   return new Promise((resolve) => {
     const type = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
     if (type !== 'application/json') { req.resume(); resolve({ ok: false, status: 415, error: 'json_required' }); return; }
@@ -46,7 +48,7 @@ function readJson(req: IncomingMessage): Promise<Body> {
     const finish = (b: Body) => { if (!settled) { settled = true; resolve(b); } };
     req.on('data', (c: Buffer) => {
       size += c.length;
-      if (size > MAX_BODY) { finish({ ok: false, status: 413, error: 'too_large' }); return; }
+      if (size > maxBytes) { finish({ ok: false, status: 413, error: 'too_large' }); return; }
       if (!settled) chunks.push(c);
     });
     req.on('end', () => {
@@ -80,6 +82,7 @@ export function createAccounts(opts: AccountsOptions): Accounts {
   const requireAdminMfa = opts.requireAdminMfa === true;
   const cookieName = secure ? '__Host-etn_session' : 'etn_session';
   const admins = new Set((opts.adminEmails ?? []).map((e) => e.trim().toLowerCase()));
+  const vaults = new Map<string, Record<string, unknown>>();
   const limiter = createIpLimiter(opts.ipLimit?.perWindow ?? 10, opts.ipLimit?.windowMs ?? 60_000, now);
   const clientIp = opts.clientIp ?? ((req: IncomingMessage) => req.socket.remoteAddress ?? 'unknown');
 
@@ -113,6 +116,7 @@ export function createAccounts(opts: AccountsOptions): Accounts {
   }
 
   const methods: Record<string, string> = {
+    status: 'GET',
     me: 'GET',
     'request-code': 'POST',
     'verify-code': 'POST',
@@ -133,11 +137,41 @@ export function createAccounts(opts: AccountsOptions): Accounts {
       return true;
     },
     async handle(req, res, path) {
+      if (path === '/v1/account/sync') {
+        if (req.method !== 'GET' && req.method !== 'PUT') {
+          req.resume();
+          send(res, 405, { error: 'method_not_allowed' }, { Allow: 'GET, PUT' });
+          return true;
+        }
+        const s = sessionOf(req);
+        if (!s) { req.resume(); send(res, 401, { error: 'sign_in_required' }); return true; }
+        if (req.method === 'GET') {
+          send(res, 200, { ok: true, vault: vaults.get(s.userId) ?? null });
+          return true;
+        }
+        const lim = limiter.check(clientIp(req));
+        if (!lim.ok) { req.resume(); send(res, 429, { error: 'too_many_requests' }, { 'Retry-After': lim.retryAfterS }); return true; }
+        if (!originAllowed(req)) { req.resume(); send(res, 403, { error: 'cross_site_request_refused' }); return true; }
+        const body = await readJson(req, MAX_SYNC_BODY);
+        if (!body.ok) { send(res, body.status, { error: body.error }); return true; }
+        if (!body.value || typeof body.value !== 'object' || Array.isArray(body.value)) {
+          send(res, 400, { error: 'invalid_vault' });
+          return true;
+        }
+        const updatedAt = new Date(now()).toISOString();
+        vaults.set(s.userId, { ...(body.value as Record<string, unknown>), updatedAt });
+        send(res, 200, { ok: true, updatedAt });
+        return true;
+      }
       if (!path.startsWith('/v1/auth/')) return false;
       const route = path.slice('/v1/auth/'.length);
       const want = methods[route];
       if (!want) { send(res, 404, { error: 'not_found' }); return true; }
       if (req.method !== want) { req.resume(); send(res, 405, { error: 'method_not_allowed' }, { Allow: want }); return true; }
+      if (route === 'status') {
+        send(res, 200, { ok: true, cloudAuthConfigured: true, emailProvider: opts.emailProvider ?? (opts.dev ? 'dev-console' : 'configured') });
+        return true;
+      }
       if (route === 'me') {
         const s = sessionOf(req);
         send(res, 200, { user: publicUser(s), dev: opts.dev === true });
@@ -147,7 +181,9 @@ export function createAccounts(opts: AccountsOptions): Accounts {
         const s = sessionOf(req);
         if (!s) { send(res, 401, { error: 'sign_in_required' }); return true; }
         if (!opts.auth.exportUserData) { send(res, 501, { error: 'not_implemented' }); return true; }
-        send(res, 200, opts.auth.exportUserData(s.userId));
+        const base = opts.auth.exportUserData(s.userId);
+        const merged = base && typeof base === 'object' ? { ...(base as Record<string, unknown>), travelVault: vaults.get(s.userId) ?? null } : base;
+        send(res, 200, merged);
         return true;
       }
       const lim = limiter.check(clientIp(req));
@@ -189,6 +225,7 @@ export function createAccounts(opts: AccountsOptions): Accounts {
         if (!s) { send(res, 401, { error: 'sign_in_required' }); return true; }
         if (!opts.auth.deleteAccount) { send(res, 501, { error: 'not_implemented' }); return true; }
         if (v.confirm !== 'DELETE') { send(res, 400, { error: 'confirmation_required' }); return true; }
+        vaults.delete(s.userId);
         opts.auth.deleteAccount(s.userId);
         send(res, 200, { ok: true, deleted: true }, { 'Set-Cookie': cookieHeader('', 0) });
         return true;

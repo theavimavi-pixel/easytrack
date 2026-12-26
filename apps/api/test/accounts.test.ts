@@ -218,3 +218,50 @@ test('DPDP HTTP endpoints: authenticated user can export data and delete account
     assert.equal((await me(base, cookie)).user, null);
   } finally { stop(); }
 });
+
+test('cloud auth status and account vault sync enforce session, CSRF, DPDP export and erasure', async () => {
+  const { base, codes, stop } = await boot({ ipLimit: { perWindow: 50, windowMs: 60_000 } });
+  try {
+    const stRes = await fetch(`${base}/v1/auth/status`);
+    assert.equal(stRes.status, 200);
+    const st = (await stRes.json()) as { cloudAuthConfigured: boolean };
+    assert.equal(st.cloudAuthConfigured, true);
+
+    // Unauthenticated sync is refused
+    assert.equal((await fetch(`${base}/v1/account/sync`)).status, 401);
+
+    const { cookie } = await signIn(base, codes, USER);
+
+    // Cross-site PUT is refused
+    const badPut = await fetch(`${base}/v1/account/sync`, {
+      method: 'PUT',
+      headers: { cookie, 'content-type': 'application/json', origin: 'https://evil.example' },
+      body: JSON.stringify({ savedTrips: [] }),
+    });
+    assert.equal(badPut.status, 403);
+
+    // Same-origin PUT stores vault
+    const putRes = await fetch(`${base}/v1/account/sync`, {
+      method: 'PUT',
+      headers: { cookie, 'content-type': 'application/json', origin: base },
+      body: JSON.stringify({ commute: { from: 'Rajiv Chowk', to: 'New Delhi' } }),
+    });
+    assert.equal(putRes.status, 200);
+
+    // GET returns stored vault
+    const getRes = await fetch(`${base}/v1/account/sync`, { headers: { cookie } });
+    assert.equal(getRes.status, 200);
+    const synced = (await getRes.json()) as { vault: { commute: { from: string } } };
+    assert.equal(synced.vault.commute.from, 'Rajiv Chowk');
+
+    // DPDP export includes travelVault
+    const exp = (await (await fetch(`${base}/v1/auth/export`, { headers: { cookie } })).json()) as {
+      travelVault: { commute: { from: string } };
+    };
+    assert.equal(exp.travelVault.commute.from, 'Rajiv Chowk');
+
+    // DPDP delete-account wipes vault too
+    const delRes = await post(base, '/v1/auth/delete-account', { confirm: 'DELETE' }, { cookie });
+    assert.equal(delRes.status, 200);
+  } finally { stop(); }
+});

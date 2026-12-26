@@ -26,3 +26,11 @@ services:
         value: "false"
       - key: AUTH_SECRET
         generateValue: true
+      - key: ETN_EMAIL_PROVIDER
+        sync: false
+      - key: ETN_EMAIL_API_KEY
+        sync: false
+      - key: ETN_EMAIL_FROM
+        sync: false
+      - key: ETN_ADMIN_EMAILS
+        sync: false
