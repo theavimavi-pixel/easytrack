@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { HomeCommuteWidget } from './HomeCommuteWidget';
 
 interface RecentSearchItem {
   label: string;
@@ -477,7 +478,8 @@ export function SmartSearchBar() {
   }
 
   return (
-    <div className="etn-csearch-card">
+    <>
+      <div className="etn-csearch-card">
       <div className="etn-csearch-top">
         <div className="etn-cmode-tabs" role="tablist" aria-label="Choose travel service">
           {VERTICAL_OPTIONS.map((item) => {
@@ -730,7 +732,7 @@ export function SmartSearchBar() {
         )}
       </form>
 
-      {intent === 'book' && !isStayMode && mode !== 'metro' && (
+      {mode === 'trip-planner' && intent === 'book' && (
         <div className="etn-compare-strip" aria-label="Multimodal route comparison">
           <div className="etn-compare-head">
             <span className="etn-compare-title">
@@ -803,6 +805,8 @@ export function SmartSearchBar() {
           Kerala Vacations
         </Link>
       </div>
-    </div>
+      </div>
+      {mode === 'trip-planner' && <HomeCommuteWidget />}
+    </>
   );
 }

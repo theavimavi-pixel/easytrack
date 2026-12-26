@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { SmartSearchBar } from './components/SmartSearchBar';
 import { HomeActiveTripWidget } from './components/HomeActiveTripWidget';
-import { HomeCommuteWidget } from './components/HomeCommuteWidget';
 
 const TRAVEL_MODES = [
   {
@@ -105,7 +104,6 @@ export default function HomePage() {
         </p>
 
         <SmartSearchBar />
-        <HomeCommuteWidget />
         <HomeActiveTripWidget />
 
         <div className="etn-trust-strip">
