@@ -163,6 +163,7 @@ export function LiveTelemetryBoard() {
   const [vehicles, setVehicles] = useState<SimulatedVehicle[]>(INITIAL_VEHICLES);
   const [running, setRunning] = useState(true);
   const [filter, setFilter] = useState<'all' | 'live' | 'nonlive' | 'unavailable'>('all');
+  const [modeFilter, setModeFilter] = useState<'All' | SimulatedVehicle['mode']>('All');
 
   useEffect(() => {
     if (!running) return;
@@ -194,14 +195,15 @@ export function LiveTelemetryBoard() {
   }
 
   const evaluated = vehicles.map((v) => ({ vehicle: v, trust: evaluateTrust(v) }));
-  const filtered = evaluated.filter(({ trust }) => {
+  const modeScoped = modeFilter === 'All' ? evaluated : evaluated.filter(({ vehicle }) => vehicle.mode === modeFilter);
+  const filtered = modeScoped.filter(({ trust }) => {
     if (filter === 'live') return trust.liveAllowed;
     if (filter === 'nonlive') return !trust.liveAllowed && !trust.hidePosition;
     if (filter === 'unavailable') return trust.hidePosition;
     return true;
   });
 
-  const visibleOnRadar = evaluated.filter(({ trust }) => !trust.hidePosition);
+  const visibleOnRadar = modeScoped.filter(({ trust }) => !trust.hidePosition);
 
   return (
     <div className="etn-split-workspace">
@@ -323,6 +325,21 @@ export function LiveTelemetryBoard() {
             <h2>Trust-Labelled Feed ({filtered.length})</h2>
             <p>Click &ldquo;+50s Age&rdquo; to verify automatic stale &amp; unavailable downgrades.</p>
           </div>
+        </div>
+
+        <div className="etn-live-mode-row" role="tablist" aria-label="Filter telemetry by transport mode">
+          {(['All', 'Metro', 'Rail', 'Bus', 'Logistics'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={modeFilter === m}
+              className={`etn-live-mode-pill ${modeFilter === m ? 'etn-live-mode-pill--active' : ''}`}
+              onClick={() => setModeFilter(m)}
+            >
+              {m === 'All' ? 'All Modes' : m}
+            </button>
+          ))}
         </div>
 
         <div className="etn-filter-row" role="tablist" aria-label="Filter telemetry by trust state">

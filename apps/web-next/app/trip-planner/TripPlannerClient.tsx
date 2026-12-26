@@ -96,6 +96,8 @@ export function TripPlannerClient() {
   const [tripStyle, setTripStyle] = useState<'Budget' | 'Comfort' | 'Premium'>('Comfort');
   const [savedTrips, setSavedTrips] = useState<SavedTripPlan[]>([]);
   const [saveNotice, setSaveNotice] = useState('');
+  const [shareNotice, setShareNotice] = useState('');
+  const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     try {
@@ -328,7 +330,7 @@ export function TripPlannerClient() {
       </section>
 
       <div className="etn-planner-split">
-        <section className="etn-planner-card">
+        <section className="etn-planner-card etn-print-itinerary">
           <div className="etn-planner-section-head">
             <div>
               <h2 className="etn-planner-card-title">
@@ -339,9 +341,47 @@ export function TripPlannerClient() {
                 {departDate ? ` · Starts ${departDate}` : ''}
               </p>
             </div>
-            <Link href="/live" className="etn-section-link">
-              Track Live Arrivals →
-            </Link>
+            <div className="etn-itinerary-tools">
+              <button
+                type="button"
+                className="etn-btn-sm"
+                onClick={async () => {
+                  const lines = [
+                    `EasyTrackNow Trip Plan: ${fromCity || 'Origin'} → ${toCity || 'Destination'} (${days} Days, ${guests} Traveler${guests > 1 ? 's' : ''}, ${tripStyle})`,
+                    departDate ? `Start Date: ${departDate}` : '',
+                    ...itinerary.map((s) => `Day ${s.day} — ${s.title}: ${s.tasks.join(' · ')}`),
+                    typeof window !== 'undefined' ? window.location.href : '',
+                  ].filter(Boolean);
+                  const text = lines.join('\n');
+                  try {
+                    if (typeof navigator !== 'undefined' && navigator.share) {
+                      await navigator.share({ title: `${fromCity} → ${toCity} Trip`, text });
+                      setShareNotice('Shared ✓');
+                    } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                      await navigator.clipboard.writeText(text);
+                      setShareNotice('Copied ✓');
+                    }
+                  } catch {
+                    setShareNotice('Ready to copy');
+                  }
+                  setTimeout(() => setShareNotice(''), 2200);
+                }}
+              >
+                {shareNotice || 'Share / Copy'}
+              </button>
+              <button
+                type="button"
+                className="etn-btn-sm"
+                onClick={() => {
+                  if (typeof window !== 'undefined') window.print();
+                }}
+              >
+                Print / PDF
+              </button>
+              <Link href="/live" className="etn-section-link">
+                Live Radar →
+              </Link>
+            </div>
           </div>
 
           <ol className="etn-itinerary-list">
@@ -350,10 +390,25 @@ export function TripPlannerClient() {
                 <div className="etn-itinerary-day">Day {step.day}</div>
                 <div className="etn-itinerary-body">
                   <h3>{step.title}</h3>
-                  <ul>
-                    {step.tasks.map((task) => (
-                      <li key={task}>{task}</li>
-                    ))}
+                  <ul className="etn-itinerary-checklist">
+                    {step.tasks.map((task) => {
+                      const taskKey = `${step.day}:${task}`;
+                      const done = Boolean(checkedTasks[taskKey]);
+                      return (
+                        <li key={task}>
+                          <label className={`etn-check-row ${done ? 'etn-check-row--done' : ''}`}>
+                            <input
+                              type="checkbox"
+                              checked={done}
+                              onChange={() =>
+                                setCheckedTasks((prev) => ({ ...prev, [taskKey]: !prev[taskKey] }))
+                              }
+                            />
+                            <span>{task}</span>
+                          </label>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </li>

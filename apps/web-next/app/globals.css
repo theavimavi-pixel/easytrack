@@ -6332,3 +6332,109 @@ button {
   color: #800020;
   border-color: #F5F5F5;
 }
+
+/* =====================================================================
+   Phase 3 UI/UX Benchmark Upgrade — Trip Itinerary Share/Print/Checklist,
+   Live Mode Filter Pills & Apple-Style Frosted Mobile Bottom Nav
+   ===================================================================== */
+
+.etn-itinerary-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.etn-itinerary-checklist {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.45rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.etn-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: #1D1D1F;
+  cursor: pointer;
+}
+
+.etn-check-row input[type="checkbox"] {
+  accent-color: #800020;
+  margin-top: 0.18rem;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.etn-check-row--done span {
+  text-decoration: line-through;
+  color: #7A7A82;
+}
+
+.etn-live-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+
+.etn-live-mode-pill {
+  appearance: none;
+  border: 1px solid #D4D4DA;
+  background: #ECECEC;
+  color: #4A4A50;
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.etn-live-mode-pill:hover {
+  border-color: #800020;
+  color: #800020;
+}
+
+.etn-live-mode-pill--active {
+  background: #800020;
+  border-color: #800020;
+  color: #FFFFFF;
+}
+
+.etn-mobile-nav {
+  background: rgba(245, 245, 245, 0.94);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-top: 1px solid #DFDFE4;
+}
+
+.etn-mobile-nav-item {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.etn-mobile-nav-item--active {
+  color: #800020;
+  background: #F5E6EA;
+  border-radius: 12px;
+}
+
+@media print {
+  .etn-topbar,
+  .etn-footer,
+  .etn-mobile-nav,
+  .etn-itinerary-tools {
+    display: none !important;
+  }
+
+  .etn-print-itinerary {
+    box-shadow: none !important;
+    border: 1px solid #D4D4DA !important;
+  }
+}
