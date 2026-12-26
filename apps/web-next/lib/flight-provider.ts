@@ -1,12 +1,12 @@
 /**
  * Unified Flight Data Provider Layer (EasyTrackNow)
  *
- * - Live Flight Tracking & Airport FIDS Board: AirLabs API v9 (`AIRLABS_API_KEY`)
- *   with a single provider switch (`FLIGHT_TRACKING_PROVIDER=aerodatabox|flightaware`)
- *   for future commercial upgrades without changing UI components.
- * - Live Cheapest INR Flight Fares: Travelpayouts Aviasales Data API v3
- *   (`TRAVELPAYOUTS_API_TOKEN` + optional `TRAVELPAYOUTS_MARKER`) with a future
- *   switch (`FLIGHT_FARES_PROVIDER=duffel`) for direct in-app ticketing.
+ * - Live Flight Tracking, Sky Radar, Airport FIDS Board, Delays & Direct Routes:
+ *   AirLabs API v9 (`AIRLABS_API_KEY`) with single provider switch
+ *   (`FLIGHT_TRACKING_PROVIDER=aerodatabox|flightaware`).
+ * - Live Cheapest INR Fares & Explore Cheapest Destinations:
+ *   Travelpayouts Aviasales Data API v3 (`TRAVELPAYOUTS_API_TOKEN`) with
+ *   single provider switch (`FLIGHT_FARES_PROVIDER=duffel`).
  */
 
 export type FlightTrackingProvider = 'airlabs' | 'aerodatabox' | 'flightaware';
@@ -111,7 +111,7 @@ function asNum(val: unknown): number | null {
 
 async function fetchJsonWithTimeout(url: string, headers: Record<string, string>, revalidateSec: number) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const timer = setTimeout(() => controller.abort(), 5500);
   try {
     const res = await fetch(url, {
       method: 'GET',
@@ -164,6 +164,7 @@ export interface LiveFlightStatusResult {
   lng: number | null;
   altMeters: number | null;
   speedKmh: number | null;
+  headingDeg: number | null;
 }
 
 export interface AirportBoardRow {
@@ -178,6 +179,35 @@ export interface AirportBoardRow {
   status: string;
 }
 
+export interface RadarAircraft {
+  hex: string;
+  flightIata: string;
+  airlineIata: string;
+  regNumber: string | null;
+  depIata: string | null;
+  arrIata: string | null;
+  lat: number;
+  lng: number;
+  altMeters: number | null;
+  speedKmh: number | null;
+  dirDeg: number | null;
+  status: string;
+}
+
+export interface DirectRouteItem {
+  flightIata: string;
+  airlineIata: string;
+  depIata: string;
+  arrIata: string;
+  depTime: string | null;
+  arrTime: string | null;
+  durationMinutes: number | null;
+  days: string[];
+  aircraftIcao: string | null;
+  depTerminal: string | null;
+  arrTerminal: string | null;
+}
+
 export interface LiveFlightFareItem {
   airline: string;
   flightNumber: string;
@@ -189,6 +219,19 @@ export interface LiveFlightFareItem {
   transfers: number;
   durationMinutes: number | null;
   bookingPath: string | null;
+}
+
+function getAirLabsKey() {
+  const apiKey = (process.env.AIRLABS_API_KEY ?? '').trim();
+  if (!apiKey) {
+    return {
+      ok: false as const,
+      status: 503,
+      message: 'AirLabs API key (AIRLABS_API_KEY) is not configured yet in environment variables.',
+    };
+  }
+  const base = (process.env.AIRLABS_BASE_URL ?? AIRLABS_ORIGIN).replace(/\/+$/, '');
+  return { ok: true as const, apiKey, base };
 }
 
 /* ── 1. AirLabs Live Flight Status ────────────────────────────────────── */
@@ -207,19 +250,12 @@ export async function fetchLiveFlightStatus(rawFlight: string): Promise<
     };
   }
 
-  const apiKey = (process.env.AIRLABS_API_KEY ?? '').trim();
-  if (!apiKey) {
-    return {
-      ok: false,
-      status: 503,
-      message: 'AirLabs API key (AIRLABS_API_KEY) is not configured yet in environment variables.',
-    };
-  }
+  const cfg = getAirLabsKey();
+  if (!cfg.ok) return cfg;
 
-  const base = (process.env.AIRLABS_BASE_URL ?? AIRLABS_ORIGIN).replace(/\/+$/, '');
-  const endpoint = new URL('/api/v9/flight', base);
+  const endpoint = new URL('/api/v9/flight', cfg.base);
   endpoint.searchParams.set('flight_iata', flightIata);
-  endpoint.searchParams.set('api_key', apiKey);
+  endpoint.searchParams.set('api_key', cfg.apiKey);
 
   const res = await fetchJsonWithTimeout(endpoint.toString(), {}, 60);
   if (!res.ok) return res;
@@ -272,6 +308,7 @@ export async function fetchLiveFlightStatus(rawFlight: string): Promise<
       lng: asNum(data['lng']),
       altMeters: asNum(data['alt']),
       speedKmh: asNum(data['speed']),
+      headingDeg: asNum(data['dir']),
     },
   };
 }
@@ -295,20 +332,13 @@ export async function fetchAirportBoard(
     };
   }
 
-  const apiKey = (process.env.AIRLABS_API_KEY ?? '').trim();
-  if (!apiKey) {
-    return {
-      ok: false,
-      status: 503,
-      message: 'AirLabs API key (AIRLABS_API_KEY) is not configured yet in environment variables.',
-    };
-  }
+  const cfg = getAirLabsKey();
+  if (!cfg.ok) return cfg;
 
-  const base = (process.env.AIRLABS_BASE_URL ?? AIRLABS_ORIGIN).replace(/\/+$/, '');
-  const endpoint = new URL('/api/v9/schedules', base);
+  const endpoint = new URL('/api/v9/schedules', cfg.base);
   endpoint.searchParams.set(mode === 'arrivals' ? 'arr_iata' : 'dep_iata', airportCode);
-  endpoint.searchParams.set('limit', '25');
-  endpoint.searchParams.set('api_key', apiKey);
+  endpoint.searchParams.set('limit', '30');
+  endpoint.searchParams.set('api_key', cfg.apiKey);
 
   const res = await fetchJsonWithTimeout(endpoint.toString(), {}, 120);
   if (!res.ok) return res;
@@ -326,14 +356,12 @@ export async function fetchAirportBoard(
   const flights: AirportBoardRow[] = rows
     .map(asRecord)
     .filter((r): r is Record<string, unknown> => Boolean(r))
-    .slice(0, 25)
+    .slice(0, 30)
     .map((r) => {
       const flightIata = asStr(r['flight_iata']) ?? asStr(r['flight_icao']) ?? '';
       const airlineIata = asStr(r['airline_iata']) ?? flightIata.slice(0, 2);
       const counterpartIata =
-        mode === 'arrivals'
-          ? asStr(r['dep_iata']) ?? '—'
-          : asStr(r['arr_iata']) ?? '—';
+        mode === 'arrivals' ? asStr(r['dep_iata']) ?? '—' : asStr(r['arr_iata']) ?? '—';
       const terminal = mode === 'arrivals' ? asStr(r['arr_terminal']) : asStr(r['dep_terminal']);
       const gate = mode === 'arrivals' ? asStr(r['arr_gate']) : asStr(r['dep_gate']);
       const scheduledTime = mode === 'arrivals' ? asStr(r['arr_time']) : asStr(r['dep_time']);
@@ -363,26 +391,231 @@ export async function fetchAirportBoard(
   return { ok: true, provider, airportCode, mode, flights };
 }
 
-/* ── 3. Travelpayouts Aviasales v3 Cheapest Live INR Fares ────────────── */
+/* ── 3. AirLabs Live Airborne Radar (India / Airline / Airport) ───────── */
+
+export async function fetchLiveRadar(params: {
+  airline?: string;
+  airport?: string;
+}): Promise<
+  | { ok: true; provider: FlightTrackingProvider; filterLabel: string; aircraft: RadarAircraft[] }
+  | { ok: false; status: number; message: string }
+> {
+  const provider = getFlightTrackingProvider();
+  const cfg = getAirLabsKey();
+  if (!cfg.ok) return cfg;
+
+  const endpoint = new URL('/api/v9/flights', cfg.base);
+  const airline = (params.airline ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+  const airport = params.airport ? resolveAirportIata(params.airport) : '';
+
+  let filterLabel = 'India Airspace';
+  if (airline && /^[A-Z0-9]{2,3}$/.test(airline)) {
+    endpoint.searchParams.set('airline_iata', airline);
+    filterLabel = `Airline ${airline}`;
+  } else if (airport && /^[A-Z]{3}$/.test(airport)) {
+    endpoint.searchParams.set('dep_iata', airport);
+    filterLabel = `Departing ${airport}`;
+  } else {
+    // India bounding box: South-West (6.5, 68.0) to North-East (35.5, 97.5)
+    endpoint.searchParams.set('bbox', '6.5,68.0,35.5,97.5');
+  }
+  endpoint.searchParams.set(
+    '_fields',
+    'hex,reg_number,flight_iata,airline_iata,dep_iata,arr_iata,lat,lng,alt,speed,dir,status',
+  );
+  endpoint.searchParams.set('api_key', cfg.apiKey);
+
+  const res = await fetchJsonWithTimeout(endpoint.toString(), {}, 60);
+  if (!res.ok) return res;
+
+  const rows = Array.isArray(res.json['response']) ? (res.json['response'] as unknown[]) : [];
+  const aircraft: RadarAircraft[] = rows
+    .map(asRecord)
+    .filter((r): r is Record<string, unknown> => Boolean(r))
+    .map((r) => {
+      const lat = asNum(r['lat']);
+      const lng = asNum(r['lng']);
+      if (lat === null || lng === null) return null;
+      return {
+        hex: asStr(r['hex']) ?? `${lat.toFixed(2)}_${lng.toFixed(2)}`,
+        flightIata: asStr(r['flight_iata']) ?? asStr(r['reg_number']) ?? 'AIRBORNE',
+        airlineIata: asStr(r['airline_iata']) ?? '',
+        regNumber: asStr(r['reg_number']),
+        depIata: asStr(r['dep_iata']),
+        arrIata: asStr(r['arr_iata']),
+        lat,
+        lng,
+        altMeters: asNum(r['alt']),
+        speedKmh: asNum(r['speed']),
+        dirDeg: asNum(r['dir']),
+        status: asStr(r['status']) ?? 'en-route',
+      };
+    })
+    .filter((a): a is RadarAircraft => Boolean(a))
+    .slice(0, 45);
+
+  return { ok: true, provider, filterLabel, aircraft };
+}
+
+/* ── 4. AirLabs Live Airport Delays (>30 min) ─────────────────────────── */
+
+export async function fetchAirportDelays(
+  rawCode: string,
+  mode: 'departures' | 'arrivals',
+): Promise<
+  | { ok: true; provider: FlightTrackingProvider; airportCode: string; mode: 'departures' | 'arrivals'; flights: AirportBoardRow[] }
+  | { ok: false; status: number; message: string }
+> {
+  const provider = getFlightTrackingProvider();
+  const airportCode = resolveAirportIata(rawCode);
+  if (!/^[A-Z]{3}$/.test(airportCode)) {
+    return {
+      ok: false,
+      status: 400,
+      message: 'Enter a valid 3-letter airport IATA code (e.g. DEL, BOM, BLR).',
+    };
+  }
+
+  const cfg = getAirLabsKey();
+  if (!cfg.ok) return cfg;
+
+  const endpoint = new URL('/api/v9/delays', cfg.base);
+  endpoint.searchParams.set('delay', '30');
+  endpoint.searchParams.set('type', mode);
+  endpoint.searchParams.set(mode === 'arrivals' ? 'arr_iata' : 'dep_iata', airportCode);
+  endpoint.searchParams.set('limit', '25');
+  endpoint.searchParams.set('api_key', cfg.apiKey);
+
+  const res = await fetchJsonWithTimeout(endpoint.toString(), {}, 120);
+  if (!res.ok) return res;
+
+  const rows = Array.isArray(res.json['response']) ? (res.json['response'] as unknown[]) : [];
+  const flights: AirportBoardRow[] = rows
+    .map(asRecord)
+    .filter((r): r is Record<string, unknown> => Boolean(r))
+    .slice(0, 25)
+    .map((r) => {
+      const flightIata = asStr(r['flight_iata']) ?? asStr(r['flight_icao']) ?? '';
+      const airlineIata = asStr(r['airline_iata']) ?? flightIata.slice(0, 2);
+      const counterpartIata =
+        mode === 'arrivals' ? asStr(r['dep_iata']) ?? '—' : asStr(r['arr_iata']) ?? '—';
+      const terminal = mode === 'arrivals' ? asStr(r['arr_terminal']) : asStr(r['dep_terminal']);
+      const gate = mode === 'arrivals' ? asStr(r['arr_gate']) : asStr(r['dep_gate']);
+      const scheduledTime = mode === 'arrivals' ? asStr(r['arr_time']) : asStr(r['dep_time']);
+      const estimatedTime =
+        mode === 'arrivals' ? asStr(r['arr_estimated']) : asStr(r['dep_estimated']);
+      const delayMinutes =
+        mode === 'arrivals'
+          ? asNum(r['arr_delayed']) ?? asNum(r['delayed'])
+          : asNum(r['dep_delayed']) ?? asNum(r['delayed']);
+      return {
+        flightIata,
+        airlineIata,
+        counterpartIata,
+        terminal,
+        gate,
+        scheduledTime,
+        estimatedTime,
+        delayMinutes: delayMinutes !== null ? Math.round(delayMinutes) : 30,
+        status: asStr(r['status']) ?? 'delayed',
+      };
+    })
+    .filter((f) => Boolean(f.flightIata));
+
+  return { ok: true, provider, airportCode, mode, flights };
+}
+
+/* ── 5. AirLabs Direct Airline Routes Between Airports ────────────────── */
+
+export async function fetchDirectRoutes(fromRaw: string, toRaw: string): Promise<
+  | { ok: true; provider: FlightTrackingProvider; fromCode: string; toCode: string; routes: DirectRouteItem[] }
+  | { ok: false; status: number; message: string }
+> {
+  const provider = getFlightTrackingProvider();
+  const fromCode = resolveAirportIata(fromRaw);
+  const toCode = resolveAirportIata(toRaw);
+  if (!/^[A-Z]{3}$/.test(fromCode) || !/^[A-Z]{3}$/.test(toCode) || fromCode === toCode) {
+    return {
+      ok: false,
+      status: 400,
+      message: 'Enter valid From and To cities or IATA codes (e.g. DEL to GOX).',
+    };
+  }
+
+  const cfg = getAirLabsKey();
+  if (!cfg.ok) return cfg;
+
+  const endpoint = new URL('/api/v9/routes', cfg.base);
+  endpoint.searchParams.set('dep_iata', fromCode);
+  endpoint.searchParams.set('arr_iata', toCode);
+  endpoint.searchParams.set('limit', '30');
+  endpoint.searchParams.set('api_key', cfg.apiKey);
+
+  const res = await fetchJsonWithTimeout(endpoint.toString(), {}, 1800);
+  if (!res.ok) return res;
+
+  const rows = Array.isArray(res.json['response']) ? (res.json['response'] as unknown[]) : [];
+  const routes: DirectRouteItem[] = rows
+    .map(asRecord)
+    .filter((r): r is Record<string, unknown> => Boolean(r))
+    .slice(0, 30)
+    .map((r) => {
+      const depTerminals = Array.isArray(r['dep_terminals'])
+        ? (r['dep_terminals'] as unknown[]).map(asStr).filter(Boolean).join('/')
+        : asStr(r['dep_terminal']);
+      const arrTerminals = Array.isArray(r['arr_terminals'])
+        ? (r['arr_terminals'] as unknown[]).map(asStr).filter(Boolean).join('/')
+        : asStr(r['arr_terminal']);
+      const days = Array.isArray(r['days'])
+        ? (r['days'] as unknown[]).map(asStr).filter((d): d is string => Boolean(d))
+        : [];
+      return {
+        flightIata: asStr(r['flight_iata']) ?? asStr(r['flight_icao']) ?? '',
+        airlineIata: asStr(r['airline_iata']) ?? '',
+        depIata: asStr(r['dep_iata']) ?? fromCode,
+        arrIata: asStr(r['arr_iata']) ?? toCode,
+        depTime: asStr(r['dep_time']),
+        arrTime: asStr(r['arr_time']),
+        durationMinutes: asNum(r['duration']),
+        days,
+        aircraftIcao: asStr(r['aircraft_icao']),
+        depTerminal: depTerminals || null,
+        arrTerminal: arrTerminals || null,
+      };
+    })
+    .filter((rt) => Boolean(rt.flightIata));
+
+  return { ok: true, provider, fromCode, toCode, routes };
+}
+
+/* ── 6. Travelpayouts Aviasales v3 Cheapest INR Fares & Explore ───────── */
 
 export async function fetchLiveFlightFares(params: {
   from: string;
-  to: string;
+  to?: string;
   departDate?: string;
   returnDate?: string;
+  unique?: boolean;
 }): Promise<
   | { ok: true; provider: FlightFaresProvider; origin: string; destination: string; fares: LiveFlightFareItem[] }
   | { ok: false; status: number; message: string }
 > {
   const provider = getFlightFaresProvider();
   const origin = resolveAirportIata(params.from);
-  const destination = resolveAirportIata(params.to);
+  const destination = params.to ? resolveAirportIata(params.to) : '';
 
-  if (!/^[A-Z]{3}$/.test(origin) || !/^[A-Z]{3}$/.test(destination) || origin === destination) {
+  if (!/^[A-Z]{3}$/.test(origin)) {
     return {
       ok: false,
       status: 400,
-      message: 'Enter valid origin and destination cities or 3-letter IATA codes (e.g. DEL to GOX).',
+      message: 'Enter a valid origin city or 3-letter IATA code (e.g. DEL, BOM, BLR).',
+    };
+  }
+  if (destination && (!/^[A-Z]{3}$/.test(destination) || origin === destination)) {
+    return {
+      ok: false,
+      status: 400,
+      message: 'Destination must be a different valid city or 3-letter IATA code.',
     };
   }
 
@@ -397,10 +630,11 @@ export async function fetchLiveFlightFares(params: {
 
   const endpoint = new URL(process.env.TRAVELPAYOUTS_PRICES_URL ?? TRAVELPAYOUTS_PRICES_ENDPOINT);
   endpoint.searchParams.set('origin', origin);
-  endpoint.searchParams.set('destination', destination);
+  if (destination) endpoint.searchParams.set('destination', destination);
   endpoint.searchParams.set('currency', 'inr');
   endpoint.searchParams.set('sorting', 'price');
-  endpoint.searchParams.set('limit', '12');
+  endpoint.searchParams.set('limit', params.unique ? '16' : '15');
+  if (params.unique) endpoint.searchParams.set('unique', 'true');
   endpoint.searchParams.set('token', token);
   if (params.departDate && /^\d{4}-\d{2}-\d{2}$/.test(params.departDate)) {
     endpoint.searchParams.set('departure_at', params.departDate.slice(0, 7));
@@ -416,7 +650,7 @@ export async function fetchLiveFlightFares(params: {
   const fares: LiveFlightFareItem[] = rawList
     .map(asRecord)
     .filter((r): r is Record<string, unknown> => Boolean(r))
-    .slice(0, 12)
+    .slice(0, 16)
     .map((r) => {
       const priceInr = asNum(r['price']) ?? 0;
       const airline = asStr(r['airline']) ?? 'Airline';
@@ -425,7 +659,7 @@ export async function fetchLiveFlightFares(params: {
         airline,
         flightNumber: flightNum ? `${airline}${flightNum}` : airline,
         origin: asStr(r['origin']) ?? origin,
-        destination: asStr(r['destination']) ?? destination,
+        destination: asStr(r['destination']) ?? (destination || '—'),
         priceInr: Math.round(priceInr),
         departureAt: asStr(r['departure_at']) ?? '',
         returnAt: asStr(r['return_at']),
@@ -436,5 +670,5 @@ export async function fetchLiveFlightFares(params: {
     })
     .filter((f) => f.priceInr > 0);
 
-  return { ok: true, provider, origin, destination, fares };
+  return { ok: true, provider, origin, destination: destination || 'ANY', fares };
 }

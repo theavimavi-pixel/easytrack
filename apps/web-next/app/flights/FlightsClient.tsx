@@ -117,7 +117,10 @@ export function FlightsClient() {
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
   const [faresLoading, setFaresLoading] = useState(false);
   const [faresError, setFaresError] = useState('');
+  const [nonstopOnly, setNonstopOnly] = useState(false);
+  const [fareSort, setFareSort] = useState<'price' | 'duration'>('price');
   const [liveFares, setLiveFares] = useState<{
+    mode: 'route' | 'explore';
     origin: string;
     destination: string;
     fares: LiveFlightFareItem[];
@@ -194,17 +197,19 @@ export function FlightsClient() {
     setToCity(fromCity);
   }
 
-  async function loadLiveFares() {
+  async function loadLiveFares(mode: 'route' | 'explore' = 'route') {
     setFaresLoading(true);
     setFaresError('');
     try {
       const qs = new URLSearchParams({
-        type: 'fares',
+        type: mode === 'explore' ? 'explore' : 'fares',
         from: fromCity,
-        to: toCity,
       });
+      if (mode === 'route') {
+        qs.set('to', toCity);
+        if (returnDate) qs.set('returnDate', returnDate);
+      }
       if (departDate) qs.set('date', departDate);
-      if (returnDate) qs.set('returnDate', returnDate);
       const res = await fetch(`/api/flights/tools?${qs.toString()}`);
       const json = (await res.json()) as {
         ok?: boolean;
@@ -218,8 +223,9 @@ export function FlightsClient() {
         setFaresError(json.message ?? 'Live INR fares are temporarily unavailable.');
       } else {
         setLiveFares({
+          mode,
           origin: json.origin ?? fromCity,
-          destination: json.destination ?? toCity,
+          destination: mode === 'explore' ? 'Anywhere' : (json.destination ?? toCity),
           fares: Array.isArray(json.fares) ? json.fares : [],
         });
       }
@@ -231,21 +237,50 @@ export function FlightsClient() {
     }
   }
 
+  const displayedFares = useMemo(() => {
+    if (!liveFares) return [];
+    const filtered = nonstopOnly
+      ? liveFares.fares.filter((f) => f.transfers === 0)
+      : liveFares.fares;
+    return [...filtered].sort((a, b) => {
+      if (fareSort === 'duration') {
+        return (a.durationMinutes ?? 99999) - (b.durationMinutes ?? 99999);
+      }
+      return a.priceInr - b.priceInr;
+    });
+  }, [liveFares, nonstopOnly, fareSort]);
+
+  const maxFarePrice = useMemo(
+    () => displayedFares.reduce((m, f) => Math.max(m, f.priceInr), 1),
+    [displayedFares],
+  );
+
   return (
     <div className="etn-page-stack">
       <section className="etn-planner-hero etn-hero--flights">
         <div className="etn-planner-hero-top">
           <span className="etn-banner-chip">GLOBAL FLIGHTS</span>
-          <span className="etn-trust-badge etn-trust-badge--official">VERIFIED PARTNER FARES</span>
+          <span className="etn-trust-badge etn-trust-badge--official">AIRLABS + TRAVELPAYOUTS LIVE</span>
         </div>
-        <h1>Compare Global Flights &amp; Connect Airport-to-City Transit</h1>
+        <h1>Compare Global Flights, Track Live Sky Radar &amp; Connect Airport Transit</h1>
         <p className="etn-mode-banner-sub">
-          Search domestic and international corridors across verified flight partners with zero
-          hidden markup — and pair every flight with honest airport metro and rail connections.
+          Search live INR fares, explore cheapest destinations, track airborne aircraft on live
+          radar, and pair every flight with honest airport metro and rail connections.
         </p>
+        <div className="etn-hero-jump-row">
+          <a href="#flight-search-hub" className="etn-filter-chip">
+            Live INR Fares &amp; Explore
+          </a>
+          <a href="#flight-live-hub" className="etn-filter-chip">
+            Live Sky Radar &amp; Tracker
+          </a>
+          <a href="#flight-corridors" className="etn-filter-chip">
+            Airport Metro Corridors
+          </a>
+        </div>
       </section>
 
-      <section className="etn-planner-card">
+      <section id="flight-search-hub" className="etn-planner-card">
         <div className="etn-planner-section-head">
           <div>
             <h2 className="etn-planner-card-title">Search Flights</h2>
@@ -335,10 +370,18 @@ export function FlightsClient() {
           <button
             type="button"
             className="etn-btn-primary"
-            onClick={() => void loadLiveFares()}
+            onClick={() => void loadLiveFares('route')}
             disabled={faresLoading}
           >
             {faresLoading ? 'Fetching Live INR Fares…' : 'Check Live INR Fares (Travelpayouts)'}
+          </button>
+          <button
+            type="button"
+            className="etn-btn-sm"
+            onClick={() => void loadLiveFares('explore')}
+            disabled={faresLoading}
+          >
+            Explore Cheapest Destinations from {fromCity || 'Origin'}
           </button>
         </div>
 
@@ -352,30 +395,83 @@ export function FlightsClient() {
           <div className="etn-between-results">
             <div className="etn-station-board-head">
               <strong>
-                {liveFares.origin} → {liveFares.destination} · Cheapest INR Fares
+                {liveFares.mode === 'explore'
+                  ? `Cheapest Destinations from ${liveFares.origin}`
+                  : `${liveFares.origin} → ${liveFares.destination} · Cheapest INR Fares`}
               </strong>
-              <span>{liveFares.fares.length} fares found</span>
+              <span>
+                {displayedFares.length} of {liveFares.fares.length} fares shown · Tap a card to auto-fill
+              </span>
             </div>
-            {liveFares.fares.length === 0 ? (
+
+            <div className="etn-filter-row" role="group" aria-label="Filter and sort live fares">
+              <button
+                type="button"
+                className={`etn-filter-chip ${nonstopOnly ? 'etn-filter-chip--active' : ''}`}
+                onClick={() => setNonstopOnly((prev) => !prev)}
+              >
+                Nonstop Only
+              </button>
+              <button
+                type="button"
+                className={`etn-filter-chip ${fareSort === 'price' ? 'etn-filter-chip--active' : ''}`}
+                onClick={() => setFareSort('price')}
+              >
+                Cheapest First
+              </button>
+              <button
+                type="button"
+                className={`etn-filter-chip ${fareSort === 'duration' ? 'etn-filter-chip--active' : ''}`}
+                onClick={() => setFareSort('duration')}
+              >
+                Fastest First
+              </button>
+            </div>
+
+            {displayedFares.length === 0 ? (
               <p className="etn-rail-tools-empty">
-                No cached fares returned for this corridor &amp; month. Compare live prices via partners below.
+                No cached fares match this filter. Turn off Nonstop Only or compare live prices via partners below.
               </p>
             ) : (
               <div className="etn-seat-days-grid">
-                {liveFares.fares.slice(0, 8).map((f, idx) => (
-                  <div key={`${f.flightNumber}-${f.departureAt}-${idx}`} className="etn-seat-day-chip">
-                    <span className="etn-seat-day-date">
-                      {f.flightNumber} · {f.departureAt.slice(0, 10) || 'Flexible'}
-                    </span>
-                    <strong className="etn-seat-day-status">
-                      ₹{f.priceInr.toLocaleString('en-IN')}
-                    </strong>
-                    <span className="etn-seat-day-prob">
-                      {f.transfers === 0 ? 'Nonstop' : `${f.transfers} stop`}
-                      {f.durationMinutes ? ` · ${Math.floor(f.durationMinutes / 60)}h ${f.durationMinutes % 60}m` : ''}
-                    </span>
-                  </div>
-                ))}
+                {displayedFares.slice(0, 12).map((f, idx) => {
+                  const barPct = Math.max(18, Math.min(100, Math.round((f.priceInr / maxFarePrice) * 100)));
+                  const dateIso = f.departureAt ? f.departureAt.slice(0, 10) : '';
+                  return (
+                    <button
+                      key={`${f.origin}-${f.destination}-${f.flightNumber}-${f.departureAt}-${idx}`}
+                      type="button"
+                      className="etn-seat-day-chip etn-fare-card-btn"
+                      onClick={() => {
+                        if (liveFares.mode === 'explore' && f.destination) {
+                          setToCity(f.destination);
+                        }
+                        if (dateIso && /^\d{4}-\d{2}-\d{2}$/.test(dateIso)) {
+                          setDepartDate(dateIso);
+                        }
+                      }}
+                    >
+                      <span className="etn-seat-day-date">
+                        {liveFares.mode === 'explore'
+                          ? `${f.origin} → ${f.destination}`
+                          : `${f.flightNumber} · ${dateIso || 'Flexible'}`}
+                      </span>
+                      <strong className="etn-seat-day-status">
+                        ₹{f.priceInr.toLocaleString('en-IN')}
+                      </strong>
+                      <span className="etn-seat-day-prob">
+                        {f.transfers === 0 ? 'Nonstop' : `${f.transfers} stop`}
+                        {f.durationMinutes
+                          ? ` · ${Math.floor(f.durationMinutes / 60)}h ${f.durationMinutes % 60}m`
+                          : ''}
+                        {liveFares.mode === 'explore' && dateIso ? ` · ${dateIso}` : ''}
+                      </span>
+                      <div className="etn-fare-bar-track" aria-hidden="true">
+                        <div className="etn-fare-bar-fill" style={{ width: `${barPct}%` }} />
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -407,7 +503,7 @@ export function FlightsClient() {
         </div>
       </section>
 
-      <FlightLiveToolsHub />
+      <FlightLiveToolsHub initialFrom={fromCity} initialTo={toCity} />
 
       <details className="etn-collapse-card">
         <summary className="etn-collapse-summary">
@@ -443,7 +539,7 @@ export function FlightsClient() {
         </div>
       </details>
 
-      <section className="etn-planner-card">
+      <section id="flight-corridors" className="etn-planner-card">
         <div className="etn-planner-section-head">
           <div>
             <h2 className="etn-planner-card-title">Popular Flight Corridors</h2>

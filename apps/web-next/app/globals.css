@@ -7877,3 +7877,139 @@ button {
   color: #800020;
   font-weight: 500;
 }
+
+/* Interactive Flight Progress, Sky Radar & Fare Explorer */
+.etn-hero-jump-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.etn-flight-progress-box {
+  background: #F5F5F5;
+  border: 1px solid #DCDCE2;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  margin: 0.75rem 0;
+}
+
+.etn-flight-progress-ends {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1D1D1F;
+  margin-bottom: 0.55rem;
+}
+
+.etn-flight-progress-ends span {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #800020;
+}
+
+.etn-flight-progress-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: #ECECEC;
+  border: 1px solid #D4D4DA;
+}
+
+.etn-flight-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #800020;
+  transition: width 0.25s ease;
+}
+
+.etn-flight-progress-plane {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #800020;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #F5F5F5;
+}
+
+.etn-radar-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 0.9rem;
+  margin-top: 0.85rem;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .etn-radar-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.etn-radar-canvas-box {
+  background: #F5F5F5;
+  border: 1px solid #D4D4DA;
+  border-radius: 14px;
+  padding: 0.55rem;
+  overflow: hidden;
+}
+
+.etn-radar-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+
+.etn-board-filter-input {
+  width: 100%;
+  max-width: 320px;
+  padding: 0.48rem 0.72rem;
+  border-radius: 10px;
+  border: 1px solid #D4D4DA;
+  background: #FFFFFF;
+  color: #1D1D1F;
+  font-size: 0.82rem;
+  margin-bottom: 0.65rem;
+}
+
+.etn-board-filter-input:focus {
+  outline: 2px solid #800020;
+  outline-offset: 1px;
+}
+
+.etn-fare-card-btn {
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.etn-fare-card-btn:hover {
+  border-color: #800020;
+  transform: translateY(-1px);
+}
+
+.etn-fare-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #DCDCE2;
+  margin-top: 0.28rem;
+  overflow: hidden;
+}
+
+.etn-fare-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #800020;
+}
