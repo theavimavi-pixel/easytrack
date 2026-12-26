@@ -588,6 +588,10 @@ export function FlightsClient() {
                   onClick={() => {
                     setFromCity(c.from);
                     setToCity(c.to);
+                    document.getElementById('flight-search-hub')?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    });
                   }}
                 >
                   Select Route

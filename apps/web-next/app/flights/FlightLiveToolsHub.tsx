@@ -716,13 +716,25 @@ export function FlightLiveToolsHub({
                     const pt = projectIndia(ac.lat, ac.lng);
                     const isSel = selectedPlane?.hex === ac.hex;
                     const rot = ac.dirDeg ?? 0;
+                    const routeLabel =
+                      ac.depIata && ac.arrIata ? `${ac.depIata} to ${ac.arrIata}` : 'Airborne';
                     return (
                       <g
                         key={ac.hex}
                         transform={`translate(${pt.x}, ${pt.y})`}
                         style={{ cursor: 'pointer' }}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Select flight ${ac.flightIata} (${routeLabel})`}
                         onClick={() => setSelectedPlane(ac)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedPlane(ac);
+                          }
+                        }}
                       >
+                        <title>{`${ac.flightIata} · ${routeLabel}`}</title>
                         <circle
                           r={isSel ? 11 : 7}
                           fill={isSel ? '#800020' : 'rgba(128, 0, 32, 0.14)'}
@@ -740,6 +752,11 @@ export function FlightLiveToolsHub({
                     );
                   })}
                 </svg>
+                {radarData.aircraft.length === 0 && (
+                  <p className="etn-rail-tools-empty">
+                    No airborne aircraft matched this filter right now — try India Sky (Live).
+                  </p>
+                )}
               </div>
 
               {selectedPlane && (
