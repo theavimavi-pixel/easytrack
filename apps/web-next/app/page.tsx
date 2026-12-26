@@ -1,67 +1,54 @@
 import Link from 'next/link';
 import { SmartSearchBar } from './components/SmartSearchBar';
 import { HomeActiveTripWidget } from './components/HomeActiveTripWidget';
+import { HomeCommuteWidget } from './components/HomeCommuteWidget';
 
 const TRAVEL_MODES = [
   {
     href: '/trip-planner',
-    cls: 'etn-mode-card--live',
     badge: 'Plan & Book',
-    badgeCls: 'etn-pill--live',
     title: 'Smart Trip Planner',
     desc: 'Build day-by-day itineraries with transport, stays, and official partner booking links in one place.',
     cta: 'Start Planning →',
   },
   {
     href: '/hotels',
-    cls: 'etn-mode-card--flight',
     badge: 'Partner Booking',
-    badgeCls: 'etn-pill--live',
     title: 'Hotels & Stays',
     desc: 'Compare global hotels, resorts, and flexible stays across verified booking partners with zero markup.',
     cta: 'Browse Hotels →',
   },
   {
     href: '/vacations',
-    cls: 'etn-mode-card--bus',
-    badge: 'Partner Booking',
-    badgeCls: 'etn-pill--live',
+    badge: 'Holiday Packages',
     title: 'Vacation Packages',
     desc: 'Explore curated flight + hotel holiday packages, weekend getaways, and guided local experiences.',
     cta: 'Explore Vacations →',
   },
   {
     href: '/metro',
-    cls: 'etn-mode-card--metro',
     badge: 'Routes & Tickets',
-    badgeCls: 'etn-pill--live',
     title: 'City Metro',
     desc: 'Plan fastest metro routes, station stops, and interchanges, plus jump to official QR ticket portals.',
     cta: 'Plan Metro Trip →',
   },
   {
     href: '/rail',
-    cls: 'etn-mode-card--rail',
-    badge: 'Schedules & Booking',
-    badgeCls: 'etn-pill--demo',
+    badge: 'Schedules & Live',
     title: 'Railways & Trains',
     desc: 'Search trains by number or route, inspect stop timelines, and book via authorised IRCTC partners.',
     cta: 'Search Trains →',
   },
   {
     href: '/flights',
-    cls: 'etn-mode-card--logistics',
-    badge: 'Flights & Buses',
-    badgeCls: 'etn-pill--live',
+    badge: 'Air & Transit',
     title: 'Global Flights',
     desc: 'Compare domestic and international airfares via official partners with airport metro transit links.',
     cta: 'Search Flights →',
   },
   {
     href: '/buses',
-    cls: 'etn-mode-card--metro',
     badge: 'Intercity & City',
-    badgeCls: 'etn-pill--live',
     title: 'Buses & Coaches',
     desc: 'Book AC sleeper, Volvo, and state RTC buses via verified partners, plus check city bus corridors.',
     cta: 'Search Buses →',
@@ -118,6 +105,7 @@ export default function HomePage() {
         </p>
 
         <SmartSearchBar />
+        <HomeCommuteWidget />
         <HomeActiveTripWidget />
 
         <div className="etn-trust-strip">
@@ -167,8 +155,8 @@ export default function HomePage() {
 
         <div className="etn-mode-grid">
           {TRAVEL_MODES.map((m) => (
-            <Link key={m.title} href={m.href} className={`etn-mode-card ${m.cls}`}>
-              <span className={`etn-pill ${m.badgeCls}`}>{m.badge}</span>
+            <Link key={m.title} href={m.href} className="etn-mode-card etn-mode-card--unified">
+              <span className="etn-pill etn-pill--burgundy">{m.badge}</span>
               <h3>{m.title}</h3>
               <p>{m.desc}</p>
               <span className="etn-mode-action">{m.cta}</span>

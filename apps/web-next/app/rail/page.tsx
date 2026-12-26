@@ -8,6 +8,7 @@ import { RailRouteMap, type RouteMapStop } from './RailRouteMap';
 import { RailSmartExtras, type UpcomingAlertStop } from './RailSmartExtras';
 import { RailInteractiveTimeline, type InteractiveStopItem } from './RailInteractiveTimeline';
 import { RailRecentTrains } from './RailRecentTrains';
+import { RailSmartFilters } from './RailSmartFilters';
 
 export const dynamic = 'force-dynamic';
 
@@ -627,19 +628,15 @@ export default async function RailPage({ searchParams }: RailPageProps) {
           alerts, offline coach cards, and direct Metro/City Bus connections.
         </p>
 
-        <div className="etn-filter-row" aria-label="Quick Train Selector">
-          {FIXTURE_RAIL_CATALOGUE.trains.map((t) => (
-            <Link
-              key={t.trainNumber}
-              href={`/rail?train=${t.trainNumber}`}
-              className={`etn-filter-chip ${
-                activeTrainNumber === t.trainNumber ? 'etn-filter-chip--active' : ''
-              }`}
-            >
-              {t.trainNumber} · {t.originCode}→{t.destinationCode}
-            </Link>
-          ))}
-        </div>
+        <RailSmartFilters
+          trains={FIXTURE_RAIL_CATALOGUE.trains.map((t) => ({
+            trainNumber: t.trainNumber,
+            name: t.name,
+            originCode: t.originCode,
+            destinationCode: t.destinationCode,
+          }))}
+          activeTrainNumber={activeTrainNumber}
+        />
       </section>
 
       <div className="etn-split-workspace">
